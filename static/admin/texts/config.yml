@@ -1,0 +1,762 @@
+# What the company can edit at /admin/texts.
+# build.mjs fills in the repository and branch, so there is nothing to change here.
+backend:
+  name: github
+  repo: __REPO__
+  branch: __BRANCH__
+
+media_folder: static/uploads
+public_folder: /uploads
+
+# Shrinks large phone photos when they are uploaded.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
+
+collections:
+  - name: website
+    label: Website
+    files:
+      - name: services
+        label: Services
+        file: content/services.json
+        format: json
+        fields:
+          - name: services
+            label: Services
+            label_singular: service
+            widget: list
+            collapsed: true
+            summary: "{{name}}"
+            hint: Drag to reorder. The enquiry form updates by itself.
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: visible, label: Show on the website, widget: boolean, default: true, required: false }
+              - name: kind
+                label: Show on
+                widget: select
+                default: improvement
+                options:
+                  - { label: Home improvement page, value: improvement }
+                  - { label: Home interior page, value: interior }
+                  - { label: Enquiry forms only (both pages), value: form }
+              - name: size
+                label: Size in the floor plan
+                widget: select
+                default: medium
+                options:
+                  - { label: Small, value: small }
+                  - { label: Medium, value: medium }
+                  - { label: Large, value: large }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo_description, label: Photo description, widget: string, required: false, hint: Read aloud to blind visitors. }
+              - { name: summary, label: Short line, widget: string, required: false }
+              - { name: price, label: Price, widget: string, required: false, hint: "Shown on the website. For example: From $250. Leave empty to show no price." }
+              - { name: highlight, label: Highlighted offer, widget: string, required: false, hint: "Shown in bold on the tile. For example: First 30 minutes online: free" }
+              - { name: details, label: Full description, widget: text, required: false, hint: Shown when a visitor opens the service. }
+              - { name: includes, label: What is included, label_singular: item, widget: list, required: false, field: { name: item, label: Item, widget: string } }
+
+      - name: gallery
+        label: Photo gallery
+        file: content/gallery.json
+        format: json
+        fields:
+          - name: photos
+            label: Photos
+            label_singular: photo
+            widget: list
+            collapsed: true
+            summary: "{{caption}}"
+            hint: Drag to reorder.
+            fields:
+              - { name: photo, label: Photo, widget: image }
+              - { name: caption, label: Caption, widget: string, required: false }
+              - name: page
+                label: Show on
+                widget: select
+                default: both
+                options:
+                  - { label: Both pages, value: both }
+                  - { label: Home improvement page, value: improvement }
+                  - { label: Home interior page, value: interior }
+              - { name: photo_description, label: Photo description, widget: string, required: false, hint: Read aloud to blind visitors. }
+
+      - name: home
+        label: Main page (the choices)
+        file: content/home.json
+        format: json
+        fields:
+          - &brand_name { name: brand_name, label: Name beside the logo, widget: string }
+          - &seo_title { name: seo_title, label: Title in Google and the browser tab, widget: string }
+          - &seo_description { name: seo_description, label: Description in Google, widget: text }
+          - name: sections
+            label: Sections
+            label_singular: section
+            widget: list
+            typeKey: type
+            types:
+              - name: choices
+                label: Choices
+                widget: object
+                fields:
+                  - { name: visible, label: Show on the website, widget: boolean, default: true, required: false }
+                  - { name: heading, label: Headline, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - name: items
+                    label: Choices
+                    label_singular: choice
+                    widget: list
+                    summary: "{{title}}"
+                    fields:
+                      - { name: title, label: Title, widget: string }
+                      - { name: text, label: Text, widget: text, required: false }
+                      - { name: photo, label: Photo, widget: image, required: false }
+                      - { name: photo_description, label: Photo description, widget: string, required: false }
+                      - { name: button_label, label: Button text, widget: string }
+                      - name: page
+                        label: Goes to
+                        widget: select
+                        options:
+                          - { label: Home improvement page, value: improvement }
+                          - { label: Home interior page, value: interior }
+                          - { label: Maayin Baby shop, value: baby }
+                          - { label: Maayin Bazaar shop, value: bazaar }
+                          - { label: Maayin Pets shop, value: pets }
+
+      - name: improvement
+        label: Home improvement page
+        file: content/improvement.json
+        format: json
+        fields:
+          - *brand_name
+          - &menu_name { name: menu_name, label: Page name in the menu, widget: string }
+          - *seo_title
+          - *seo_description
+          - &sections
+            name: sections
+            label: Sections
+            label_singular: section
+            widget: list
+            collapsed: true
+            typeKey: type
+            hint: Drag to reorder, add new sections, or turn one off without deleting it.
+            types:
+              - name: hero
+                label: Opening headline
+                widget: object
+                summary: "Opening headline: {{heading}}"
+                fields:
+                  - &visible { name: visible, label: Show on the website, widget: boolean, default: true, required: false }
+                  - { name: heading, label: Headline, widget: string }
+                  - &text { name: text, label: Text, widget: text, required: false }
+                  - { name: button_label, label: Button text, widget: string, required: false }
+                  - { name: photo, label: Large photo, widget: image, required: false }
+                  - &alt { name: photo_description, label: Photo description, widget: string, required: false }
+              - name: services
+                label: Services
+                widget: object
+                summary: "Services: {{menu_label}}"
+                fields:
+                  - *visible
+                  - &menu { name: menu_label, label: Name in the menu, widget: string, required: false, hint: Leave empty to keep it out of the menu. }
+                  - &heading { name: heading, label: Heading, widget: string, required: false }
+                  - *text
+                  - name: layout
+                    label: Layout
+                    widget: select
+                    default: plan
+                    options:
+                      - { label: Floor plan, value: plan }
+                      - { label: List, value: list }
+              - name: offers
+                label: Ways to work with us
+                widget: object
+                summary: "Ways to work with us: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - *heading
+                  - *text
+                  - name: items
+                    label: Options
+                    label_singular: option
+                    widget: list
+                    summary: "{{title}}"
+                    fields:
+                      - { name: title, label: Title, widget: string }
+                      - *text
+                      - name: prices
+                        label: Price lines
+                        label_singular: price line
+                        widget: list
+                        required: false
+                        summary: "{{label}}: {{price}}"
+                        fields:
+                          - { name: label, label: What it is for, widget: string }
+                          - { name: price, label: Price, widget: string }
+                      - { name: button_label, label: Button text, widget: string, required: false }
+                      - { name: button_link, label: Button link, widget: string, required: false, hint: Leave empty to go to the enquiry form. }
+                      - { name: pay_link, label: Stripe payment link, widget: string, required: false, hint: Paste a Stripe Payment Link to show a second button. Leave empty for none. }
+                      - { name: pay_label, label: Payment button text, widget: string, required: false }
+                      - { name: form_choice, label: Choice to pick in the form, widget: string, required: false, hint: Type a service name or an answer exactly as it appears in the form. }
+              - name: gallery
+                label: Photo gallery
+                widget: object
+                summary: "Photo gallery: {{heading}}"
+                fields: [*visible, *menu, *heading, *text]
+              - name: text_photo
+                label: Text with a photo
+                widget: object
+                summary: "Text with a photo: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - *heading
+                  - *text
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - *alt
+                  - name: photo_side
+                    label: Photo side
+                    widget: select
+                    default: right
+                    options:
+                      - { label: Right, value: right }
+                      - { label: Left, value: left }
+                  - { name: button_label, label: Button text, widget: string, required: false }
+                  - { name: button_link, label: Button link, widget: string, required: false, hint: Leave empty to go to the enquiry form. }
+              - name: steps
+                label: Steps
+                widget: object
+                summary: "Steps: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - *heading
+                  - *text
+                  - name: items
+                    label: Steps
+                    label_singular: step
+                    widget: list
+                    summary: "{{title}}"
+                    fields:
+                      - { name: title, label: Title, widget: string }
+                      - *text
+              - name: reviews
+                label: Customer reviews
+                widget: object
+                summary: "Customer reviews: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - *heading
+                  - *text
+                  - name: items
+                    label: Reviews
+                    label_singular: review
+                    widget: list
+                    summary: "{{name}}"
+                    fields:
+                      - { name: quote, label: Review, widget: text }
+                      - { name: name, label: Customer name, widget: string }
+                      - { name: detail, label: Job or area, widget: string, required: false }
+              - name: faq
+                label: Questions and answers
+                widget: object
+                summary: "Questions and answers: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - *heading
+                  - *text
+                  - name: items
+                    label: Questions
+                    label_singular: question
+                    widget: list
+                    summary: "{{question}}"
+                    fields:
+                      - { name: question, label: Question, widget: string }
+                      - { name: answer, label: Answer, widget: text }
+              - name: work_with_us
+                label: Work with us invitation
+                widget: object
+                summary: "Work with us invitation: {{heading}}"
+                fields:
+                  - *visible
+                  - *heading
+                  - *text
+                  - { name: button_label, label: Button text, widget: string }
+              - name: contact
+                label: Enquiry form
+                widget: object
+                summary: "Enquiry form: {{heading}}"
+                fields:
+                  - *visible
+                  - *menu
+                  - { name: heading, label: Heading, widget: string }
+                  - *text
+                  - { name: button_label, label: Button text, widget: string, default: Send enquiry }
+                  - { name: success_heading, label: Heading after sending, widget: string }
+                  - { name: success_text, label: Text after sending, widget: text, required: false }
+                  - { name: services_label, label: Question above the services, widget: string, required: false, hint: Leave empty for "Services required". }
+                  - { name: services_error, label: Message if no service is chosen, widget: string, required: false }
+                  - { name: message_label, label: Description box label, widget: string, required: false, hint: Leave empty to remove the box. }
+                  - { name: message_limit, label: Description box character limit, widget: number, value_type: int, min: 1, default: 500, required: false }
+                  - { name: email_subject, label: Subject of the email you receive, widget: string, required: false }
+                  - name: extra_questions
+                    label: Extra questions
+                    label_singular: question
+                    widget: list
+                    required: false
+                    summary: "{{label}}"
+                    hint: Name, phone, email and services are always asked.
+                    fields:
+                      - { name: label, label: Question, widget: string }
+                      - name: kind
+                        label: Answer type
+                        widget: select
+                        default: short
+                        options:
+                          - { label: Short text, value: short }
+                          - { label: Long text, value: long }
+                          - { label: Pick from a list, value: choice }
+                          - { label: Date, value: date }
+                      - { name: choices, label: Choices, label_singular: choice, widget: list, required: false, hint: Only for "Pick from a list"., field: { name: choice, label: Choice, widget: string } }
+                      - { name: required, label: Must be answered, widget: boolean, default: false, required: false }
+
+                  - name: uploads
+                    label: File uploads
+                    label_singular: upload box
+                    widget: list
+                    required: false
+                    summary: "{{label}}"
+                    hint: One file per box, up to 7 MB altogether.
+                    fields:
+                      - { name: label, label: Label, widget: string }
+                      - name: kind
+                        label: Accepts
+                        widget: select
+                        default: sample
+                        options:
+                          - { label: "Documents (PDF, Word, photo)", value: document }
+                          - { label: "Work samples (PDF, photo)", value: sample }
+                      - { name: required, label: Must be added, widget: boolean, default: false, required: false }
+
+      - name: interior
+        label: Home interior page
+        file: content/interior.json
+        format: json
+        fields:
+          - *brand_name
+          - *menu_name
+          - *seo_title
+          - *seo_description
+          - *sections
+
+      - name: improvement-jobs
+        label: "Work with us: home improvement"
+        file: content/improvement-jobs.json
+        format: json
+        fields:
+          - { name: visible, label: Accept applications, widget: boolean, default: true, required: false, hint: Turn off to hide this page and every link to it. }
+          - *brand_name
+          - *menu_name
+          - *seo_title
+          - *seo_description
+          - *sections
+
+      - name: interior-jobs
+        label: "Work with us: home interior"
+        file: content/interior-jobs.json
+        format: json
+        fields:
+          - { name: visible, label: Accept applications, widget: boolean, default: true, required: false, hint: Turn off to hide this page and every link to it. }
+          - *brand_name
+          - *menu_name
+          - *seo_title
+          - *seo_description
+          - *sections
+
+      - name: baby
+        label: "Maayin Baby: shop front"
+        file: content/baby.json
+        format: json
+        fields:
+          - { name: visible, label: Show the shop, widget: boolean, default: true, required: false, hint: Turn off to hide the shop and its choice on the main page. }
+          - { name: accept_orders, label: Accept orders, widget: boolean, default: false, required: false, hint: Turn on only when the products and prices are real. While it is off the shop is a preview and Google does not list it. }
+          - *brand_name
+          - *seo_title
+          - *seo_description
+          - { name: closed_message, label: Message while orders are off, widget: string, required: false }
+          - { name: heading, label: Headline, widget: string }
+          - { name: text, label: Text, widget: text, required: false }
+          - { name: button_label, label: Button text, widget: string }
+          - { name: photo, label: Main photo, widget: image, required: false }
+          - { name: photo_description, label: Photo description, widget: string, required: false }
+          - { name: featured_heading, label: Heading above the favorites, widget: string }
+          - { name: note_heading, label: Organic note heading, widget: string, required: false }
+          - { name: note_text, label: Organic note text, widget: text, required: false }
+          - { name: steps_heading, label: Heading above the ordering steps, widget: string, required: false }
+          - name: steps
+            label: Ordering steps
+            label_singular: step
+            widget: list
+            required: false
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false }
+          - { name: checkout_note, label: Note under the subtotal, widget: text, required: false }
+          - { name: success_heading, label: Heading after ordering, widget: string }
+          - { name: success_text, label: Text after ordering, widget: text, required: false }
+          - name: payment
+            label: Online payment with Stripe
+            widget: object
+            collapsed: true
+            required: false
+            hint: Used once your Stripe key is saved in Netlify. The README explains how.
+            fields:
+              - { name: delivery_price, label: Delivery price in dollars, widget: number, value_type: float, min: 0, step: 0.01, default: 0 }
+              - { name: free_delivery_over, label: Free delivery from this amount, widget: number, value_type: float, min: 0, step: 0.01, default: 0, required: false, hint: Type 0 for no free delivery. }
+              - { name: pickup, label: Customers can choose pickup, widget: boolean, default: false, required: false }
+              - { name: pickup_label, label: Pickup wording, widget: string, required: false, hint: "For example: Pickup in Lansdale. At most 100 characters." }
+              - { name: note, label: Note under the total, widget: text, required: false }
+              - name: steps
+                label: Ordering steps when customers pay online
+                label_singular: step
+                widget: list
+                required: false
+                summary: "{{title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+              - { name: success_heading, label: Heading after paying, widget: string, required: false }
+              - { name: success_text, label: Text after paying, widget: text, required: false }
+
+      - name: baby-products
+        label: "Maayin Baby: products"
+        file: content/baby-products.json
+        format: json
+        fields:
+          - name: categories
+            label: Categories
+            label_singular: category
+            widget: list
+            collapsed: true
+            summary: "{{name}}"
+            hint: Open a category to see its products. Drag to reorder.
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+              - { name: text, label: Short line, widget: string, required: false }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo_description, label: Photo description, widget: string, required: false }
+              - name: products
+                label: Products
+                label_singular: product
+                widget: list
+                collapsed: true
+                summary: "{{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: price, label: Price in dollars, widget: number, value_type: float, min: 0, step: 0.01 }
+                  - { name: sku, widget: hidden }
+                  - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+                  - { name: in_stock, label: Can be ordered, widget: boolean, default: true, required: false }
+                  - { name: featured, label: Show in favorites, widget: boolean, default: false, required: false }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - { name: photo_description, label: Photo description, widget: string, required: false, hint: Read aloud to blind visitors. }
+                  - { name: summary, label: Short line, widget: string, required: false }
+                  - { name: details, label: Full description, widget: text, required: false }
+                  - { name: material, label: Made from, widget: string, required: false }
+                  - name: options
+                    label: Choices for the customer
+                    label_singular: choice
+                    widget: list
+                    required: false
+                    summary: "{{name}}"
+                    hint: For example Size or Color.
+                    fields:
+                      - { name: name, label: Name, widget: string }
+                      - { name: choices, label: Options, label_singular: option, widget: list, field: { name: option, label: Option, widget: string } }
+
+      - name: bazaar
+        label: "Maayin Bazaar: shop front"
+        file: content/bazaar.json
+        format: json
+        fields:
+          - { name: visible, label: Show the shop, widget: boolean, default: true, required: false, hint: Turn off to hide the shop and its choice on the main page. }
+          - { name: accept_orders, label: Accept orders, widget: boolean, default: false, required: false, hint: Turn on only when the products and prices are real. While it is off the shop is a preview and Google does not list it. }
+          - *brand_name
+          - *seo_title
+          - *seo_description
+          - { name: closed_message, label: Message while orders are off, widget: string, required: false }
+          - { name: heading, label: Headline, widget: string }
+          - { name: text, label: Text, widget: text, required: false }
+          - { name: button_label, label: Button text, widget: string }
+          - { name: photo, label: Main photo, widget: image, required: false }
+          - { name: photo_description, label: Photo description, widget: string, required: false }
+          - { name: featured_heading, label: Heading above the favorites, widget: string }
+          - { name: note_heading, label: Origin note heading, widget: string, required: false }
+          - { name: note_text, label: Origin note text, widget: text, required: false }
+          - { name: steps_heading, label: Heading above the ordering steps, widget: string, required: false }
+          - name: steps
+            label: Ordering steps
+            label_singular: step
+            widget: list
+            required: false
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false }
+          - { name: checkout_note, label: Note under the subtotal, widget: text, required: false }
+          - { name: success_heading, label: Heading after ordering, widget: string }
+          - { name: success_text, label: Text after ordering, widget: text, required: false }
+          - name: payment
+            label: Online payment with Stripe
+            widget: object
+            collapsed: true
+            required: false
+            hint: Used once your Stripe key is saved in Netlify. The README explains how.
+            fields:
+              - { name: delivery_price, label: Delivery price in dollars, widget: number, value_type: float, min: 0, step: 0.01, default: 0 }
+              - { name: free_delivery_over, label: Free delivery from this amount, widget: number, value_type: float, min: 0, step: 0.01, default: 0, required: false, hint: Type 0 for no free delivery. }
+              - { name: pickup, label: Customers can choose pickup, widget: boolean, default: false, required: false }
+              - { name: pickup_label, label: Pickup wording, widget: string, required: false, hint: "For example: Pickup in Lansdale. At most 100 characters." }
+              - { name: note, label: Note under the total, widget: text, required: false }
+              - name: steps
+                label: Ordering steps when customers pay online
+                label_singular: step
+                widget: list
+                required: false
+                summary: "{{title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+              - { name: success_heading, label: Heading after paying, widget: string, required: false }
+              - { name: success_text, label: Text after paying, widget: text, required: false }
+
+      - name: bazaar-products
+        label: "Maayin Bazaar: products"
+        file: content/bazaar-products.json
+        format: json
+        fields:
+          - name: categories
+            label: Categories
+            label_singular: category
+            widget: list
+            collapsed: true
+            summary: "{{name}}"
+            hint: Open a category to see its products. Drag to reorder.
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+              - { name: text, label: Short line, widget: string, required: false }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo_description, label: Photo description, widget: string, required: false }
+              - name: products
+                label: Products
+                label_singular: product
+                widget: list
+                collapsed: true
+                summary: "{{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: price, label: Price in dollars, widget: number, value_type: float, min: 0, step: 0.01 }
+                  - { name: sku, widget: hidden }
+                  - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+                  - { name: in_stock, label: Can be ordered, widget: boolean, default: true, required: false }
+                  - { name: featured, label: Show in favorites, widget: boolean, default: false, required: false }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - { name: photo_description, label: Photo description, widget: string, required: false, hint: Read aloud to blind visitors. }
+                  - { name: summary, label: Short line, widget: string, required: false }
+                  - { name: details, label: Full description, widget: text, required: false }
+                  - { name: material, label: Made from, widget: string, required: false }
+                  - { name: from, label: Made in, widget: string, required: false, hint: "The country, for example India. Customers can filter by it." }
+                  - name: options
+                    label: Choices for the customer
+                    label_singular: choice
+                    widget: list
+                    required: false
+                    summary: "{{name}}"
+                    hint: For example Size or Color.
+                    fields:
+                      - { name: name, label: Name, widget: string }
+                      - { name: choices, label: Options, label_singular: option, widget: list, field: { name: option, label: Option, widget: string } }
+
+      - name: pets
+        label: "Maayin Pets: shop front"
+        file: content/pets.json
+        format: json
+        fields:
+          - { name: visible, label: Show the shop, widget: boolean, default: true, required: false, hint: Turn off to hide the shop and its choice on the main page. }
+          - { name: accept_orders, label: Accept orders, widget: boolean, default: false, required: false, hint: Turn on only when the products and prices are real. While it is off the shop is a preview and Google does not list it. }
+          - *brand_name
+          - *seo_title
+          - *seo_description
+          - { name: closed_message, label: Message while orders are off, widget: string, required: false }
+          - { name: heading, label: Headline, widget: string }
+          - { name: text, label: Text, widget: text, required: false }
+          - { name: button_label, label: Button text, widget: string }
+          - { name: photo, label: Main photo, widget: image, required: false }
+          - { name: photo_description, label: Photo description, widget: string, required: false }
+          - { name: featured_heading, label: Heading above the favorites, widget: string }
+          - { name: note_heading, label: Extra note heading, widget: string, required: false }
+          - { name: note_text, label: Extra note text, widget: text, required: false }
+          - { name: steps_heading, label: Heading above the ordering steps, widget: string, required: false }
+          - name: steps
+            label: Ordering steps
+            label_singular: step
+            widget: list
+            required: false
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Text, widget: text, required: false }
+          - { name: checkout_note, label: Note under the subtotal, widget: text, required: false }
+          - { name: success_heading, label: Heading after ordering, widget: string }
+          - { name: success_text, label: Text after ordering, widget: text, required: false }
+          - name: size_guide
+            label: Size guide
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: heading, label: Heading, widget: string }
+              - { name: text, label: How to measure, widget: text, required: false }
+              - name: sizes
+                label: Sizes
+                label_singular: size
+                widget: list
+                required: false
+                summary: "{{size}}"
+                hint: Use your supplier's measurements. Remove all sizes to hide the guide.
+                fields:
+                  - { name: size, label: Size, widget: string }
+                  - { name: chest, label: Chest, widget: string, required: false }
+                  - { name: back, label: Back, widget: string, required: false }
+                  - { name: example, label: Example breed, widget: string, required: false }
+          - name: payment
+            label: Online payment with Stripe
+            widget: object
+            collapsed: true
+            required: false
+            hint: Used once your Stripe key is saved in Netlify. The README explains how.
+            fields:
+              - { name: delivery_price, label: Delivery price in dollars, widget: number, value_type: float, min: 0, step: 0.01, default: 0 }
+              - { name: free_delivery_over, label: Free delivery from this amount, widget: number, value_type: float, min: 0, step: 0.01, default: 0, required: false, hint: Type 0 for no free delivery. }
+              - { name: pickup, label: Customers can choose pickup, widget: boolean, default: false, required: false }
+              - { name: pickup_label, label: Pickup wording, widget: string, required: false, hint: "For example: Pickup in Lansdale. At most 100 characters." }
+              - { name: note, label: Note under the total, widget: text, required: false }
+              - name: steps
+                label: Ordering steps when customers pay online
+                label_singular: step
+                widget: list
+                required: false
+                summary: "{{title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+              - { name: success_heading, label: Heading after paying, widget: string, required: false }
+              - { name: success_text, label: Text after paying, widget: text, required: false }
+
+      - name: pets-products
+        label: "Maayin Pets: products"
+        file: content/pets-products.json
+        format: json
+        fields:
+          - name: categories
+            label: Categories
+            label_singular: category
+            widget: list
+            collapsed: true
+            summary: "{{name}}"
+            hint: Open a category to see its products. Drag to reorder.
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+              - { name: text, label: Short line, widget: string, required: false }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo_description, label: Photo description, widget: string, required: false }
+              - name: products
+                label: Products
+                label_singular: product
+                widget: list
+                collapsed: true
+                summary: "{{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: price, label: Price in dollars, widget: number, value_type: float, min: 0, step: 0.01 }
+                  - { name: sku, widget: hidden }
+                  - { name: visible, label: Show in the shop, widget: boolean, default: true, required: false }
+                  - { name: in_stock, label: Can be ordered, widget: boolean, default: true, required: false }
+                  - { name: featured, label: Show in favorites, widget: boolean, default: false, required: false }
+                  - { name: photo, label: Photo, widget: image, required: false }
+                  - { name: photo_description, label: Photo description, widget: string, required: false, hint: Read aloud to blind visitors. }
+                  - { name: summary, label: Short line, widget: string, required: false }
+                  - { name: details, label: Full description, widget: text, required: false }
+                  - { name: material, label: Made from, widget: string, required: false }
+                  - { name: pet, label: For, widget: select, options: [Dogs, Cats, Dogs and cats], default: Dogs }
+                  - name: options
+                    label: Choices for the customer
+                    label_singular: choice
+                    widget: list
+                    required: false
+                    summary: "{{name}}"
+                    hint: For example Size or Color.
+                    fields:
+                      - { name: name, label: Name, widget: string }
+                      - { name: choices, label: Options, label_singular: option, widget: list, field: { name: option, label: Option, widget: string } }
+
+      - name: settings
+        label: Company details and colors
+        file: content/settings.json
+        format: json
+        fields:
+          - { name: company_name, label: Company name, widget: string, hint: Used for Google. Each page has its own name beside the logo. }
+          - { name: logo, label: Logo, widget: image, required: false, hint: Shown beside the company name. }
+          - { name: show_name, label: Show the company name beside the logo, widget: boolean, default: true, required: false }
+          - { name: phone, label: Phone, widget: string, required: false }
+          - { name: email, label: Email, widget: string, required: false }
+          - { name: address, label: Address, widget: text, required: false }
+          - { name: service_area, label: Areas covered, widget: text, required: false }
+          - { name: hours, label: Opening hours, widget: text, required: false }
+          - { name: registration, label: Pennsylvania contractor registration number, widget: string, required: false, hint: "For example: PA123456. Shown in the footer and beside the enquiry form." }
+          - name: social
+            label: Social media links
+            label_singular: link
+            widget: list
+            required: false
+            summary: "{{name}}"
+            fields:
+              - { name: name, label: Name, widget: string, hint: "For example: Instagram" }
+              - { name: url, label: Web address, widget: string }
+          - { name: announcement, label: Announcement bar, widget: string, required: false, hint: Shown at the very top. Leave empty to hide it. }
+          - { name: header_button, label: Button in the header, widget: string, required: false }
+          - name: invoice
+            label: Invoices
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { name: days_to_pay, label: Days to pay, widget: number, value_type: int, min: 0, max: 365, default: 14, required: false }
+              - { name: tax_rate, label: Usual sales tax in percent, widget: number, value_type: float, min: 0, max: 30, default: 0, required: false, hint: Only added to lines marked as taxable. Ask your accountant which ones are. }
+              - { name: notes, label: Usual note on invoices, widget: text, required: false }
+          - name: colours
+            label: Colors
+            widget: object
+            fields:
+              - { name: background_top, label: Page background (top), widget: color }
+              - { name: background_middle, label: Page background (middle), widget: color }
+              - { name: background_bottom, label: Page background (bottom), widget: color }
+              - { name: background, label: Service tiles and pop-ups, widget: color }
+              - { name: text, label: Text and floor plan walls, widget: color }
+              - { name: tape, label: Room labels and form background, widget: color }
+              - { name: button, label: Buttons, widget: color }
+          - name: seo
+            label: Social sharing
+            widget: object
+            fields:
+              - { name: share_image, label: Sharing photo, widget: image, required: false }

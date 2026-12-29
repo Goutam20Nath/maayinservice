@@ -9,6 +9,7 @@
       "products": [
         {
           "name": "Yellow snap jacket",
+          "sku": "yellow-snap-jacket",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -34,6 +35,7 @@
         },
         {
           "name": "Hooded cable sweater",
+          "sku": "hooded-cable-sweater",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -59,6 +61,7 @@
         },
         {
           "name": "Plaid fleece coat",
+          "sku": "plaid-fleece-coat",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -84,6 +87,7 @@
         },
         {
           "name": "Yellow raincoat",
+          "sku": "yellow-raincoat",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -109,6 +113,7 @@
         },
         {
           "name": "Four-leg rain suit",
+          "sku": "four-leg-rain-suit",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -134,6 +139,7 @@
         },
         {
           "name": "Striped-sleeve jersey",
+          "sku": "striped-sleeve-jersey",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -168,6 +174,7 @@
       "products": [
         {
           "name": "Cream sweatshirt",
+          "sku": "cream-sweatshirt",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -190,6 +197,7 @@
         },
         {
           "name": "Checked shirt with bow tie",
+          "sku": "checked-shirt-with-bow-tie",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -221,6 +229,7 @@
       "products": [
         {
           "name": "Flower bandana",
+          "sku": "flower-bandana",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -235,6 +244,7 @@
         },
         {
           "name": "Green dot bandana",
+          "sku": "green-dot-bandana",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -258,6 +268,7 @@
       "products": [
         {
           "name": "Red leash, 6 feet",
+          "sku": "red-leash-6-feet",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -272,6 +283,7 @@
         },
         {
           "name": "Teal leash, 4 feet",
+          "sku": "teal-leash-4-feet",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -295,6 +307,7 @@
       "products": [
         {
           "name": "Striped elephant",
+          "sku": "striped-elephant",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -309,6 +322,7 @@
         },
         {
           "name": "Spiky ball",
+          "sku": "spiky-ball",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -331,6 +345,7 @@
         },
         {
           "name": "Rainbow chaser",
+          "sku": "rainbow-chaser",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -345,6 +360,7 @@
         },
         {
           "name": "Scratching post",
+          "sku": "scratching-post",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -368,6 +384,7 @@
       "products": [
         {
           "name": "Cloud bed",
+          "sku": "cloud-bed",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -382,6 +399,7 @@
         },
         {
           "name": "Shaggy round bed",
+          "sku": "shaggy-round-bed",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -405,6 +423,7 @@
       "products": [
         {
           "name": "Stoneware bowl",
+          "sku": "stoneware-bowl",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -419,6 +438,7 @@
         },
         {
           "name": "Paw print bowl",
+          "sku": "paw-print-bowl",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -433,6 +453,7 @@
         },
         {
           "name": "Raised cat bowl",
+          "sku": "raised-cat-bowl",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -447,6 +468,7 @@
         },
         {
           "name": "Cat and fishbowl dish",
+          "sku": "cat-and-fishbowl-dish",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -470,6 +492,7 @@
       "products": [
         {
           "name": "Wooden slicker brush",
+          "sku": "wooden-slicker-brush",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -484,6 +507,7 @@
         },
         {
           "name": "Bath towel",
+          "sku": "bath-towel",
           "visible": true,
           "in_stock": true,
           "featured": false,

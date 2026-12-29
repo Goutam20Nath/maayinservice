@@ -9,6 +9,7 @@
       "products": [
         {
           "name": "Safari bodysuits, set of 2",
+          "sku": "safari-bodysuits-set-of-2",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -32,6 +33,7 @@
         },
         {
           "name": "Dotty dress set",
+          "sku": "dotty-dress-set",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -55,6 +57,7 @@
         },
         {
           "name": "Ribbed romper",
+          "sku": "ribbed-romper",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -95,6 +98,7 @@
       "products": [
         {
           "name": "Ring stacker",
+          "sku": "ring-stacker",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -108,6 +112,7 @@
         },
         {
           "name": "Sailboat on wheels",
+          "sku": "sailboat-on-wheels",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -130,6 +135,7 @@
         },
         {
           "name": "Wooden train",
+          "sku": "wooden-train",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -143,6 +149,7 @@
         },
         {
           "name": "Pull-along rabbit",
+          "sku": "pull-along-rabbit",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -165,6 +172,7 @@
       "products": [
         {
           "name": "Bowl and spoon",
+          "sku": "bowl-and-spoon",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -187,6 +195,7 @@
         },
         {
           "name": "Bowl and spoon, set of 4",
+          "sku": "bowl-and-spoon-set-of-4",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -209,6 +218,7 @@
       "products": [
         {
           "name": "Handmade soap bar",
+          "sku": "handmade-soap-bar",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -230,6 +240,7 @@
         },
         {
           "name": "Soap gift set",
+          "sku": "soap-gift-set",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -243,6 +254,7 @@
         },
         {
           "name": "Waffle towel",
+          "sku": "waffle-towel",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -265,6 +277,7 @@
       "products": [
         {
           "name": "Rolled knit blanket",
+          "sku": "rolled-knit-blanket",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -278,6 +291,7 @@
         },
         {
           "name": "Basket knit blanket",
+          "sku": "basket-knit-blanket",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -308,6 +322,7 @@
       "products": [
         {
           "name": "New baby gift basket",
+          "sku": "new-baby-gift-basket",
           "visible": true,
           "in_stock": true,
           "featured": false,

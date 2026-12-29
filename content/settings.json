@@ -22,5 +22,10 @@
   },
   "seo": {
     "share_image": ""
+  },
+  "invoice": {
+    "days_to_pay": 14,
+    "tax_rate": 0,
+    "notes": "Thank you for choosing Maayin."
   }
 }

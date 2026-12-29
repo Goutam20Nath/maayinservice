@@ -9,6 +9,7 @@
       "products": [
         {
           "name": "Brocade sari",
+          "sku": "brocade-sari",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -32,6 +33,7 @@
         },
         {
           "name": "Embroidered maxi dress",
+          "sku": "embroidered-maxi-dress",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -56,6 +58,7 @@
         },
         {
           "name": "Paisley dress",
+          "sku": "paisley-dress",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -80,6 +83,7 @@
         },
         {
           "name": "Tasseled kurti",
+          "sku": "tasseled-kurti",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -104,6 +108,7 @@
         },
         {
           "name": "Sequin stripe dupatta",
+          "sku": "sequin-stripe-dupatta",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -127,6 +132,7 @@
       "products": [
         {
           "name": "Punjabi and pants set",
+          "sku": "punjabi-and-pants-set",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -151,6 +157,7 @@
         },
         {
           "name": "White cotton punjabi",
+          "sku": "white-cotton-punjabi",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -175,6 +182,7 @@
         },
         {
           "name": "Natural cotton shirt",
+          "sku": "natural-cotton-shirt",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -208,6 +216,7 @@
       "products": [
         {
           "name": "Orange embroidered juttis",
+          "sku": "orange-embroidered-juttis",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -232,6 +241,7 @@
         },
         {
           "name": "Teal juttis with bells",
+          "sku": "teal-juttis-with-bells",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -265,6 +275,7 @@
       "products": [
         {
           "name": "Pearl-drop jhumkas",
+          "sku": "pearl-drop-jhumkas",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -279,6 +290,7 @@
         },
         {
           "name": "Painted wooden bangles, set of 3",
+          "sku": "painted-wooden-bangles-set-of-3",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -302,6 +314,7 @@
         },
         {
           "name": "Beaded bangles, pair",
+          "sku": "beaded-bangles-pair",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -325,6 +338,7 @@
         },
         {
           "name": "Carved bangle set",
+          "sku": "carved-bangle-set",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -357,6 +371,7 @@
       "products": [
         {
           "name": "Elephant straw tote",
+          "sku": "elephant-straw-tote",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -371,6 +386,7 @@
         },
         {
           "name": "Round rattan bag",
+          "sku": "round-rattan-bag",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -385,6 +401,7 @@
         },
         {
           "name": "Embroidered tote",
+          "sku": "embroidered-tote",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -399,6 +416,7 @@
         },
         {
           "name": "Block print scarf",
+          "sku": "block-print-scarf",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -422,6 +440,7 @@
       "products": [
         {
           "name": "Scalloped jute rug",
+          "sku": "scalloped-jute-rug",
           "visible": true,
           "in_stock": true,
           "featured": true,
@@ -436,6 +455,7 @@
         },
         {
           "name": "Jute shopping bag",
+          "sku": "jute-shopping-bag",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -450,6 +470,7 @@
         },
         {
           "name": "Handled market basket",
+          "sku": "handled-market-basket",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -473,6 +494,7 @@
       "products": [
         {
           "name": "Painted elephant",
+          "sku": "painted-elephant",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -487,6 +509,7 @@
         },
         {
           "name": "Rajasthani puppets, pair",
+          "sku": "rajasthani-puppets-pair",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -501,6 +524,7 @@
         },
         {
           "name": "Two birds cushion cover",
+          "sku": "two-birds-cushion-cover",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -515,6 +539,7 @@
         },
         {
           "name": "Nesting bowls, set of 4",
+          "sku": "nesting-bowls-set-of-4",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -538,6 +563,7 @@
       "products": [
         {
           "name": "Rose and jasmine body oil",
+          "sku": "rose-and-jasmine-body-oil",
           "visible": true,
           "in_stock": true,
           "featured": false,
@@ -552,6 +578,7 @@
         },
         {
           "name": "Two-layer handmade soap",
+          "sku": "two-layer-handmade-soap",
           "visible": true,
           "in_stock": true,
           "featured": false,

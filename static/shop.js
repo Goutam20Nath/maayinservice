@@ -38,9 +38,84 @@ function toast(text) {
   toastTimer = setTimeout(() => (t.hidden = true), 5000);
 }
 
+/* ---------- live stock and ratings ---------- */
+// The pages work without this. It only adds what is left and what buyers think.
+let left = {};
+const amountLeft = (id, picks) => {
+  const counts = left[shop[id].ref];
+  return counts ? counts[picks.join(' / ')] ?? 0 : Infinity;
+};
+const most = (l) => Math.min(MOST, amountLeft(l.id, l.picks));
+const stars = (n) => {
+  const s = document.createElement('span');
+  s.className = 'stars';
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', `${n} out of 5 stars`);
+  s.style.setProperty('--rating', `${(n / 5) * 100}%`);
+  return s;
+};
+const reviewCount = (n) => `${n} ${n === 1 ? 'review' : 'reviews'}`;
+async function live(fresh) {
+  try {
+    const response = await fetch(`/api/shop?shop=${shopId}${fresh ? `&at=${Date.now()}` : ''}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    left = data.left;
+    $$('.card').forEach((c) => {
+      const rating = data.ratings[c.dataset.ref];
+      const at = $('[data-stars]', c);
+      if (rating) at.replaceChildren(stars(rating.average), ` ${rating.average} (${rating.count})`);
+      at.hidden = !rating;
+      const counts = left[c.dataset.ref];
+      if (counts && !$('em', c) && !Object.values(counts).some((n) => n > 0)) {
+        const gone = document.createElement('em');
+        gone.textContent = 'Sold out';
+        $('.card-price', c).append(' ', gone);
+      }
+    });
+    const reviews = $('[data-reviews]');
+    const rating = reviews && data.ratings[reviews.dataset.reviews];
+    if (rating) {
+      $('[data-rated] a').replaceChildren(stars(rating.average), ` ${rating.average} (${reviewCount(rating.count)})`);
+      $('[data-rated]').hidden = false;
+      $('[data-score]').replaceChildren(stars(rating.average), ` ${rating.average} out of 5, from ${reviewCount(rating.count)}`);
+      $('[data-score]').hidden = false;
+    }
+    drawLeft();
+    if (lines) drawBag();
+  } catch {
+    /* no connection: the page stays as it was built */
+  }
+}
+
 /* ---------- product page ---------- */
 const add = $('[data-add]');
+const chosen = () => $$('fieldset', add).map((g) => $('input:checked', g)?.value);
+function drawLeft() {
+  const button = add && $('[type="submit"]', add);
+  if (!button) return;
+  const picks = chosen();
+  const counts = left[shop[add.dataset.add].ref];
+  if (!counts) return;
+  // Cross out choices that cannot be had together with what is chosen so far.
+  $$('fieldset', add).forEach((g, at) =>
+    $$('input', g).forEach((input) => {
+      const fits = Object.entries(counts).some(([key, n]) => {
+        const parts = key.split(' / ');
+        return n > 0 && parts[at] === input.value && picks.every((p, i) => i === at || !p || parts[i] === p);
+      });
+      input.closest('label').classList.toggle('gone', !fits);
+      input.closest('label').title = fits ? '' : 'Sold out';
+    }),
+  );
+  const whole = picks.every(Boolean);
+  const n = whole ? amountLeft(add.dataset.add, picks) : Math.max(0, ...Object.values(counts));
+  button.disabled = n < 1;
+  button.textContent = n < 1 ? 'Sold out' : 'Add to bag';
+  $('[data-left]', add).textContent = whole && n > 0 && n <= 5 ? `Only ${n} left` : '';
+}
 if (add) {
+  add.addEventListener('change', drawLeft);
   add.noValidate = true;
   add.addEventListener('change', (e) => e.target.closest('fieldset')?.querySelector('.error').setAttribute('hidden', ''));
   add.addEventListener('submit', (e) => {
@@ -52,7 +127,8 @@ if (add) {
     const id = add.dataset.add;
     const picks = groups.map((g) => $('input:checked', g).value);
     const same = bag.find((l) => l.id === id && l.picks.join('|') === picks.join('|'));
-    if (same) same.qty = Math.min(MOST, same.qty + 1);
+    if (same && same.qty >= most(same)) return toast(same.qty >= MOST ? `You can order up to ${MOST} of one item.` : 'All we have left is already in your bag.');
+    if (same) same.qty += 1;
     else bag.push({ id, picks, qty: 1 });
     save();
     toast('Added to your bag.');
@@ -107,6 +183,13 @@ const lines = $('[data-lines]');
 const total = () => bag.reduce((sum, l) => sum + Math.round(shop[l.id].price * 100) * l.qty, 0) / 100;
 const picksText = (l) => l.picks.map((p, i) => `${shop[l.id].options[i]}: ${p}`).join(', ');
 function drawBag() {
+  // Someone else may have bought the last ones since they went into this bag.
+  const before = JSON.stringify(bag);
+  bag = bag.filter((l) => most(l) > 0).map((l) => ({ ...l, qty: Math.min(l.qty, most(l)) }));
+  if (JSON.stringify(bag) !== before) {
+    save();
+    toast('We have less left than you had in your bag, so we updated it.');
+  }
   $('[data-bag-empty]').hidden = bag.length > 0;
   $('[data-bag-full]').hidden = bag.length === 0;
   $('[data-subtotal]').textContent = money(total());
@@ -128,7 +211,7 @@ function drawBag() {
       $('.sum', li).textContent = money(p.price * l.qty);
       $('output', li).textContent = l.qty;
       const change = (by, focus) => {
-        l.qty = Math.min(MOST, l.qty + by);
+        l.qty = Math.min(most(l), l.qty + by);
         if (l.qty < 1) bag.splice(i, 1);
         save();
         drawBag();
@@ -137,7 +220,7 @@ function drawBag() {
       $('[data-less]', li).setAttribute('aria-label', `One less ${p.name}`);
       $('[data-more]', li).setAttribute('aria-label', `One more ${p.name}`);
       $('.drop', li).setAttribute('aria-label', `Remove ${p.name}`);
-      $('[data-more]', li).disabled = l.qty >= MOST;
+      $('[data-more]', li).disabled = l.qty >= most(l);
       $('[data-less]', li).addEventListener('click', () => change(-1, '[data-less]'));
       $('[data-more]', li).addEventListener('click', () => change(1, '[data-more]'));
       $('.drop', li).addEventListener('click', () => change(-l.qty, '.drop'));
@@ -179,6 +262,8 @@ if (pay) {
   });
 }
 if ($('[data-sent]') && new URLSearchParams(location.search).has('paid')) {
+  // Records the order now. If this does not get through, it is recorded within the hour.
+  fetch('/api/order-check', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: new URLSearchParams(location.search).get('paid') }) }).catch(() => {});
   bag = [];
   save();
   history.replaceState(null, '', location.pathname);
@@ -248,6 +333,7 @@ if (form) {
       'order',
       bag.map((l) => `${l.qty} x ${shop[l.id].name}${l.picks.length ? ` (${picksText(l)})` : ''}: ${money(shop[l.id].price * l.qty)}`).join('\n'),
     );
+    order.set('lines', JSON.stringify(bag.map(({ id, picks, qty }) => ({ id, picks, qty }))));
     order.set('subtotal', money(total()));
     try {
       const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(order).toString() });
@@ -267,3 +353,87 @@ if (form) {
     }
   });
 }
+
+/* ---------- reviews ---------- */
+const reviews = $('[data-reviews]');
+if (reviews) {
+  const product = reviews.dataset.reviews;
+  const write = $('[data-write]');
+  const box = $('[data-review]');
+  const list = $('[data-review-list]');
+  const failed = $('[data-review-error]');
+  const key = /^#review=([\w-]{22,64})$/.exec(location.hash)?.[1];
+  const openForm = () => {
+    write.hidden = true;
+    box.hidden = false;
+  };
+  const drawReviews = async (fresh) => {
+    try {
+      const response = await fetch(`/api/reviews?shop=${shopId}&product=${encodeURIComponent(product)}${fresh ? `&at=${Date.now()}` : ''}`);
+      if (!response.ok) return;
+      const { reviews: all } = await response.json();
+      $('[data-no-reviews]').hidden = all.length > 0;
+      list.replaceChildren(
+        ...all.map((r) => {
+          const li = document.createElement('li');
+          const head = document.createElement('p');
+          head.className = 'who';
+          const name = document.createElement('strong');
+          name.textContent = r.name;
+          head.append(stars(r.rating), name, ` ${new Date(r.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`);
+          li.append(head);
+          for (const [words, style] of [[r.text, 'words'], [r.reply && `Our reply: ${r.reply}`, 'answer']]) {
+            if (!words) continue;
+            const p = document.createElement('p');
+            p.className = style;
+            p.textContent = words;
+            li.append(p);
+          }
+          return li;
+        }),
+      );
+    } catch {
+      /* no connection */
+    }
+  };
+  drawReviews();
+  if (key) {
+    // From the email: we already know what they bought.
+    $('[data-proof]').hidden = true;
+    $('[data-buyers]').hidden = true;
+    openForm();
+    reviews.scrollIntoView();
+  }
+  write.addEventListener('click', () => {
+    openForm();
+    $('input', box).focus();
+  });
+  box.addEventListener('input', () => (failed.hidden = true));
+  box.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(box));
+    const say = (text) => {
+      failed.textContent = text;
+      failed.hidden = false;
+    };
+    if (!data.rating) return say('Choose from 1 to 5 stars.');
+    if (!key && !(data.order.trim() && data.email.trim())) return say('Enter your order number and email address, so we know you bought this.');
+    const button = $('[type="submit"]', box);
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: shopId, product, ...data, key, rating: Number(data.rating) }) });
+      if (!response.ok) return say((await response.json().catch(() => ({}))).message || 'Your review was not posted. Try again in a minute.');
+      box.hidden = true;
+      $('[data-review-thanks]').hidden = false;
+      $('[data-review-thanks]').focus();
+      history.replaceState(null, '', location.pathname);
+      drawReviews(true);
+      live(true);
+    } catch {
+      say('Your review was not posted. Check your connection and try again.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+if (cards || add || lines || $('.card')) live();

@@ -181,6 +181,12 @@ if (form) {
     const data = new FormData(form);
     data.set('services', data.getAll('services[]').join(', '));
     data.delete('services[]');
+    // A secret made here, so only this visitor gets the link to follow the request.
+    let tracking = '';
+    if (data.has('tracking')) {
+      tracking = [...crypto.getRandomValues(new Uint8Array(18))].map((n) => n.toString(16).padStart(2, '0')).join('');
+      data.set('tracking', tracking);
+    }
     try {
       let total = 0;
       for (const input of files) {
@@ -206,6 +212,11 @@ if (form) {
       });
       if (!response.ok) throw new Error(response.status);
       const sent = document.querySelector('.sent');
+      const follow = sent.querySelector('[data-track]');
+      if (follow && tracking) {
+        follow.querySelector('a').href = `/track/#${tracking}`;
+        follow.hidden = false;
+      }
       form.hidden = true;
       sent.hidden = false;
       sent.focus();

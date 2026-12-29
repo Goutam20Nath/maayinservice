@@ -33,17 +33,87 @@ Every save in the editor goes to GitHub, and Netlify rebuilds the site by itself
    - Every enquiry is also kept on the **Forms** page in Netlify.
 4. Send yourself a test enquiry from the live site.
 
-### 4. Turn on the editor login
+### 4. Turn on the admin sign-in
+You do this once. It takes about five minutes.
+
 1. In GitHub, open **Settings > Developer settings > OAuth Apps** and register a new application.
+   - Application name: `Maayin admin`
    - Homepage URL: your website address
    - Authorization callback URL: `https://api.netlify.com/auth/done`
 2. Copy the Client ID and create a Client Secret.
 3. In Netlify, open **Project configuration > Security > OAuth**, select **Install provider**, choose GitHub, and paste both in.
-4. Go to `your-site-address/admin` and sign in with GitHub.
+4. On your website, select **Admin** at the bottom of the main page, then **Sign in with GitHub**.
 
-Each person who edits the site needs a free GitHub account, added to the repository under **Settings > Collaborators**.
+Each admin needs their own free GitHub account, added to the repository under **Settings > Collaborators**. Remove them there to take the access away.
 
-## What you can change in /admin
+### 5. Turn on emails to customers
+Without this step tickets work, but no emails are sent. The website sends them through Resend.
+
+1. Create an account at resend.com and add the domain `maayinservice.com`.
+2. Resend shows a few DNS records. Add them where the domain is managed, next to the existing records. **Do not change or delete the existing MX and TXT records**, because they run your email. Wait until Resend says the domain is verified.
+3. In Resend, create an API key that may only send. It starts with `re_`.
+4. In Netlify, open **Project configuration > Environment variables** and add `RESEND_API_KEY` with that key. Mark it as secret.
+5. Deploy again, then send yourself an enquiry from the website.
+
+Emails come from the address under **Company details and colors**. To use another address on the same domain, add `EMAIL_FROM` in Netlify, for example `hello@maayinservice.com`. Replies always go to your company address.
+
+If an email is not sent, look in Netlify under **Logs**, **Functions**, **submission-created** or **tickets**.
+
+## The admin page
+
+### Dashboard
+
+The first page after you sign in. Choose a period, a business and one of its categories, and everything on the page follows: sales, money received, money still to come, sales over time, best sellers and low stock. **Reports** saves the same figures as spreadsheets, or the page as a PDF.
+
+- **Sales** are orders and sent or paid invoices, before tax and delivery. Cancelled orders, draft invoices and practice orders are left out.
+- **Money received** is what was paid, with tax and delivery.
+- An invoice made from an order is counted once.
+- Jobs for home improvement and interior count as soon as their invoice is marked **Sent**. Pick the service from the list on the invoice, so it lands in the right category.
+
+### Orders
+
+Every order from the three shops appears here, paid online or not. Add sales made in person or by phone with **Add a sale**. Mark an order **Sent** and the customer gets an email with links to rate what they bought. Cancelling puts the products back in stock. Refund the payment itself in Stripe.
+
+### Inventory
+
+Select **Enter stock** and type how many you have of each size and color. From then on every order lowers the number, the shop shows when few are left, and a sold out choice cannot be bought. A product nobody has counted can be sold without a limit.
+
+You get an email when a product falls below 20, and again only after it has been refilled. Change that number for each product under **Warn me below**. Stock changes are live at once. Price changes go out with **Publish**.
+
+### Reviews
+
+Only someone who bought a product can review it. Reviews appear straight away. You can reply, and you can hide one for spam, abuse, private details or being about something else. Do not hide reviews for being negative: US rules on reviews forbid presenting what is left as the full picture.
+
+### Pictures and products
+Choose a business. Select a picture to change it, or **Add product**, **Add service** or **Add photos** to upload new ones. Large photos are made smaller by themselves. Change names and prices in place. Nothing is on the website until you select **Publish**; it then takes about a minute. **Undo** and **Discard all** work until you publish.
+
+A picture you delete is removed from the website files once nothing uses it. Earlier versions stay in the history on GitHub, and that history is public if the repository is public.
+
+### Tickets
+Every enquiry from the home improvement and interior pages becomes a ticket by itself, such as `T-2026-001`. For a request by phone, select **New ticket**. Shop orders and job applications do not become tickets.
+
+1. The customer gets an acknowledgement with the ticket number and a private link to their progress page.
+2. Open the ticket and suggest an appointment. The customer confirms it on their page or asks for another time, and you get an email with the answer.
+3. Move the ticket to the next stage as the work goes on. Each time, the customer is emailed and their page is updated. Untick **Email the customer about these changes** to stay quiet.
+4. **New invoice for this ticket** fills in the customer for you.
+
+Tickets marked **New** or **Wants another time** are at the top of the list. Private notes are never shown to the customer. Everyone with a progress link can open that page, so treat it like the email it came in.
+
+The names of the stages, and the sentence the customer reads for each, are in `static/stages.js`.
+
+Tickets are kept in the same private storage as invoices. The enquiry also stays under **Forms** in Netlify, so delete it in both places if a customer asks you to.
+
+### Invoices
+Choose a business, pick its services or products, fill in the customer and select **Save**. The number is given by itself, such as `IMP-2026-001`. **Print or save as PDF** opens the print window: choose **Save as PDF** as the printer. **Email customer** opens your email app with the text ready; attach the PDF yourself.
+
+- Mark an invoice **Sent**, **Paid** or **Void**. Only drafts can be deleted.
+- **Download as spreadsheet** saves the list for your accountant. Do this regularly, as a backup.
+- The address, the contractor registration number, the usual note, tax and days to pay are under **Texts and settings > Company details and colors**.
+- Sales tax is only added to lines marked **Taxable**.
+
+Invoices contain customer details, so they are kept in Netlify Blobs, which is private to this project. They are never saved in GitHub. Deleting the Netlify project deletes them.
+
+## What you can change in Texts and settings
 
 | Screen | What it does |
 | --- | --- |
@@ -53,7 +123,7 @@ Each person who edits the site needs a free GitHub account, added to the reposit
 | Home improvement page, Home interior page | Reorder, add or hide parts of each page. About, How it works, Reviews and Questions are ready but hidden. |
 | Work with us (one for each side) | The application pages. Turn off **Accept applications** to hide a page and its links. |
 | Maayin Baby: shop front | The shop's texts, and **Accept orders**. |
-| Maayin Baby: products | Categories, products, prices, photos, sizes, colors and stock. |
+| Maayin Baby: products | The same products as on the admin page, in more detail. Categories, products, prices, photos, sizes and colors. Stock is under **Inventory** on the admin page. |
 | Maayin Bazaar: shop front, products | The same for the bazaar, plus the country each product is made in. |
 | Maayin Pets: shop front, products | The same for pets, plus dogs or cats for each product, and the size guide. |
 | Company details and colors | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
@@ -72,14 +142,14 @@ Maayin Baby, Maayin Bazaar and Maayin Pets work the same way, and each has its o
 
 Each shop starts as a preview with sample products and made-up prices. Before opening it, replace them under **products**, then turn on **Accept orders** under **shop front**.
 
-Without online payment, orders arrive as a Netlify form called `baby-order`, `bazaar-order` or `pets-order`. You contact the customer, confirm the total and arrange payment. Stock is not counted automatically, so turn off **In stock** when something sells out.
+Without online payment, orders arrive as a Netlify form called `baby-order`, `bazaar-order` or `pets-order`. You contact the customer, confirm the total and arrange payment. The order also appears under **Orders** on the admin page, and stock is lowered by itself.
 
 ### Taking payment with Stripe
 
 1. In Stripe, open a sandbox (test mode) and copy the **secret key** that starts with `sk_test_`.
 2. In Netlify, open **Project configuration**, **Environment variables**, and add `STRIPE_SECRET_KEY` with that key. Mark it as secret.
 3. Deploy again. The bag now has a **Pay now** button, even while **Accept orders** is off, and every shop page says it is in test mode.
-4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox.
+4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox, and as a practice order under **Orders** on the admin page. Practice orders do not touch stock or reports.
 5. To go live, change `STRIPE_SECRET_KEY` to a live key, turn on **Accept orders** and deploy again.
 
 Never put a secret key in GitHub. Sales tax is not added yet. Refunds are made in Stripe.
@@ -96,4 +166,4 @@ The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file
 
 ## For developers
 
-`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 18 or newer and has no packages to install. The editor is Sveltia CMS, set up in `static/admin/config.yml`. The fonts, Schibsted Grotesk and Shantell Sans, are free under the SIL Open Font License.
+`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores invoices, and Netlify installs it by itself. The editor is Sveltia CMS, set up in `static/admin/texts/config.yml`. The fonts, Schibsted Grotesk and Shantell Sans, are free under the SIL Open Font License.

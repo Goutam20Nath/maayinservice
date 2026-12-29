@@ -259,3 +259,34 @@ dialog::backdrop { background: rgb(20 25 28 / .72); }
 @media (max-width: 1160px) { .site-header nav .jobs-link { display: none; } }
 
 .offer .button + .pay { margin-top: .75rem; }
+
+/* The customer's progress page */
+.track { padding-block: clamp(2rem, 5vw, 4rem); }
+.track > * { max-width: 60rem; }
+.track h1 { margin-bottom: 1.5rem; }
+.track h2 { margin-bottom: .75rem; font-size: 1.6rem; }
+.track-now { font-size: 1.2rem; }
+.track-now strong { display: block; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; }
+.stages { display: flex; margin: 1.5rem 0 2.5rem; padding: 0; list-style: none; border: 6px solid var(--ink); background: var(--ink); gap: 6px; }
+.stages li { flex: 1; min-width: 0; padding: .8rem .9rem 1rem; background: var(--bg); line-height: 1.3; font-weight: 550; }
+.stages li::before { content: ""; display: block; width: 1.1rem; height: 1.1rem; margin-bottom: .5rem; border: 2px solid var(--ink); border-radius: 50%; }
+.stages .past::before { background: var(--ink); }
+.stages .now { background: var(--tape); color: #20272B; font-weight: 700; }
+.stages .now::before { background: var(--bg); border-width: 5px; border-color: #20272B; }
+.track-card { margin-bottom: 2.5rem; padding: clamp(1.25rem, 3vw, 2rem); background: #fff; color: #20272B; }
+.track-card .when { font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
+.track-card .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.track-card form { display: grid; gap: .75rem; justify-items: start; margin-top: 1.25rem; }
+.track-card textarea { width: 100%; }
+.button.quiet { background: #fff; color: #20272B; box-shadow: inset 0 0 0 1.5px #20272B; }
+.button.quiet:hover { background: #EEF3F5; }
+.track-log { margin: 0 0 2.5rem; padding: 0; list-style: none; }
+.track-log li { display: grid; grid-template-columns: 11rem 1fr; gap: .2rem 1.5rem; padding: .8rem 0; border-top: 1px solid #A9B4B9; }
+.track-log time { color: var(--soft); }
+.track-log p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .stages { flex-direction: column; }
+  .stages li { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; }
+  .stages li::before { flex: none; margin: 0; }
+  .track-log li { grid-template-columns: 1fr; }
+}

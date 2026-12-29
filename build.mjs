@@ -156,7 +156,7 @@ const render = {
       <a class="room" ${opener(x)} style="flex-grow:${WIDTH[x.size] ?? WIDTH.medium}">
         <span class="room-photo">${when(x.photo, img(x.photo, '', { sizes: '(max-width: 760px) 100vw, 40vw', eager: true }))}</span>
         <span class="tape">${esc(x.name)}</span>
-        ${when(x.summary || x.highlight, `<span class="room-text"><span>${esc(x.summary)}</span>${when(x.highlight, `<strong>${esc(x.highlight)}</strong>`)}</span>`)}
+        ${when(x.summary || x.highlight || x.price, `<span class="room-text"><span>${esc(x.summary)}</span>${when(x.price || x.highlight, `<strong>${esc([x.price, x.highlight].filter(Boolean).join('. '))}</strong>`)}</span>`)}
       </a>`,
           )
           .join('')}</div>`,
@@ -169,7 +169,7 @@ const render = {
       .map(
         (x) => `<li><a class="trade" ${opener(x)}>
       <span class="trade-photo">${when(x.photo, img(x.photo, '', { sizes: '240px' }))}</span>
-      <span class="trade-text"><strong>${esc(x.name)}</strong><span>${esc(x.summary)}</span></span>
+      <span class="trade-text"><strong>${esc(x.name)}</strong><span>${esc(x.summary)}${when(x.price, ` <b>${esc(x.price)}</b>`)}</span></span>
     </a></li>`,
       )
       .join('')}
@@ -301,10 +301,11 @@ const render = {
         <input type="hidden" name="form-name" value="${current.form}">
         <input type="hidden" name="subject" value="${esc(s.email_subject || 'New website enquiry')}">
         <input type="hidden" name="services">
+        ${when(!current.parent, '<input type="hidden" name="tracking">')}
         <p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error"><p class="error" id="name-error" hidden></p></div>
         <div class="pair">
-          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(215) 555-0123" required aria-describedby="phone-error" pattern="[0-9+().\\-\\s]{10,20}" title="A 10-digit US phone number"><p class="error" id="phone-error" hidden></p></div>
+          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(215) 555-0123" required aria-describedby="phone-error" pattern="[0-9+\\(\\).\\-\\s]{10,20}" title="A 10-digit US phone number"><p class="error" id="phone-error" hidden></p></div>
           <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="email-error" pattern="[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}" title="An email address such as name@example.com"><p class="error" id="email-error" hidden></p></div>
         </div>
         <fieldset aria-describedby="services-error">
@@ -329,6 +330,7 @@ const render = {
       <div class="sent" tabindex="-1" hidden>
         <h3>${esc(s.success_heading || 'Enquiry sent')}</h3>
         ${paragraphs(s.success_text)}
+        ${when(!current.parent, `<div data-track hidden><p>${process.env.RESEND_API_KEY ? 'We are also emailing you a confirmation. ' : ''}You can follow the progress of your request on your own page. Save the link, because it is only for you.</p><a class="button" href="/track/">See my request</a></div>`)}
       </div>
     </div>
   </div>
@@ -344,6 +346,7 @@ const dialogs = () => services
   ${when(x.photo, `<div class="dialog-photo">${img(x.photo, x.photo_description, { sizes: '(max-width: 760px) 100vw, 460px' })}</div>`)}
   <div class="dialog-text">
     <h2 id="${x.id}-title">${esc(x.name)}</h2>
+    ${when(x.price, `<p><strong>${esc(x.price)}</strong></p>`)}
     ${paragraphs(x.details || x.summary)}
     ${when(x.includes?.length, `<ul${x.includes?.length > 6 ? ' class="long"' : ''}>${(x.includes ?? []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`)}
     ${when(contactId, `<a class="button" href="#${contactId}" data-pick="${x.id}">Add to enquiry</a>`)}
@@ -438,6 +441,7 @@ ${when(settings.announcement, `<p class="announcement">${esc(settings.announceme
       .map((p) => `<a href="${p.jobs.url}">${esc(p.jobs.menu_name)}${current === pages.home ? `: ${esc(p.menu_name).toLowerCase()}` : ''}</a>`)
       .join('')}</p>`,
   )}
+  ${when(home && current === pages.home, '<p><a href="/admin/" rel="nofollow">Admin</a></p>')}
   ${when(social.length, `<ul>${social.map((x) => `<li><a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a></li>`).join('')}</ul>`)}
 </footer>
 ${home && current !== pages.home ? `${dialogs()}<dialog class="photo-dialog" aria-label="Photo"><img alt=""><button class="close" type="button" data-close aria-label="Close">&times;</button></dialog><script src="/script.js" defer></script>` : ''}
@@ -449,6 +453,7 @@ ${home && current !== pages.home ? `${dialogs()}<dialog class="photo-dialog" ari
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('static', 'dist', { recursive: true });
+cpSync('catalogue.mjs', 'dist/catalogue.js'); // the admin page reads products the same way
 
 for (const key of Object.keys(pages)) {
   openPage(key);
@@ -484,12 +489,25 @@ writeFileSync(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="${colours.button}"/><text x="16" y="23" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="${readableOn(colours.button)}">${esc([...name][0] ?? '')}</text></svg>`,
 );
 
-// Connects the /admin editor to whichever GitHub repository Netlify is building from.
+mkdirSync('dist/track', { recursive: true });
+writeFileSync(
+  'dist/track/index.html',
+  page({
+    title: `Your request | ${name}`,
+    body: `<section class="wrap track" data-phone="${esc(settings.phone)}" data-email="${esc(settings.email)}"><h1>Your request</h1><div data-ticket role="status"><p>Opening</p></div><noscript><p>This page needs JavaScript. You can also contact us for an update.</p></noscript></section><script type="module" src="/track.js"></script>`,
+  }),
+);
+
+// Connects /admin to whichever GitHub repository Netlify is building from.
 const repo =
   process.env.CMS_REPO || (process.env.REPOSITORY_URL ?? '').match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1];
 const branch = process.env.CMS_BRANCH || (process.env.CONTEXT === 'production' && process.env.BRANCH) || 'main';
 if (!repo) console.warn('No GitHub repository found, so /admin cannot save yet. This is normal on your own computer.');
-const config = readFileSync('static/admin/config.yml', 'utf8')
+const config = readFileSync('static/admin/texts/config.yml', 'utf8')
   .replace('__REPO__', () => repo ?? 'owner/repository')
   .replace('__BRANCH__', () => branch);
-writeFileSync('dist/admin/config.yml', config);
+writeFileSync('dist/admin/texts/config.yml', config);
+const site = JSON.stringify({ repo: repo ?? '', branch, url: process.env.URL ?? '' });
+writeFileSync('dist/admin/site.json', site);
+// The invoice function reads this to decide whose sign-in it accepts.
+writeFileSync('netlify/site.json', site);

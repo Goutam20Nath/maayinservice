@@ -63,17 +63,18 @@ export function buildShop({ id, shop, catalogue, settings, esc, when, paragraphs
     id,
     delivery: pay ? { price: cents(payment.delivery_price), freeOver: cents(payment.free_delivery_over) } : null,
     products: Object.fromEntries(
-      products.map((p) => [p.id, { name: p.name, price: p.price, url: p.url, photo: p.photo, stock: p.stock, options: p.options.map((o) => o.name) }]),
+      products.map((p) => [p.id, { ref: p.ref, name: p.name, price: p.price, url: p.url, photo: p.photo, stock: p.stock, options: p.options.map((o) => o.name) }]),
     ),
   }).replace(/</g, '\\u003c');
 
   const card = (p) => `
-<li class="card" data-category="${p.categoryId}" data-price="${p.price}" data-groups="${groupsOf(p).map(slug).join(' ')}" data-text="${esc(`${p.name} ${p.category} ${facetText(p)} ${p.summary ?? ''} ${p.material ?? ''}`.toLowerCase())}">
+<li class="card" data-ref="${esc(p.ref)}" data-category="${p.categoryId}" data-price="${p.price}" data-groups="${groupsOf(p).map(slug).join(' ')}" data-text="${esc(`${p.name} ${p.category} ${facetText(p)} ${p.summary ?? ''} ${p.material ?? ''}`.toLowerCase())}">
   <a href="${p.url}">
     <span class="card-photo">${when(p.photo, img(p.photo, '', { sizes: '(max-width: 700px) 50vw, 25vw' }))}</span>
     <span class="card-name">${esc(p.name)}</span>${when(facetText(p), `
     <span class="card-from">${esc(facetText(p))}</span>`)}
     <span class="card-price">${money(p.price)}${when(!p.stock, ' <em>Sold out</em>')}</span>
+    <span class="card-stars" data-stars hidden></span>
   </a>
 </li>`;
 
@@ -205,6 +206,7 @@ ${when(
     <p class="crumb"><a href="/${id}/shop/#${p.categoryId}">${esc(p.category)}</a></p>
     <h1>${esc(p.name)}</h1>
     <p class="price">${money(p.price)}</p>
+    <p class="rated" data-rated hidden><a href="#reviews"></a></p>
     ${paragraphs(p.summary)}
     <form data-add="${p.id}">
       ${p.options
@@ -214,11 +216,30 @@ ${when(
             .join('')}</div><p class="error" hidden>Choose a ${esc(o.name.toLowerCase())}.</p>${when(guide.length && p.size_guide !== false && /size/i.test(o.name), `<p class="small"><a href="/${id}/#sizes">How to measure</a></p>`)}</fieldset>`,
         )
         .join('')}
+      <p class="left" data-left role="status"></p>
       ${p.stock ? '<button class="button" type="submit">Add to bag</button>' : '<p class="sold">Sold out for now</p>'}
     </form>
     ${paragraphs(p.details)}
     ${when(p.material || facetText(p), `<dl>${when(p.material, `<div><dt>Made from</dt><dd>${esc(p.material)}</dd></div>`)}${when(facetText(p), `<div><dt>${esc(facet?.label)}</dt><dd>${esc(facetText(p))}</dd></div>`)}</dl>`)}
   </div>
+</section>
+<section class="wrap section reviews" id="reviews" data-reviews="${esc(p.ref)}">
+  <h2>Reviews</h2>
+  <p class="score" data-score hidden></p>
+  <p data-no-reviews>No reviews yet.</p>
+  <ul data-review-list></ul>
+  <button class="button quiet" type="button" data-write>Write a review</button>
+  <form class="review-form" data-review hidden novalidate>
+    <h3>Rate ${esc(p.name)}</h3>
+    <p class="small" data-buyers>Reviews are for customers who bought this from us. Your order number is in your order email.</p>
+    <fieldset class="stars-in"><legend>Your rating</legend>${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}"><span aria-hidden="true">&#9733;</span><span class="hide">${n} ${n === 1 ? 'star' : 'stars'}</span></label>`).join('')}</fieldset>
+    <div class="pair" data-proof><div class="field"><label for="r-order">Order number</label><input id="r-order" name="order" placeholder="O-2027-001" autocomplete="off"></div><div class="field"><label for="r-email">Email you ordered with</label><input id="r-email" name="email" type="email" autocomplete="email"></div></div>
+    <div class="field"><label for="r-text">Your review (optional)</label><textarea id="r-text" name="text" rows="4" maxlength="1500"></textarea></div>
+    <div class="field"><label for="r-name">Name to show</label><input id="r-name" name="name" maxlength="40" autocomplete="given-name"></div>
+    <button class="button" type="submit">Post review</button>
+    <p class="error" data-review-error role="alert" hidden></p>
+  </form>
+  <p class="thanks" data-review-thanks role="status" tabindex="-1" hidden>Thank you. Your review is now on this page.</p>
 </section>
 ${when(others.length, `<section class="wrap section"><h2>You might also like</h2><ul class="cards">${others.map(card).join('')}</ul></section>`)}`,
         { description: p.summary || shop.seo_description, photo: p.photo },
@@ -253,7 +274,7 @@ ${when(others.length, `<section class="wrap section"><h2>You might also like</h2
         : open
         ? `<form class="order" name="${id}-order" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="company-website">
       <h2>Send your order</h2>
-      <input type="hidden" name="form-name" value="${id}-order"><input type="hidden" name="subject" value="New ${esc(brand)} order"><input type="hidden" name="order"><input type="hidden" name="subtotal">
+      <input type="hidden" name="form-name" value="${id}-order"><input type="hidden" name="subject" value="New ${esc(brand)} order"><input type="hidden" name="order"><input type="hidden" name="lines"><input type="hidden" name="subtotal">
       <p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
       ${field('name', 'Name', 'autocomplete="name"')}
       <div class="pair">${field('phone', 'Phone', 'type="tel" autocomplete="tel"')}${field('email', 'Email', 'type="email" autocomplete="email"')}</div>
