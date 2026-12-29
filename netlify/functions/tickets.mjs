@@ -1,5 +1,5 @@
 // Tickets for admins: see them, move them along and tell the customer.
-import { signedIn } from '../lib/admin.mjs';
+import { notAllowed, signedOut, who } from '../lib/team.mjs';
 import { ID, cleanAppointment, cleanCustomer, create, noteMail, remove, stageOf, store, text, update } from '../lib/tickets.mjs';
 import { when } from '../../static/stages.js';
 import { mailReady, mailReceived, mailUpdate } from '../lib/mail.mjs';
@@ -8,27 +8,31 @@ const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-
 const canMail = (t) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.customer.email);
 
 export default async (request) => {
-  const login = await signedIn(request).catch(() => null);
-  if (!login) return reply(401, { message: 'Sign in again with an account that can edit this website.' });
+  const user = await who(request);
+  if (!user) return signedOut();
+  if (!user.any('tickets')) return notAllowed();
   const query = new URL(request.url).searchParams;
   const id = query.get('id') ?? '';
   if (id && !ID.test(id)) return reply(400, { message: 'That ticket number is not valid.' });
 
+  if (id) {
+    const ticket = await store().get(id, { type: 'json' });
+    if (!ticket) return reply(404, { message: 'That ticket no longer exists.' });
+    if (!user.can('tickets', ticket.business)) return notAllowed();
+    if (request.method === 'GET') return reply(200, { ticket, email: mailReady() });
+  }
   if (request.method === 'GET') {
-    if (id) {
-      const ticket = await store().get(id, { type: 'json' });
-      return ticket ? reply(200, { ticket, email: mailReady() }) : reply(404, { message: 'That ticket no longer exists.' });
-    }
     const { blobs } = await store().list({ prefix: 'T-' });
     const tickets = [];
     for (let n = 0; n < blobs.length; n += 25) tickets.push(...(await Promise.all(blobs.slice(n, n + 25).map((b) => store().get(b.key, { type: 'json' })))));
-    return reply(200, { tickets: tickets.filter(Boolean), email: mailReady() });
+    return reply(200, { tickets: tickets.filter((t) => t && user.can('tickets', t.business)), email: mailReady() });
   }
 
   const body = request.method === 'DELETE' ? {} : await request.json().catch(() => null);
   if (!body) return reply(400, { message: 'The ticket could not be read. Try again.' });
 
   if (request.method === 'POST') {
+    if (!user.can('tickets', body.business)) return notAllowed();
     const customer = cleanCustomer(body.customer);
     if (!customer.name) return reply(400, { message: 'Add the customer name.' });
     const ticket = await create({ business: body.business, by: 'company', customer, services: body.services, message: body.message });
@@ -62,7 +66,7 @@ export default async (request) => {
           }
         }
         if (message) t.history.push({ at: now, by: 'company', text: message });
-        t.updatedBy = login;
+        t.updatedBy = user.name;
       },
       { rev: Number(query.get('rev')) },
     );

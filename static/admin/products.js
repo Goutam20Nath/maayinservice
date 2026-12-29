@@ -1,5 +1,6 @@
 // Pictures, products and prices for every business.
 import { h, field, readMoney, say, shrink } from './dom.js';
+import { me, mine } from './areas.js';
 import { AREAS, addPicture, edit, picture, show, typing } from './admin.js';
 
 const EXTRA = {
@@ -10,22 +11,23 @@ const open = new Set(); // products whose details are open
 let focusNew = false;
 
 /** A picture that is changed with one click, or by dropping a file on it. */
-function photo(item, name) {
+export function photo(item, name, key = 'photo', put) {
+  put ??= (path) => edit(() => (item[key] = path));
   const set = async (file) => {
     if (!file) return;
     box.classList.add('busy');
     const blob = await shrink(file);
     box.classList.remove('busy');
     if (!blob) return say(`${file.name} could not be opened. Use a JPG, PNG or WebP picture.`, true);
-    edit(() => (item.photo = addPicture(blob, name() || file.name.replace(/\.\w+$/, ''))));
+    put(addPicture(blob, name() || file.name.replace(/\.\w+$/, '')));
     show();
   };
   const input = h('input', { type: 'file', accept: 'image/*', onchange: (e) => set(e.target.files[0]) });
   const box = h(
     'div',
     { class: 'photo' },
-    h('label', {}, picture(item.photo), h('span', {}, item.photo ? 'Change picture' : 'Add picture'), input),
-    item.photo && h('button', { type: 'button', 'aria-label': `Delete picture of ${name() || 'this item'}`, onclick: () => (edit(() => (item.photo = '')), show()) }, 'Delete picture'),
+    h('label', {}, picture(item[key]), h('span', {}, item[key] ? 'Change picture' : 'Add picture'), input),
+    item[key] && h('button', { type: 'button', 'aria-label': `Delete picture of ${name() || 'this item'}`, onclick: () => (put(''), show()) }, 'Delete picture'),
   );
   box.addEventListener('dragover', (e) => (e.preventDefault(), box.classList.add('over')));
   box.addEventListener('dragleave', () => box.classList.remove('over'));
@@ -220,6 +222,8 @@ function mainPage(docs) {
 }
 
 export function products({ id, extra, docs }) {
+  const areas = mine('products');
+  if (!areas.some(([key]) => key === id) && !(id === 'home' && me.user.owner)) id = areas[0][0];
   // Coming from the inventory: open that product.
   const wanted = extra && (docs[`content/${id}-products.json`]?.categories ?? []).flatMap((c) => c.products ?? []).find((p) => p.sku === decodeURIComponent(extra));
   if (wanted) {
@@ -232,7 +236,7 @@ export function products({ id, extra, docs }) {
   return h(
     'main',
     { class: 'wrap', oninput: typing },
-    h('nav', { class: 'tabs', 'aria-label': 'Business' }, Object.entries(AREAS).map(([key, a]) => tab(key, a.name)), tab('home', 'Main page')),
+    h('nav', { class: 'tabs', 'aria-label': 'Business' }, areas.map(([key, a]) => tab(key, a.name)), me.user.owner && tab('home', 'Main page')),
     h('div', { class: 'title' }, h('h1', {}, area ? area.name : 'Main page pictures'), h('a', { href: area?.url ?? '/', target: '_blank', rel: 'noopener' }, 'See this page')),
     area?.kind === 'shop' ? shop(id, docs) : area ? services(id, docs) : mainPage(docs),
   );

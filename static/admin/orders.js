@@ -2,19 +2,20 @@
 import { h, field, money, readMoney, say, confirmBox } from './dom.js';
 import { AREAS, failed, show } from './admin.js';
 import { api, mailOff, page } from './api.js';
-import { shopIds } from './data.js';
+import { can, mine } from './areas.js';
 import { shopCategories } from '/catalogue.js';
 
+const shops = () => mine('orders').map(([id]) => id);
 const STATUS = { new: 'New', packed: 'Packed', sent: 'Sent', cancelled: 'Cancelled' };
 const SOURCE = { stripe: 'Paid online', form: 'Order form', manual: 'Added by you' };
-const call = (token, query, method, body) => api(token, query, method, body, '/api/orders');
+const call = (query, method, body) => api(query, method, body, '/api/orders');
 const stamp = (at) => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const units = (o) => o.lines.reduce((n, l) => n + l.qty, 0);
 
 export function orders(context) {
   if (context.id === 'new') return h('main', { class: 'wrap' }, manual(context));
   return page('Orders', 'Opening orders', async () => {
-    const answer = await call(context.token);
+    const answer = await call();
     if (!context.id) return list(answer);
     const o = answer.orders.find((x) => x.id === context.id);
     return o ? one(context, o, answer.email) : [h('h1', {}, 'Order not found'), h('p', {}, h('a', { href: '#orders' }, 'All orders'))];
@@ -24,7 +25,7 @@ export function orders(context) {
 function list({ orders: all, email }) {
   all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const search = h('input', { type: 'search', oninput: draw });
-  const shop = h('select', { onchange: draw }, h('option', { value: '' }, 'All shops'), shopIds.map((id) => h('option', { value: id }, AREAS[id].name)));
+  const shop = h('select', { onchange: draw }, h('option', { value: '' }, 'All shops'), shops().map((id) => h('option', { value: id }, AREAS[id].name)));
   const which = h('select', { onchange: draw }, [['open', 'To send'], ['unpaid', 'Not paid'], ['sent', 'Sent'], ['cancelled', 'Cancelled'], ['test', 'Practice orders'], ['', 'All']].map(([id, name]) => h('option', { value: id }, name)));
   const rows = h('tbody');
   const none = h('p', { hidden: true }, 'No orders match.');
@@ -77,7 +78,7 @@ const amount = (item, key, touch) =>
   });
 
 /* ---------- one order ---------- */
-function one({ state, token }, o, email) {
+function one({ state }, o, email) {
   const draft = { status: o.status, paid: !!o.paidAt, delivery: o.delivery, tax: o.tax, notes: o.notes, message: '', notify: !!o.customer.email && !o.test };
   const total = h('strong', {}, money(o.total));
   const touch = () => {
@@ -97,7 +98,7 @@ function one({ state, token }, o, email) {
     if (form.querySelector('[data-wrong]')) return say('One of the amounts is not a number.', true);
     button.disabled = true;
     try {
-      const { mail } = await call(token, `?id=${o.id}&rev=${o.rev}`, 'PUT', draft);
+      const { mail } = await call(`?id=${o.id}&rev=${o.rev}`, 'PUT', draft);
       state.unsaved = false;
       if (mail === 'failed') say(`Saved ${o.id}. But the email was not sent. Check the address, or call the customer.`, true);
       else if (mail === 'off') say(`Saved ${o.id}. No email was sent, because emails are not switched on yet.`, true);
@@ -111,7 +112,7 @@ function one({ state, token }, o, email) {
   const drop = async () => {
     if (!(await confirmBox(`Delete order ${o.id}?`, 'Delete', 'This cannot be undone.'))) return;
     try {
-      await call(token, `?id=${o.id}`, 'DELETE');
+      await call(`?id=${o.id}`, 'DELETE');
       state.unsaved = false;
       location.hash = '#orders';
     } catch (error) {
@@ -157,7 +158,7 @@ function one({ state, token }, o, email) {
         'div',
         { class: 'side' },
         h('section', { class: 'form' }, h('h2', {}, 'Customer'), h('p', { class: 'long' }, [o.customer.name || 'No name', o.customer.address, o.customer.phone, o.customer.email].filter(Boolean).join('\n')), o.note && h('p', { class: 'long' }, h('strong', {}, 'Their note'), h('br'), o.note), h('p', { class: 'row' }, o.customer.phone && h('a', { href: `tel:${o.customer.phone.replace(/[^\d+]/g, '')}` }, 'Call'), o.customer.email && h('a', { href: `mailto:${encodeURIComponent(o.customer.email)}?subject=${encodeURIComponent(`Your order ${o.id}`)}` }, 'Write an email'))),
-        !o.test && h('section', { class: 'form' }, h('h2', {}, 'Invoice'), h('p', { class: 'small' }, 'Starts an invoice with these products and this customer. The sale is counted once, not twice.'), h('div', { class: 'row' }, h('button', { type: 'button', onclick: invoice }, 'New invoice for this order'))),
+        !o.test && can('invoices', o.shop) && h('section', { class: 'form' }, h('h2', {}, 'Invoice'), h('p', { class: 'small' }, 'Starts an invoice with these products and this customer. The sale is counted once, not twice.'), h('div', { class: 'row' }, h('button', { type: 'button', onclick: invoice }, 'New invoice for this order'))),
         h('section', { class: 'form' }, field('Private notes', h('textarea', { rows: 4, value: o.notes, oninput: (e) => ((draft.notes = e.target.value), touch()) }), 'Only admins see these. Select Save to keep them.')),
         (o.test || o.status === 'cancelled') && h('p', {}, h('button', { class: 'plain danger', type: 'button', onclick: drop }, 'Delete order')),
       ),
@@ -166,8 +167,8 @@ function one({ state, token }, o, email) {
 }
 
 /* ---------- a sale in person or by phone ---------- */
-function manual({ docs, state, token }) {
-  const v = { shop: 'baby', lines: [], paid: true, delivery: 0, tax: 0, customer: { name: '', email: '', phone: '', address: '' }, note: '' };
+function manual({ docs, state }) {
+  const v = { shop: shops()[0], lines: [], paid: true, delivery: 0, tax: 0, customer: { name: '', email: '', phone: '', address: '' }, note: '' };
   let goods = [];
   const place = h('div', { class: 'lines' });
   const picker = h('select', { 'aria-label': 'Add a product', onchange: add });
@@ -211,7 +212,7 @@ function manual({ docs, state, token }) {
     if (main.querySelector('[data-wrong]')) return say('One of the amounts is not a number.', true);
     e.target.disabled = true;
     try {
-      const { order } = await call(token, '', 'POST', v);
+      const { order } = await call('', 'POST', v);
       state.unsaved = false;
       say(`Saved as ${order.id}. Your stock is updated.`);
       location.hash = `#orders/${order.id}`;
@@ -230,7 +231,7 @@ function manual({ docs, state, token }) {
     h(
       'div',
       { class: 'form narrow' },
-      field('Shop', h('select', { onchange: (e) => ((v.shop = e.target.value), (v.lines = []), fill(), draw(), touch()) }, shopIds.map((id) => h('option', { value: id }, AREAS[id].name)))),
+      field('Shop', h('select', { onchange: (e) => ((v.shop = e.target.value), (v.lines = []), fill(), draw(), touch()) }, shops().map((id) => h('option', { value: id }, AREAS[id].name)))),
       h('fieldset', {}, h('legend', {}, 'Products'), place, picker),
       h('div', { class: 'two' }, field('Delivery, $', amount(v, 'delivery', touch)), field('Sales tax, $', amount(v, 'tax', touch))),
       h('p', { class: 'owed' }, 'Total ', total),

@@ -1,6 +1,6 @@
 // Ratings. Anyone can read them; only someone who bought the product can write one.
 import { randomBytes } from 'node:crypto';
-import { signedIn } from '../lib/admin.mjs';
+import { notAllowed, signedOut, who } from '../lib/team.mjs';
 import { all, open, revise } from '../lib/blobs.mjs';
 import { ID, byKey, orders } from '../lib/orders.mjs';
 import { shops } from '../lib/shops.mjs';
@@ -54,11 +54,14 @@ export default async (request) => {
     return kept ? reply(403, { message: 'This review can no longer be changed. Contact us if you have a question.' }) : reply(200, {});
   }
 
-  if (!(await signedIn(request).catch(() => null))) return reply(401, { message: 'Sign in again with an account that can edit this website.' });
-  if (request.method === 'GET') return reply(200, { reviews: (await all(store(), 'list/')).flatMap((d) => d.list.map((r) => ({ ...r, shop: d.shop, ref: d.ref }))) });
+  const user = await who(request);
+  if (!user) return signedOut();
+  if (!user.any('orders')) return notAllowed();
+  if (request.method === 'GET') return reply(200, { reviews: (await all(store(), 'list/')).filter((d) => user.can('orders', d.shop)).flatMap((d) => d.list.map((r) => ({ ...r, shop: d.shop, ref: d.ref }))) });
   if (request.method === 'PUT') {
     const body = await request.json().catch(() => null);
     if (!shops.has(body?.shop) || !/^[\p{L}\p{N}-]{1,200}$/u.test(body.ref ?? '')) return reply(400, { message: 'This review could not be found.' });
+    if (!user.can('orders', body.shop)) return notAllowed();
     if (body.hidden === true && !['spam', 'abuse', 'private', 'wrong'].includes(body.reason)) return reply(400, { message: 'Choose a reason for hiding it.' });
     let found = false;
     await save(body.shop, body.ref, (d) => {

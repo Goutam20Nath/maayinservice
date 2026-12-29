@@ -3,6 +3,7 @@ import { h, download, field, money } from './dom.js';
 import { AREAS, show } from './admin.js';
 import { api, page } from './api.js';
 import { PERIODS, OTHER, best, buckets, categoriesOf, ledger, only, range, stockList, sum, within } from './data.js';
+import { can, me, mine } from './areas.js';
 import { needs } from './tickets.js';
 
 const usd = (c) => money(c / 100);
@@ -12,7 +13,9 @@ const count = (n) => (Number.isInteger(n) ? n : Math.round(n * 100) / 100).toLoc
 
 export function dashboard(context) {
   const main = page('Dashboard', 'Opening the dashboard', async () => {
-    const [{ orders }, { invoices }, { tickets }, { stock }, { reviews }] = await Promise.all(['orders', 'invoices', 'tickets', 'stock', 'reviews?all'].map((p) => api(context.token, '', 'GET', undefined, `/api/${p}`)));
+    // Everyone sees only the numbers of their own tasks and businesses.
+    const load = (task, path) => (mine(task).length ? api('', 'GET', undefined, `/api/${path}`) : {});
+    const [{ orders = [] }, { invoices = [] }, { tickets = [] }, { stock = {} }, { reviews = [] }] = await Promise.all([load('orders', 'orders'), load('invoices', 'invoices'), load('tickets', 'tickets'), load('orders', 'stock'), load('orders', 'reviews?all')]);
     return board(context, { orders, invoices, tickets, stock, reviews });
   });
   main.classList.add('dash');
@@ -21,7 +24,8 @@ export function dashboard(context) {
 
 function board({ docs, state }, data) {
   const books = ledger(docs, data);
-  const items = stockList(docs, data.stock);
+  const areas = Object.entries(AREAS).filter(([id]) => ['orders', 'invoices', 'tickets'].some((t) => mine(t).some(([x]) => x === id)));
+  const items = stockList(docs, data.stock).filter((p) => can('orders', p.shop));
   const first = [...books.sales, ...books.received].reduce((a, x) => (!a || x.date < a ? x.date : a), '');
   const f = (state.dash ??= { period: '30', business: '', category: '' });
   const place = h('div', { class: 'boards' });
@@ -33,7 +37,7 @@ function board({ docs, state }, data) {
     category.replaceChildren(h('option', { value: '' }, f.business ? 'All categories' : 'Choose a business first'), ...names.map((n) => h('option', { value: n, selected: n === f.category }, n)));
   };
   const select = (key, options) => h('select', { onchange: (e) => ((f[key] = e.target.value), fill(), draw()) }, options.map(([value, name]) => h('option', { value, selected: value === f[key] }, name)));
-  const business = select('business', [['', 'All businesses'], ...Object.entries(AREAS).map(([id, a]) => [id, a.name])]);
+  const business = select('business', [['', 'All businesses'], ...areas.map(([id, a]) => [id, a.name])]);
   const focus = (id) => {
     f.business = business.value = id;
     f.category = '';
@@ -77,7 +81,7 @@ function board({ docs, state }, data) {
   /** The businesses side by side, or the categories of one business. */
   function standing(when, sales, received, owed, jobs, goods) {
     const by = f.business ? 'category' : 'business';
-    const names = f.business ? (f.category ? [f.category] : [...categoriesOf(docs, f.business), OTHER]) : Object.keys(AREAS);
+    const names = f.business ? (f.category ? [f.category] : [...categoriesOf(docs, f.business), OTHER]) : areas.map(([id]) => id);
     const rows = names
       .map((key) => {
         const part = (list) => (f.business ? sum(only(list, f.business, key)) : sum(list.filter((x) => x.business === key)));
@@ -129,7 +133,7 @@ function board({ docs, state }, data) {
     const revenueRows = () => {
       const rows = [['Month', 'Business', 'Sales before tax and delivery', 'Money received']];
       for (const b of buckets({ ...when, step: 'month' }, [])) {
-        for (const [id, a] of Object.entries(AREAS)) {
+        for (const [id, a] of areas) {
           if (f.business && f.business !== id) continue;
           const part = (list) => sum(within(list, b.from, b.to).filter((x) => x.business === id));
           rows.push([b.from.slice(0, 7), a.name, d(part(sales)), d(part(received))]);
@@ -161,7 +165,7 @@ function board({ docs, state }, data) {
 
   fill();
   draw();
-  return [h('div', { class: 'title' }, h('h1', {}, 'Dashboard')), h('div', { class: 'filters three-same' }, field('Period', select('period', Object.entries(PERIODS))), field('Business', business), field('Category or service', category)), place];
+  return [h('div', { class: 'title' }, h('h1', {}, 'Dashboard'), !me.user.owner && h('p', { class: 'small' }, 'Shows only the tasks and businesses you have access to.')), h('div', { class: 'filters three-same' }, field('Period', select('period', Object.entries(PERIODS))), field('Business', business), field('Category or service', category)), place];
 }
 
 function attention({ orders, invoices, tickets }, items, f) {

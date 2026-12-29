@@ -1,5 +1,5 @@
 // Stock for admins.
-import { signedIn } from '../lib/admin.mjs';
+import { notAllowed, signedOut, who } from '../lib/team.mjs';
 import { count, readStock } from '../lib/stock.mjs';
 import { mailReady } from '../lib/mail.mjs';
 import { shops } from '../lib/shops.mjs';
@@ -9,10 +9,13 @@ const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-
 const whole = (v) => Number.isInteger(v) && v >= -100000 && v <= 100000;
 
 export default async (request) => {
-  if (!(await signedIn(request).catch(() => null))) return reply(401, { message: 'Sign in again with an account that can edit this website.' });
-  if (request.method === 'GET') return reply(200, { email: mailReady(), stock: Object.fromEntries(await Promise.all([...shops.keys()].map(async (id) => [id, await readStock(id)]))) });
+  const user = await who(request);
+  if (!user) return signedOut();
+  if (!user.any('orders')) return notAllowed();
+  if (request.method === 'GET') return reply(200, { email: mailReady(), stock: Object.fromEntries(await Promise.all([...shops.keys()].filter((id) => user.can('orders', id)).map(async (id) => [id, await readStock(id)]))) });
   if (request.method !== 'PUT') return reply(405, { message: 'Not supported.' });
   const body = await request.json().catch(() => null);
+  if (shops.has(body?.shop) && !user.can('orders', body.shop)) return notAllowed();
   const p = shops.get(body?.shop)?.products.find((x) => x.ref === body.ref);
   if (!p) return reply(404, { message: 'This product is not on the website yet. Publish it first, wait a minute, then set its stock.' });
   if (body.stop === true) return reply(200, { items: await count(body.shop, p.ref, { stop: true }) });

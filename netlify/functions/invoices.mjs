@@ -1,7 +1,7 @@
 // Keeps invoices in Netlify Blobs, which is private. They never go to GitHub or onto the website.
-// Every request must carry the GitHub sign-in of someone who may edit this website's repository.
+// Everyone sees only the invoices of the businesses they were given.
 import { getStore } from '@netlify/blobs';
-import { signedIn } from '../lib/admin.mjs';
+import { notAllowed, signedOut, who } from '../lib/team.mjs';
 
 const PREFIX = { improvement: 'IMP', interior: 'INT', baby: 'BABY', bazaar: 'BAZ', pets: 'PET' };
 const STATUS = ['draft', 'sent', 'paid', 'void'];
@@ -40,8 +40,9 @@ function clean(v) {
 }
 
 export default async (request) => {
-  const login = await signedIn(request).catch(() => null);
-  if (!login) return reply(401, { message: 'Sign in again with an account that can edit this website.' });
+  const user = await who(request);
+  if (!user) return signedOut();
+  if (!user.any('invoices')) return notAllowed();
   const store = getStore({ name: 'invoices', consistency: 'strong' });
   const id = new URL(request.url).searchParams.get('id') ?? '';
   if (id && !/^[A-Z]+-\d{4}-\d{3,6}$/.test(id)) return reply(400, { message: 'That invoice number is not valid.' });
@@ -52,23 +53,25 @@ export default async (request) => {
     for (let n = 0; n < blobs.length; n += 25) {
       invoices.push(...(await Promise.all(blobs.slice(n, n + 25).map((b) => store.get(b.key, { type: 'json' })))));
     }
-    return reply(200, { invoices: invoices.filter(Boolean) });
+    return reply(200, { invoices: invoices.filter((v) => v && user.can('invoices', v.business)) });
   }
 
   if (request.method === 'POST' || request.method === 'PUT') {
     const invoice = clean(await request.json().then((b) => b?.invoice, () => null));
     if (!invoice.customer.name || !invoice.date || !invoice.lines.length) return reply(400, { message: 'Add a customer name, a date and at least one line.' });
-    const now = { updatedAt: new Date().toISOString(), updatedBy: login };
+    const now = { updatedAt: new Date().toISOString(), updatedBy: user.name };
 
     if (request.method === 'PUT') {
       const old = id && (await store.getWithMetadata(id, { type: 'json' }));
       if (!old) return reply(404, { message: 'That invoice no longer exists.' });
+      if (!user.can('invoices', old.data.business)) return notAllowed();
       const rev = Number(new URL(request.url).searchParams.get('rev'));
       const next = { ...old.data, ...invoice, business: old.data.business, rev: old.data.rev + 1, ...now };
       const saved = rev === old.data.rev && (await store.setJSON(id, next, { onlyIfMatch: old.etag }));
       return saved?.modified ? reply(200, { invoice: next }) : reply(409, { message: 'Someone else changed this invoice. Close it and open it again.' });
     }
 
+    if (!user.can('invoices', invoice.business)) return notAllowed();
     // Numbers count up within each business and year: IMP-2026-001, IMP-2026-002.
     const start = `${PREFIX[invoice.business]}-${invoice.date.slice(0, 4)}-`;
     const { blobs } = await store.list({ prefix: start });
@@ -83,6 +86,7 @@ export default async (request) => {
   if (request.method === 'DELETE') {
     const old = id && (await store.get(id, { type: 'json' }));
     if (!old) return reply(404, { message: 'That invoice no longer exists.' });
+    if (!user.can('invoices', old.business)) return notAllowed();
     if (old.status !== 'draft') return reply(400, { message: 'Only drafts can be deleted. Mark this one as void to cancel it.' });
     await store.delete(id);
     return reply(200, {});

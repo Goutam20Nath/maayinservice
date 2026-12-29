@@ -1,8 +1,8 @@
 // Preparing, saving and printing invoices. They are kept in private storage, not on the website.
 import { h, download, field, money, readMoney, say, confirmBox } from './dom.js';
 import { AREAS, failed, show } from './admin.js';
-import { api } from './api.js';
-import { Problem } from './github.js';
+import { Problem, api } from './api.js';
+import { can, me, mine } from './areas.js';
 import { totals } from './totals.js';
 
 const STATUS = { draft: 'Draft', sent: 'Sent', paid: 'Paid', void: 'Void' };
@@ -15,7 +15,7 @@ export function invoices(context) {
   (async () => {
     try {
       if (context.id === 'new') return main.replaceChildren(...editor(context, fresh(context)));
-      const { invoices: all } = await api(context.token);
+      const { invoices: all } = await api();
       if (!context.id) return main.replaceChildren(...list(all));
       const one = all.find((v) => v.id === context.id);
       main.replaceChildren(...(one ? editor(context, one) : [h('h1', {}, 'Invoice not found'), h('p', {}, h('a', { href: '#invoices' }, 'All invoices'))]));
@@ -34,7 +34,7 @@ function list(all) {
   const sent = all.filter((v) => v.status === 'sent');
   const owed = sent.reduce((n, v) => n + totals(v).due, 0);
   const search = h('input', { type: 'search', oninput: draw });
-  const business = h('select', { onchange: draw }, h('option', { value: '' }, 'All businesses'), Object.entries(AREAS).map(([id, a]) => h('option', { value: id }, a.name)));
+  const business = h('select', { onchange: draw }, h('option', { value: '' }, 'All businesses'), mine('invoices').map(([id, a]) => h('option', { value: id }, a.name)));
   const status = h('select', { onchange: draw }, h('option', { value: '' }, 'Any status'), Object.entries(STATUS).map(([id, s]) => h('option', { value: id }, s)));
   const rows = h('tbody');
   const none = h('p', { hidden: true }, 'No invoices match.');
@@ -76,7 +76,7 @@ function fresh({ docs, extra, state }) {
   const usual = docs['content/settings.json']?.invoice ?? {};
   const due = new Date();
   due.setDate(due.getDate() + (Number(usual.days_to_pay) || 0));
-  return { ticket: from?.ticket ?? '', business: from?.business ?? (AREAS[extra] ? extra : 'improvement'), status: 'draft', customer: { name: '', email: '', phone: '', address: '', ...from?.customer }, date: today(), due: day(due), order: from?.order ?? '', paidOn: '', lines: from?.lines ?? (from?.services ? [{ description: from.services, quantity: 1, price: 0, taxable: false }] : []), discount: 0, taxRate: Number(usual.tax_rate) || 0, paid: from?.paid ?? 0, payLink: '', notes: usual.notes ?? '' };
+  return { ticket: from?.ticket ?? '', business: from?.business ?? (can('invoices', extra) ? extra : mine('invoices')[0][0]), status: 'draft', customer: { name: '', email: '', phone: '', address: '', ...from?.customer }, date: today(), due: day(due), order: from?.order ?? '', paidOn: '', lines: from?.lines ?? (from?.services ? [{ description: from.services, quantity: 1, price: 0, taxable: false }] : []), discount: 0, taxRate: Number(usual.tax_rate) || 0, paid: from?.paid ?? 0, payLink: '', notes: usual.notes ?? '' };
 }
 
 /** The services or products of a business, to pick from. */
@@ -89,7 +89,7 @@ function choices(docs, id) {
 }
 
 function editor(context, original) {
-  const { docs, state, token } = context;
+  const { docs, state } = context;
   let v = JSON.parse(JSON.stringify(original));
   const settings = docs['content/settings.json'] ?? {};
   const sheetPlace = h('div', { class: 'sheet-place' });
@@ -193,7 +193,7 @@ function editor(context, original) {
     if (saving) return false;
     saving = true;
     try {
-      const answer = v.id ? await api(token, `?id=${v.id}&rev=${v.rev}`, 'PUT', { invoice: v }) : await api(token, '', 'POST', { invoice: v });
+      const answer = v.id ? await api(`?id=${v.id}&rev=${v.rev}`, 'PUT', { invoice: v }) : await api('', 'POST', { invoice: v });
       const isNew = !v.id;
       Object.assign(v, answer.invoice, { lines: v.lines, customer: v.customer });
       state.unsaved = false;
@@ -232,7 +232,7 @@ function editor(context, original) {
   async function drop() {
     if (!(await confirmBox(`Delete draft ${v.id}?`, 'Delete', 'This cannot be undone.'))) return;
     try {
-      await api(token, `?id=${v.id}`, 'DELETE');
+      await api(`?id=${v.id}`, 'DELETE');
       state.unsaved = false;
       location.hash = '#invoices';
     } catch (error) {
@@ -251,7 +251,7 @@ function editor(context, original) {
     );
   }
 
-  const business = h('select', { disabled: !!v.id, onchange: (e) => ((v.business = e.target.value), fillPicker(), touch()) }, Object.entries(AREAS).map(([id, a]) => h('option', { value: id, selected: id === v.business }, a.name)));
+  const business = h('select', { disabled: !!v.id, onchange: (e) => ((v.business = e.target.value), fillPicker(), touch()) }, mine('invoices').map(([id, a]) => h('option', { value: id, selected: id === v.business }, a.name)));
   const paid = amount(v, 'paid');
   const paidOn = bind(v, 'paidOn', { type: 'date' });
   const datePaid = () => {
@@ -279,13 +279,13 @@ function editor(context, original) {
     h('div', { class: 'three' }, field('Paid on', paidOn)),
     field('Stripe payment link', bind(v, 'payLink', { placeholder: 'https://', type: 'url' }), 'Leave empty if the customer does not pay online.'),
     field('Note', h('textarea', { rows: 3, value: v.notes, oninput: (e) => ((v.notes = e.target.value), touch()) })),
-    !settings.address && h('p', { class: 'small' }, 'Your business address is not on invoices yet. Add it under ', h('a', { href: '/admin/texts/' }, 'Texts and settings'), ', Company details.'),
-    v.business === 'improvement' && !settings.registration && h('p', { class: 'small' }, 'Your Pennsylvania contractor registration number is not on invoices yet. Add it in the same place.'),
+    !settings.address && me.user.owner && h('p', { class: 'small' }, 'Your business address is not on invoices yet. Add it under ', h('a', { href: '#settings/settings' }, 'Settings'), '.'),
+    v.business === 'improvement' && !settings.registration && me.user.owner && h('p', { class: 'small' }, 'Your Pennsylvania contractor registration number is not on invoices yet. Add it in the same place.'),
   );
   if (!v.id) datePaid();
   fillPicker();
   drawLines();
   preview();
   buttons();
-  return [h('p', { class: 'back row' }, h('a', { href: '#invoices' }, 'All invoices'), v.ticket && h('a', { href: `#tickets/${v.ticket}` }, `Ticket ${v.ticket}`), v.order && h('a', { href: `#orders/${v.order}` }, `Order ${v.order}`)), h('div', { class: 'title' }, heading, sums), actions, h('div', { class: 'desk' }, form, sheetPlace)];
+  return [h('p', { class: 'back row' }, h('a', { href: '#invoices' }, 'All invoices'), v.ticket && can('tickets', v.business) && h('a', { href: `#tickets/${v.ticket}` }, `Ticket ${v.ticket}`), v.order && can('orders', v.business) && h('a', { href: `#orders/${v.order}` }, `Order ${v.order}`)), h('div', { class: 'title' }, heading, sums), actions, h('div', { class: 'desk' }, form, sheetPlace)];
 }

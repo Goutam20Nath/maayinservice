@@ -1,6 +1,10 @@
 // The admin page: sign in, then the dashboard and a page for each kind of work.
 import { h, say, confirmBox } from './dom.js';
-import * as github from './github.js';
+import { Problem, api } from './api.js';
+import * as content from './content.js';
+import { signIn, signOut, welcome } from './sign-in.js';
+import { account, team } from './team.js';
+import { settings } from './settings.js';
 import { products } from './products.js';
 import { invoices } from './invoices.js';
 import { tickets } from './tickets.js';
@@ -8,13 +12,14 @@ import { dashboard } from './dashboard.js';
 import { orders } from './orders.js';
 import { inventory } from './inventory.js';
 import { reviews } from './reviews.js';
-import { AREAS } from './areas.js';
+import { AREAS, me, mine } from './areas.js';
 import { keepRefs } from '/catalogue.js';
 
 export { AREAS };
 
+const site = await fetch('/admin/site.json').then((r) => r.json(), () => ({}));
 const app = document.querySelector('#app');
-const state = { docs: {}, shas: {}, saved: {}, pictures: new Map(), past: [], login: '' };
+const state = { docs: {}, shas: {}, saved: {}, pictures: new Map(), past: [], ready: true };
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const text = (v) => JSON.stringify(v);
 
@@ -88,6 +93,7 @@ function missing() {
 }
 async function publish(e) {
   if (!changed().length) return bar();
+  if (!state.ready) return say(state.why, true);
   const [problem] = missing();
   if (problem) {
     location.hash = `#products/${problem[0]}`;
@@ -101,12 +107,11 @@ async function publish(e) {
     const paths = changed();
     const inUse = uses(state.docs);
     const before = uses(state.saved);
-    await github.save({
+    await content.save({
       docs: Object.fromEntries(paths.map((p) => [p, state.docs[p]])),
       shas: state.shas,
       pictures: [...state.pictures].filter(([path]) => inUse.has(path) && !before.has(path)).map(([path, p]) => [`static${path}`, p.blob]),
       remove: [...before].filter((path) => !inUse.has(path)).map((path) => `static${path}`),
-      message: `Update ${paths.map((p) => p.replace(/^content\/|\.json$/g, '')).join(', ')} from the admin page`,
     });
     state.saved = copy(state.docs);
     state.past = [];
@@ -119,30 +124,12 @@ async function publish(e) {
   }
 }
 export function failed(error) {
-  if (!(error instanceof github.Problem)) console.error(error);
-  say(error instanceof github.Problem ? error.message : 'Something went wrong. Reload the page and try again.', true);
+  if (!(error instanceof Problem)) console.error(error);
+  if (!me.user) return;
+  say(error instanceof Problem ? error.message : 'Something went wrong. Reload the page and try again.', true);
 }
 
 /* ---------- pages ---------- */
-function welcome(note = '') {
-  const button = h('button', { class: 'main', type: 'button' }, 'Sign in with GitHub');
-  const message = h('p', { class: 'error', role: 'alert' }, note);
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    message.textContent = '';
-    try {
-      await github.signIn();
-      await start();
-    } catch (error) {
-      message.textContent = error instanceof github.Problem ? error.message : 'Something went wrong. Try again.';
-      button.disabled = false;
-    }
-  });
-  app.replaceChildren(
-    h('main', { class: 'welcome' }, h('img', { src: '/uploads/maayin-logo.svg', alt: 'Maayin' }), h('h1', {}, 'Admin'), h('p', {}, 'Sales, orders, stock, products, tickets and invoices.'), button, message, h('p', { class: 'small' }, h('a', { href: '/' }, 'Back to the website'))),
-  );
-}
-
 /** Shows a picture, including one that has not been published yet. */
 export function picture(src) {
   if (!src) return h('span', { class: 'no-picture' }, 'No picture');
@@ -150,7 +137,7 @@ export function picture(src) {
   const url = waiting?.url ?? (src.includes('images.unsplash.com') ? `${src}&w=480` : src);
   const img = h('img', { src: url, alt: '', loading: 'lazy' });
   // Just published pictures are on GitHub a minute before they are on the website.
-  img.addEventListener('error', () => src.startsWith('/uploads/') && (img.src = `https://raw.githubusercontent.com/${github.site.repo}/${github.site.branch}/static${src}`), { once: true });
+  img.addEventListener('error', () => src.startsWith('/uploads/') && (img.src = `https://raw.githubusercontent.com/${site.repo}/${site.branch}/static${src}`), { once: true });
   return img;
 }
 export function addPicture(blob, name) {
@@ -161,52 +148,102 @@ export function addPicture(blob, name) {
 }
 
 let last = '';
+const PAGES = {
+  orders: { name: 'Orders', draw: orders, open: () => mine('orders').length },
+  tickets: { name: 'Tickets', draw: tickets, open: () => mine('tickets').length },
+  invoices: { name: 'Invoices', draw: invoices, open: () => mine('invoices').length },
+  inventory: { name: 'Inventory', draw: inventory, open: () => mine('orders').length },
+  products: { name: 'Products', draw: products, open: () => mine('products').length },
+  reviews: { name: 'Reviews', draw: reviews, open: () => mine('orders').length },
+  settings: { name: 'Settings', draw: settings, open: () => me.user.owner },
+  team: { name: 'Team', draw: team, open: () => me.user.owner },
+};
+const money = () => mine('orders').length || mine('invoices').length;
 export function show() {
-  const [page, id, extra] = location.hash.slice(1).split('/');
+  if (!me.user) return;
+  let [page, id, extra] = location.hash.slice(1).split('/');
+  const allowed = Object.keys(PAGES).filter((p) => PAGES[p].open());
+  if (page !== 'account' && !allowed.includes(page)) {
+    // The dashboard is for people who may see orders or invoices. Others start on their first page.
+    page = money() ? '' : allowed[0];
+    id = extra = undefined;
+  }
   const nav = (href, label, on) => h('a', { href, 'aria-current': on && 'page' }, label);
-  const context = { docs: state.docs, id, extra, state, login: state.login, token: github.token };
-  const pages = { products, invoices, tickets, orders, inventory, reviews };
-  const body = (Object.hasOwn(pages, page) ? pages[page] : dashboard)(context);
+  const context = { docs: state.docs, id: id || undefined, extra, state };
+  const body = page === 'account' ? account() : page ? PAGES[page].draw(context) : money() ? dashboard(context) : h('main', { class: 'wrap' }, h('h1', {}, 'No access yet'), h('p', {}, 'Your tasks and businesses do not match. Ask the owner to change your access under Team.'));
   app.replaceChildren(
-    h(
+    ...[h(
       'header',
       { class: 'top' },
       h('a', { class: 'logo', href: '#' }, h('img', { src: '/uploads/maayin-logo.svg', alt: '' }), 'Admin'),
-      h('nav', { 'aria-label': 'Admin' }, nav('#', 'Dashboard', !Object.hasOwn(pages, page)), nav('#orders', 'Orders', page === 'orders'), nav('#tickets', 'Tickets', page === 'tickets'), nav('#invoices', 'Invoices', page === 'invoices'), nav('#inventory', 'Inventory', page === 'inventory'), nav('#products/baby', 'Products and pictures', page === 'products'), nav('#reviews', 'Reviews', page === 'reviews'), nav('/admin/texts/', 'Texts and settings')),
-      h('p', {}, h('a', { href: '/' }, 'Website'), h('button', { class: 'plain', type: 'button', onclick: leave }, `Sign out ${state.login}`)),
+      h('nav', { 'aria-label': 'Admin' }, money() && nav('#', 'Dashboard', !page), allowed.map((p) => nav(`#${p}`, PAGES[p].name, p === page))),
+      h('p', {}, h('a', { href: '/' }, 'Website'), h('a', { href: '#account' }, me.user.name), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out')),
     ),
-    body,
+    !state.ready && (page === 'products' || page === 'settings') && h('p', { class: 'warning wide' }, state.why),
+    body].filter(Boolean),
   );
   bar();
   if (last !== location.hash) scrollTo(0, 0);
   last = location.hash;
 }
+
+/* ---------- signing in and out ---------- */
+const forget = () => {
+  Object.assign(state, { docs: {}, saved: {}, shas: {}, past: [], unsaved: false, forTicket: null, dash: undefined });
+  state.pictures.clear();
+};
 async function leave() {
-  if (changed().length && !(await confirmBox('Sign out without publishing?', 'Sign out', 'Your changes will be lost.'))) return;
-  state.docs = {};
-  state.saved = {};
-  state.unsaved = false;
-  github.signOut();
+  if ((changed().length || state.unsaved) && !(await confirmBox('Sign out without saving?', 'Sign out', 'Your changes will be lost.'))) return;
+  await signOut().catch(() => {});
+  forget();
+  me.user = null;
   location.hash = '';
-  bar();
-  welcome();
+  begin();
 }
-async function start() {
+let before = ''; // who was signed in last
+async function start(user) {
+  // Someone who was signed out while working finds their unpublished changes again.
+  if (before !== user.id) forget();
+  me.user = user;
+  before = user.id;
+  if (location.hash.startsWith('#welcome=')) history.replaceState(null, '', '/admin/');
   app.replaceChildren(h('main', { class: 'welcome' }, h('p', { role: 'status' }, 'Opening')));
   try {
-    state.login = await github.whoAmI();
-    const { docs, shas } = await github.load();
-    keys(docs);
-    Object.assign(state, { docs, shas, saved: copy(docs), past: [] });
+    if (!changed().length) {
+      const { docs, shas, ready, why } = await content.load();
+      keys(docs);
+      Object.assign(state, { docs, shas, ready, why, saved: copy(docs), past: [] });
+    }
     show();
   } catch (error) {
-    if (error.signedOut) github.signOut();
-    if (!(error instanceof github.Problem)) console.error(error);
-    welcome(error instanceof github.Problem ? error.message : 'The website content could not be opened. Reload the page and try again.');
+    if (!me.user) return;
+    if (!(error instanceof Problem)) console.error(error);
+    app.replaceChildren(h('main', { class: 'welcome' }, h('p', { class: 'error', role: 'alert' }, error instanceof Problem ? error.message : 'The website content could not be opened.'), h('button', { type: 'button', onclick: () => start(user) }, 'Try again'), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out')));
   }
 }
+async function begin(note) {
+  app.replaceChildren(h('main', { class: 'welcome' }, h('p', { role: 'status' }, 'Opening')));
+  strip.hidden = true;
+  const invited = /^#welcome=([\w-]+)$/.exec(location.hash)?.[1];
+  try {
+    const answer = await api('', 'GET', undefined, '/api/sign-in');
+    const ask = (words) => signIn(app, answer, start, words);
+    if (invited) return welcome(app, invited, start, (words) => (history.replaceState(null, '', '/admin/'), answer.user ? start(answer.user) : ask(words)));
+    if (answer.user) return start(answer.user);
+    ask(note);
+  } catch (error) {
+    if (!(error instanceof Problem)) console.error(error);
+    app.replaceChildren(h('main', { class: 'welcome' }, h('p', { class: 'error', role: 'alert' }, error instanceof Problem ? error.message : 'The admin page could not be opened.'), h('button', { type: 'button', onclick: () => begin() }, 'Try again')));
+  }
+}
+addEventListener('signed-out', () => {
+  if (!me.user) return;
+  me.user = null;
+  begin('You are signed out. Sign in again to go on.');
+});
 addEventListener('hashchange', async () => {
-  if (!state.login || !github.token) return;
+  if (/^#welcome=/.test(location.hash)) return begin();
+  if (!me.user) return;
   if (state.unsaved) {
     const target = location.hash;
     if (target === state.unsaved) return;
@@ -217,6 +254,4 @@ addEventListener('hashchange', async () => {
   }
   show();
 });
-if (!github.site.repo) welcome('This page only works on the published website.');
-else if (github.token) start();
-else welcome();
+begin();

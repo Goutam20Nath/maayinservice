@@ -127,3 +127,15 @@ export const mailLow = (shopId, low) =>
         key: `low-${shopId}-${Date.now()}`,
       })
     : 'off';
+
+/** The private link to choose a password for the admin page. */
+export const mailLink = (user, link, forgot = false) =>
+  send({
+    to: user.email,
+    from: settings.company_name || 'Maayin',
+    subject: forgot ? 'Choose a new password' : 'Your access to the Maayin admin',
+    lines: [firstLine(user.name), forgot ? 'Someone, most likely you, asked for a new password for the admin page.' : 'You have been given access to the admin page. Choose your own password to get started.', 'The link works once and for 7 days. If you did not expect this email, you can ignore it.'],
+    link: `${base()}/admin/#welcome=${link}`,
+    button: 'Choose a password',
+    key: `link-${user.id}-${Date.now()}`,
+  });

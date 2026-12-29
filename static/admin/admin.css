@@ -254,3 +254,26 @@ details > * + * { margin-top: .8rem; }
   .dash .list { white-space: normal; }
 }
 .form .list td:nth-child(2) { min-width: 0; }
+
+/* Sign-in, team and settings */
+.welcome { padding-bottom: 3rem; }
+.welcome form { display: grid; gap: 1rem; width: 100%; }
+.welcome .error:empty { display: none; }
+.welcome form .main { justify-self: start; }
+input[readonly] { background: var(--back); }
+.tick { align-items: flex-start; }
+.tick input { flex: none; margin-top: .15rem; }
+.tick small { display: block; font-weight: 400; }
+.form > .choices { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; }
+.choices > p { grid-column: 1 / -1; }
+.choices > p:empty { display: none; }
+.after { margin-top: 1.25rem; }
+.invited { margin-bottom: 1.25rem; background: #E3F1DA; }
+.settings { max-width: 52rem; }
+.inner { padding: 1rem 0 1rem 1rem; border-left: 3px solid var(--line); }
+.inner details .row { margin-top: 1rem; }
+.one-photo .photo { width: 12rem; }
+.settings input[type="color"] { width: 5rem; height: 2.6rem; padding: .2rem; }
+.settings input[type="number"] { width: 10rem; }
+@media (max-width: 640px) { .form > .choices { grid-template-columns: 1fr; } }
+.wide { width: min(100% - 2rem, 84rem); margin: 1.25rem auto 0; }

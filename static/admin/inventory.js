@@ -1,25 +1,28 @@
 // What is in stock. Counts are saved straight away; prices go out with Publish.
-import { h, field, say } from './dom.js';
+import { h, field, money, say } from './dom.js';
 import { AREAS, failed, picture, show, typing } from './admin.js';
 import { api, mailOff, page } from './api.js';
 import { price } from './products.js';
-import { day, ledger, shopIds, stockList } from './data.js';
+import { can, mine } from './areas.js';
+import { day, ledger, stockList } from './data.js';
 
 const STATE = { ok: 'Enough', low: 'Low', out: 'Sold out', none: 'Not counted' };
 
 export function inventory(context) {
   return page('Inventory', 'Opening inventory', async () => {
-    const [{ stock, email }, { orders }] = await Promise.all([api(context.token, '', 'GET', undefined, '/api/stock'), api(context.token, '', 'GET', undefined, '/api/orders')]);
+    const [{ stock, email }, { orders }] = await Promise.all([api('', 'GET', undefined, '/api/stock'), api('', 'GET', undefined, '/api/orders')]);
     return table(context, stock, email, orders);
   });
 }
 
-function table({ docs, id, extra, token }, stock, email, orders) {
+function table({ docs, id, extra }, stock, email, orders) {
   const ago = new Date();
   ago.setDate(ago.getDate() - 30);
   const sold = new Map();
   for (const s of ledger(docs, { orders, invoices: [], tickets: [] }).sales) if (s.date >= day(ago)) sold.set(`${s.business}/${s.ref}`, (sold.get(`${s.business}/${s.ref}`) ?? 0) + s.qty);
-  let all = stockList(docs, stock);
+  const shopIds = mine('orders').map(([key]) => key);
+  const listed = () => stockList(docs, stock).filter((p) => shopIds.includes(p.shop));
+  let all = listed();
   const sales = (p) => sold.get(`${p.shop}/${p.ref}`) ?? 0;
 
   const search = h('input', { type: 'search', oninput: draw });
@@ -52,8 +55,8 @@ function table({ docs, id, extra, token }, stock, email, orders) {
           'tr',
           { 'data-ref': `${p.shop}/${p.ref}` },
           h('td', { class: 'thumb' }, picture(p.photo)),
-          h('td', {}, h('a', { href: `#products/${p.shop}/${p.ref}` }, h('strong', {}, p.name)), h('br'), h('small', {}, `${AREAS[p.shop].name}, ${p.category}`)),
-          h('td', { oninput: typing }, price(p.source)),
+          h('td', {}, can('products', p.shop) ? h('a', { href: `#products/${p.shop}/${p.ref}` }, h('strong', {}, p.name)) : h('strong', {}, p.name), h('br'), h('small', {}, `${AREAS[p.shop].name}, ${p.category}`)),
+          can('products', p.shop) ? h('td', { oninput: typing }, price(p.source)) : h('td', {}, money(p.price)),
           h('td', { class: 'sum' }, String(sales(p))),
           h('td', { class: 'sum' }, p.total === null ? '' : h('strong', {}, String(p.total)), p.state !== 'none' && p.variants.length > 1 && p.empty.length > 0 && p.state !== 'out' && [h('br'), h('small', {}, `${p.empty.length} of ${p.variants.length} choices sold out`)]),
           h('td', {}, h('span', { class: `status ${{ out: 'late', low: 'low', ok: 'paid', none: '' }[p.state]}` }, STATE[p.state])),
@@ -78,9 +81,9 @@ function table({ docs, id, extra, token }, stock, email, orders) {
       if (box.querySelector('[data-wrong]')) return say('Type whole numbers, 0 or more.', true);
       e.target.disabled = true;
       try {
-        const { items } = await api(token, '', 'PUT', { shop: p.shop, ref: p.ref, ...body }, '/api/stock');
+        const { items } = await api('', 'PUT', { shop: p.shop, ref: p.ref, ...body }, '/api/stock');
         stock[p.shop] = items;
-        all = stockList(docs, stock);
+        all = listed();
         box.close();
         draw();
         say(done);
@@ -114,7 +117,7 @@ function table({ docs, id, extra, token }, stock, email, orders) {
     draw();
   }
   return [
-    h('div', { class: 'title' }, h('h1', {}, 'Inventory'), h('a', { class: 'button', href: `#products/${shop.value || 'baby'}` }, 'Add or edit products')),
+    h('div', { class: 'title' }, h('h1', {}, 'Inventory'), mine('products').some(([, a]) => a.kind === 'shop') && h('a', { class: 'button', href: `#products/${shop.value || shopIds[0]}` }, 'Add or edit products')),
     !email && mailOff('low stock only shows here and on the dashboard.'),
     facts,
     h('div', { class: 'filters five' }, field('Search', search), field('Shop', shop), field('Category', category), field('Show', which), field('Sort by', sort)),

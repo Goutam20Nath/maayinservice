@@ -2,25 +2,26 @@
 import { h, field, say } from './dom.js';
 import { AREAS, failed, show } from './admin.js';
 import { api, page } from './api.js';
-import { shopIds, stockList } from './data.js';
+import { mine } from './areas.js';
+import { stockList } from './data.js';
 
 const REASONS = { spam: 'Spam or advertising', abuse: 'Abusive language', private: 'Private information', wrong: 'About something else' };
 const nice = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 export function reviews(context) {
-  return page('Reviews', 'Opening reviews', async () => list(context, (await api(context.token, '?all', 'GET', undefined, '/api/reviews')).reviews));
+  return page('Reviews', 'Opening reviews', async () => list(context, (await api('?all', 'GET', undefined, '/api/reviews')).reviews));
 }
-function list({ docs, token }, all) {
+function list({ docs }, all) {
   all.sort((a, b) => b.at.localeCompare(a.at));
   const names = new Map(stockList(docs, {}).map((p) => [`${p.shop}/${p.ref}`, p.name]));
-  const shop = h('select', { onchange: draw }, h('option', { value: '' }, 'All shops'), shopIds.map((id) => h('option', { value: id }, AREAS[id].name)));
+  const shop = h('select', { onchange: draw }, h('option', { value: '' }, 'All shops'), mine('orders').map(([id, a]) => h('option', { value: id }, a.name)));
   const which = h('select', { onchange: draw }, [['', 'All'], ['wait', 'No reply yet'], ['3', '3 stars or less'], ['hidden', 'Hidden']].map(([id, name]) => h('option', { value: id }, name)));
   const place = h('ul', { class: 'review-list' });
   const none = h('p', { hidden: true }, 'No reviews match.');
   const save = async (e, r, change, words) => {
     e.target.disabled = true;
     try {
-      await api(token, '', 'PUT', { shop: r.shop, ref: r.ref, id: r.id, hidden: r.hidden, reason: r.reason, reply: r.reply, ...change }, '/api/reviews');
+      await api('', 'PUT', { shop: r.shop, ref: r.ref, id: r.id, hidden: r.hidden, reason: r.reason, reply: r.reply, ...change }, '/api/reviews');
       Object.assign(r, change);
       say(words);
       draw();

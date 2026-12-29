@@ -1,6 +1,6 @@
 // Turns the files in /content into the finished website in /dist.
 // Netlify runs this by itself every time something is saved in /admin or pushed to GitHub.
-import { readFileSync, writeFileSync, cpSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, cpSync, rmSync, mkdirSync } from 'node:fs';
 import { buildShop } from './shops.mjs';
 import { slug } from './catalogue.mjs';
 
@@ -498,16 +498,13 @@ writeFileSync(
   }),
 );
 
-// Connects /admin to whichever GitHub repository Netlify is building from.
+// Tells the admin functions which GitHub repository Netlify is building from.
 const repo =
   process.env.CMS_REPO || (process.env.REPOSITORY_URL ?? '').match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1];
 const branch = process.env.CMS_BRANCH || (process.env.CONTEXT === 'production' && process.env.BRANCH) || 'main';
 if (!repo) console.warn('No GitHub repository found, so /admin cannot save yet. This is normal on your own computer.');
-const config = readFileSync('static/admin/texts/config.yml', 'utf8')
-  .replace('__REPO__', () => repo ?? 'owner/repository')
-  .replace('__BRANCH__', () => branch);
-writeFileSync('dist/admin/texts/config.yml', config);
 const site = JSON.stringify({ repo: repo ?? '', branch, url: process.env.URL ?? '' });
 writeFileSync('dist/admin/site.json', site);
-// The invoice function reads this to decide whose sign-in it accepts.
+// The functions read these: where to publish, and the content as it is on the website now.
 writeFileSync('netlify/site.json', site);
+writeFileSync('netlify/content.json', JSON.stringify(Object.fromEntries(readdirSync('content').filter((f) => f.endsWith('.json')).map((f) => [`content/${f}`, JSON.parse(readFileSync(`content/${f}`, 'utf8'))]))));

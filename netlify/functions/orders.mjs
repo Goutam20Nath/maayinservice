@@ -1,5 +1,5 @@
 // Orders for admins.
-import { signedIn } from '../lib/admin.mjs';
+import { notAllowed, signedOut, who } from '../lib/team.mjs';
 import { all } from '../lib/blobs.mjs';
 import { ID, confirm, create, noteMail, orders, settleAll } from '../lib/orders.mjs';
 import { price, shops } from '../lib/shops.mjs';
@@ -12,14 +12,16 @@ const text = (v, most) => (typeof v === 'string' ? v.trim().slice(0, most) : '')
 const amount = (v) => Math.min(1e6, Math.max(0, Math.round((Number(v) || 0) * 100) / 100));
 
 export default async (request) => {
-  if (!(await signedIn(request).catch(() => null))) return reply(401, { message: 'Sign in again with an account that can edit this website.' });
+  const user = await who(request);
+  if (!user) return signedOut();
+  if (!user.any('orders')) return notAllowed();
   const query = new URL(request.url).searchParams;
   const id = query.get('id') ?? '';
   if (id && !ID.test(id)) return reply(400, { message: 'That order number is not valid.' });
 
   if (request.method === 'GET') {
     await settleAll(10).catch(() => {});
-    return reply(200, { orders: await all(orders(), 'O-'), email: mailReady() });
+    return reply(200, { orders: (await all(orders(), 'O-')).filter((o) => user.can('orders', o.shop)), email: mailReady() });
   }
 
   const body = request.method === 'DELETE' ? {} : await request.json().catch(() => null);
@@ -27,6 +29,7 @@ export default async (request) => {
 
   if (request.method === 'POST') {
     if (!shops.has(body.shop)) return reply(400, { message: 'Choose a shop.' });
+    if (!user.can('orders', body.shop)) return notAllowed();
     const { lines, problem } = price(body.shop, body.lines);
     if (problem) return reply(400, { message: problem === 'Your bag is empty or has too many different items.' ? 'Add at least one product.' : problem });
     const order = await create({ shop: body.shop, source: 'manual', paid: body.paid === true, lines, delivery: amount(body.delivery), tax: amount(body.tax), customer: body.customer, note: body.note });
@@ -35,6 +38,7 @@ export default async (request) => {
 
   const old = id && (await orders().getWithMetadata(id, { type: 'json' }));
   if (!old) return reply(404, { message: 'That order no longer exists.' });
+  if (!user.can('orders', old.data.shop)) return notAllowed();
 
   if (request.method === 'PUT') {
     const o = old.data;

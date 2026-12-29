@@ -11,7 +11,7 @@ A website with a private editor at `/admin`. Its main parts are:
 - `/bazaar/` the Maayin Bazaar shop: traditional clothing, jewelry and crafts
 - `/pets/` the Maayin Pets shop: clothes and products for dogs and cats
 
-Every save in the editor goes to GitHub, and Netlify rebuilds the site by itself, usually within a minute or two.
+Everything you publish goes to GitHub, and Netlify rebuilds the site by itself, usually within a minute or two.
 
 ## Put it online
 
@@ -33,18 +33,26 @@ Every save in the editor goes to GitHub, and Netlify rebuilds the site by itself
    - Every enquiry is also kept on the **Forms** page in Netlify.
 4. Send yourself a test enquiry from the live site.
 
-### 4. Turn on the admin sign-in
-You do this once. It takes about five minutes.
+### 4. Turn on the admin page
+The owner does this once. It takes about ten minutes. Nobody else needs GitHub or Netlify.
 
-1. In GitHub, open **Settings > Developer settings > OAuth Apps** and register a new application.
-   - Application name: `Maayin admin`
-   - Homepage URL: your website address
-   - Authorization callback URL: `https://api.netlify.com/auth/done`
-2. Copy the Client ID and create a Client Secret.
-3. In Netlify, open **Project configuration > Security > OAuth**, select **Install provider**, choose GitHub, and paste both in.
-4. On your website, select **Admin** at the bottom of the main page, then **Sign in with GitHub**.
+**Make a key that lets the admin page publish**
+1. In GitHub, open **Settings > Developer settings > Personal access tokens > Fine-grained tokens** and select **Generate new token**.
+2. Name it `Maayin admin` and choose an expiration date. Write that date in your calendar: after it, publishing stops until you make a new key.
+3. Under **Repository access**, choose **Only select repositories** and pick this website's repository.
+4. Under **Permissions**, give **Contents** the access **Read and write**. Leave everything else as it is.
+5. Generate the token and copy it.
 
-Each admin needs their own free GitHub account, added to the repository under **Settings > Collaborators**. Remove them there to take the access away.
+**Save it in Netlify**
+1. Open **Project configuration > Environment variables** and add `PUBLISH_TOKEN` with the key you copied. Mark it as secret.
+2. Add `ADMIN_SETUP_CODE` with a code you make up, at least 12 characters. Mark it as secret and share it with nobody.
+3. Open **Deploys** and trigger a new deploy.
+
+**Become the owner**
+1. On your website, select **Admin** at the bottom of the main page.
+2. Enter the setup code, your name, your email and a new password.
+
+Do this straight after the deploy. Keep `ADMIN_SETUP_CODE` in Netlify if you want a way back in should you ever lose your password, or delete it to close that way. Whoever knows the code can become an owner.
 
 ### 5. Turn on emails to customers
 Without this step tickets work, but no emails are sent. The website sends them through Resend.
@@ -55,11 +63,28 @@ Without this step tickets work, but no emails are sent. The website sends them t
 4. In Netlify, open **Project configuration > Environment variables** and add `RESEND_API_KEY` with that key. Mark it as secret.
 5. Deploy again, then send yourself an enquiry from the website.
 
-Emails come from the address under **Company details and colors**. To use another address on the same domain, add `EMAIL_FROM` in Netlify, for example `hello@maayinservice.com`. Replies always go to your company address.
+Emails come from the address under **Company details**. To use another address on the same domain, add `EMAIL_FROM` in Netlify, for example `hello@maayinservice.com`. Replies always go to your company address.
 
 If an email is not sent, look in Netlify under **Logs**, **Functions**, **submission-created** or **tickets**.
 
 ## The admin page
+
+### Team
+
+Under **Team**, an owner adds people and chooses what each one can do.
+
+1. Select **Add a person** and enter their name and email.
+2. Choose **Full access**, or tick the tasks and the businesses they work on.
+3. They get an email with a link to choose their own password. You can also copy the link and send it yourself. It works once and for 7 days.
+
+| Task | What it opens |
+| --- | --- |
+| Orders, stock and reviews | Orders, inventory and reviews of the chosen shops |
+| Products, services and prices | Pictures, texts and prices of the chosen businesses |
+| Tickets | Requests and appointments for home improvement or interior |
+| Invoices | Invoices of the chosen businesses |
+
+People see only their own tasks and businesses, also on the dashboard. Only owners see **Settings** and **Team**. Changes to someone's access, and removing them, work at once. If someone forgets a password, open their name and select **Make a new sign-in link**. After six wrong tries in a row, an account is locked for 15 minutes.
 
 ### Dashboard
 
@@ -108,12 +133,12 @@ Choose a business, pick its services or products, fill in the customer and selec
 
 - Mark an invoice **Sent**, **Paid** or **Void**. Only drafts can be deleted.
 - **Download as spreadsheet** saves the list for your accountant. Do this regularly, as a backup.
-- The address, the contractor registration number, the usual note, tax and days to pay are under **Texts and settings > Company details and colors**.
+- The address, the contractor registration number, the usual note, tax and days to pay are under **Settings > Company details**.
 - Sales tax is only added to lines marked **Taxable**.
 
 Invoices contain customer details, so they are kept in Netlify Blobs, which is private to this project. They are never saved in GitHub. Deleting the Netlify project deletes them.
 
-## What you can change in Texts and settings
+## What you can change in Settings
 
 | Screen | What it does |
 | --- | --- |
@@ -123,10 +148,9 @@ Invoices contain customer details, so they are kept in Netlify Blobs, which is p
 | Home improvement page, Home interior page | Reorder, add or hide parts of each page. About, How it works, Reviews and Questions are ready but hidden. |
 | Work with us (one for each side) | The application pages. Turn off **Accept applications** to hide a page and its links. |
 | Maayin Baby: shop front | The shop's texts, and **Accept orders**. |
-| Maayin Baby: products | The same products as on the admin page, in more detail. Categories, products, prices, photos, sizes and colors. Stock is under **Inventory** on the admin page. |
-| Maayin Bazaar: shop front, products | The same for the bazaar, plus the country each product is made in. |
-| Maayin Pets: shop front, products | The same for pets, plus dogs or cats for each product, and the size guide. |
-| Company details and colors | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
+| Maayin Bazaar: shop front | The same for the bazaar. |
+| Maayin Pets: shop front | The same for pets, plus the size guide. |
+| Company details | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
 
 The online and in-person consultation options, including the prices, are under **Home interior page > Ways to work with us**.
 
@@ -162,8 +186,8 @@ The starter photos are stock photos from Unsplash (https://unsplash.com/license)
 
 ## Logo
 
-The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file under **Company details and colors**.
+The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file under **Company details**.
 
 ## For developers
 
-`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores invoices, and Netlify installs it by itself. The editor is Sveltia CMS, set up in `static/admin/texts/config.yml`. The fonts, Schibsted Grotesk and Shantell Sans, are free under the SIL Open Font License.
+`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores orders, stock, invoices, tickets, reviews and the team, and Netlify installs it by itself. The forms under **Settings** are drawn from `static/admin/schema.json`. Passwords are stored only as scrypt hashes. The fonts, Schibsted Grotesk and Shantell Sans, are free under the SIL Open Font License.

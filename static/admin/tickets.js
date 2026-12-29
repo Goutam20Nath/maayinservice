@@ -1,13 +1,13 @@
 // Tickets: every request for a service, from the first message to the finished work.
 import { h, field, say, confirmBox, money } from './dom.js';
 import { AREAS, failed, show } from './admin.js';
-import { api } from './api.js';
-import { Problem } from './github.js';
+import { Problem, api } from './api.js';
+import { can } from './areas.js';
 import { totals } from './totals.js';
 import { CANCELLED, STAGES, WHERE, isOpen, stageOf, when } from '/stages.js';
 
-const SIDES = Object.keys(STAGES);
-const call = (token, query, method, body) => api(token, query, method, body, '/api/tickets');
+const sides = () => Object.keys(STAGES).filter((id) => can('tickets', id));
+const call = (query, method, body) => api(query, method, body, '/api/tickets');
 const stamp = (at) => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const today = () => {
   const d = new Date();
@@ -27,8 +27,8 @@ export function tickets(context) {
   (async () => {
     try {
       if (context.id === 'new') return main.replaceChildren(...manual(context));
-      if (context.id) return main.replaceChildren(...one(context, await call(context.token, `?id=${encodeURIComponent(context.id)}`)));
-      main.replaceChildren(...list(await call(context.token)));
+      if (context.id) return main.replaceChildren(...one(context, await call(`?id=${encodeURIComponent(context.id)}`)));
+      main.replaceChildren(...list(await call()));
     } catch (error) {
       main.replaceChildren(h('h1', {}, 'Tickets'), h('p', { class: 'error' }, error instanceof Problem ? error.message : 'Something went wrong. Reload the page and try again.'), h('div', { class: 'row' }, h('button', { type: 'button', onclick: show }, 'Try again'), context.id && h('a', { class: 'button', href: '#tickets' }, 'All tickets')));
       if (!(error instanceof Problem)) console.error(error);
@@ -42,7 +42,7 @@ const mailOff = () => h('p', { class: 'warning' }, 'Emails to customers are not 
 function list({ tickets: all, email }) {
   all.sort((a, b) => !!needs(b) - !!needs(a) || b.updatedAt.localeCompare(a.updatedAt));
   const search = h('input', { type: 'search', oninput: draw });
-  const side = h('select', { onchange: draw }, h('option', { value: '' }, 'Both services'), SIDES.map((id) => h('option', { value: id }, AREAS[id].name)));
+  const side = h('select', { onchange: draw }, h('option', { value: '' }, 'All services'), sides().map((id) => h('option', { value: id }, AREAS[id].name)));
   const which = h('select', { onchange: draw }, [['open', 'Open'], ['needs', 'Needs you'], ['closed', 'Finished or cancelled'], ['', 'All']].map(([id, name]) => h('option', { value: id }, name)));
   const rows = h('tbody');
   const none = h('p', { hidden: true }, 'No tickets match.');
@@ -74,8 +74,8 @@ function list({ tickets: all, email }) {
 }
 
 /* ---------- a request by phone or in person ---------- */
-function manual({ state, token }) {
-  const t = { business: 'improvement', customer: { name: '', email: '', phone: '', address: '' }, services: '', message: '', notify: true };
+function manual({ state }) {
+  const t = { business: sides()[0], customer: { name: '', email: '', phone: '', address: '' }, services: '', message: '', notify: true };
   const touch = () => (state.unsaved = location.hash);
   const bind = (item, key, props = {}) => h('input', { type: 'text', autocomplete: 'off', oninput: (e) => ((item[key] = e.target.value), touch()), ...props });
   const save = async (e) => {
@@ -83,7 +83,7 @@ function manual({ state, token }) {
     if (t.customer.email && !/^\S+@\S+\.\S+$/.test(t.customer.email.trim())) return say('The customer email address is not complete.', true);
     e.target.disabled = true;
     try {
-      const { ticket } = await call(token, '', 'POST', t);
+      const { ticket } = await call('', 'POST', t);
       state.unsaved = false;
       told(ticket.mail, `Made ${ticket.id}.`);
       location.hash = `#tickets/${ticket.id}`;
@@ -98,7 +98,7 @@ function manual({ state, token }) {
     h(
       'div',
       { class: 'form narrow' },
-      field('Service', h('select', { onchange: (e) => ((t.business = e.target.value), touch()) }, SIDES.map((id) => h('option', { value: id }, AREAS[id].name)))),
+      field('Service', h('select', { onchange: (e) => ((t.business = e.target.value), touch()) }, sides().map((id) => h('option', { value: id }, AREAS[id].name)))),
       field('Customer name', bind(t.customer, 'name')),
       h('div', { class: 'two' }, field('Email', bind(t.customer, 'email', { type: 'email' })), field('Phone', bind(t.customer, 'phone', { type: 'tel' }))),
       field('Address', h('textarea', { rows: 2, oninput: (e) => ((t.customer.address = e.target.value), touch()) })),
@@ -118,7 +118,7 @@ function told(mail, start) {
 
 /* ---------- one ticket ---------- */
 function one(context, { ticket: t, email }) {
-  const { state, token } = context;
+  const { state } = context;
   const draft = { stage: t.stage, customer: { ...t.customer }, notes: t.notes, message: '', notify: true };
   const a = { date: '', time: '', where: t.business === 'interior' ? 'online' : 'home', note: '', ...t.appointment, state: t.appointment?.state === 'confirmed' ? 'confirmed' : 'proposed' };
   const touch = () => {
@@ -143,7 +143,7 @@ function one(context, { ticket: t, email }) {
     if (a.date && !a.time) return say('Add a time to the appointment.', true);
     button.disabled = true;
     try {
-      const { mail, ticket } = await call(token, `?id=${t.id}&rev=${t.rev}`, 'PUT', { ...draft, appointment: a.date ? a : null });
+      const { mail, ticket } = await call(`?id=${t.id}&rev=${t.rev}`, 'PUT', { ...draft, appointment: a.date ? a : null });
       state.unsaved = false;
       told(mail, `Saved ${ticket.id}.`);
       show();
@@ -171,7 +171,7 @@ function one(context, { ticket: t, email }) {
   const drop = async () => {
     if (!(await confirmBox(`Delete ticket ${t.id}?`, 'Delete', 'The customer’s progress link stops working. This cannot be undone. To close a request, choose Cancelled instead.'))) return;
     try {
-      await call(token, `?id=${t.id}`, 'DELETE');
+      await call(`?id=${t.id}`, 'DELETE');
       state.unsaved = false;
       location.hash = '#tickets';
     } catch (error) {
@@ -180,7 +180,7 @@ function one(context, { ticket: t, email }) {
   };
   const link = `${location.origin}/track/#${t.key}`;
   const bills = h('p', {}, 'Looking for invoices');
-  api(token).then(({ invoices }) => {
+  if (can('invoices', t.business)) api().then(({ invoices }) => {
     const mine = invoices.filter((v) => v.ticket === t.id);
     bills.replaceChildren(...(mine.length ? mine.flatMap((v, n) => [n ? h('br') : '', h('a', { href: `#invoices/${v.id}` }, v.id), ` ${money(totals(v).total)}, ${v.status}`]) : ['None yet.']));
   }, () => (bills.textContent = 'The invoices could not be opened.'));
@@ -209,7 +209,7 @@ function one(context, { ticket: t, email }) {
         { class: 'side' },
         h('section', { class: 'form' }, h('h2', {}, 'Customer'), field('Name', bind(draft.customer, 'name')), field('Phone', bind(draft.customer, 'phone', { type: 'tel' })), field('Email', bind(draft.customer, 'email', { type: 'email' })), field('Address', h('textarea', { rows: 2, value: draft.customer.address, oninput: (e) => ((draft.customer.address = e.target.value), touch()) })), h('p', { class: 'row' }, t.customer.phone && h('a', { href: `tel:${t.customer.phone.replace(/[^\d+]/g, '')}` }, 'Call'), t.customer.email && h('a', { href: `mailto:${encodeURIComponent(t.customer.email)}?subject=${encodeURIComponent(`Your request ${t.id}`)}` }, 'Write an email'), h('a', { href: link, target: '_blank', rel: 'noopener' }, 'See their progress page'), h('button', { class: 'plain', type: 'button', onclick: () => navigator.clipboard.writeText(link).then(() => say('Progress link copied.'), () => say('The link could not be copied. Open the progress page and copy its address.', true)) }, 'Copy their link'))),
         h('section', { class: 'form' }, h('h2', {}, 'What they asked for'), h('p', {}, t.services || 'No service named.'), t.message && h('p', { class: 'long' }, t.message), t.answers.map((x) => h('p', {}, h('strong', {}, x.label), h('br'), x.value))),
-        h('section', { class: 'form' }, h('h2', {}, 'Invoices'), bills, h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => ((state.forTicket = { business: t.business, customer: { ...t.customer }, ticket: t.id, services: t.services }), (location.hash = '#invoices/new')) }, 'New invoice for this ticket'))),
+        can('invoices', t.business) && h('section', { class: 'form' }, h('h2', {}, 'Invoices'), bills, h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => ((state.forTicket = { business: t.business, customer: { ...t.customer }, ticket: t.id, services: t.services }), (location.hash = '#invoices/new')) }, 'New invoice for this ticket'))),
         h('section', { class: 'form' }, field('Private notes', h('textarea', { rows: 4, value: t.notes, oninput: (e) => ((draft.notes = e.target.value), touch()) }), 'Only admins see these. Select Save to keep them.')),
         h('section', { class: 'form' }, h('h2', {}, 'History'), h('ul', { class: 'log' }, [...t.history].reverse().map((x) => h('li', {}, h('small', {}, `${stamp(x.at)}, ${x.by === 'customer' ? 'customer' : 'you'}`), h('p', { class: 'long' }, x.stage ? `Stage: ${stageOf(t.business, x.stage)?.name}` : x.text))))),
         h('p', {}, h('button', { class: 'plain danger', type: 'button', onclick: drop }, 'Delete ticket')),
