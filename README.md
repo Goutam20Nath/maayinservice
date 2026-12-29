@@ -9,6 +9,7 @@ A website with a private editor at `/admin`. Its main parts are:
 - `/home-interior/work-with-us/`
 - `/baby/` the Maayin Baby shop
 - `/bazaar/` the Maayin Bazaar shop: traditional clothing, jewelry and crafts
+- `/pets/` the Maayin Pets shop: clothes and products for dogs and cats
 
 Every save in the editor goes to GitHub, and Netlify rebuilds the site by itself, usually within a minute or two.
 
@@ -54,6 +55,7 @@ Each person who edits the site needs a free GitHub account, added to the reposit
 | Maayin Baby: shop front | The shop's texts, and **Accept orders**. |
 | Maayin Baby: products | Categories, products, prices, photos, sizes, colors and stock. |
 | Maayin Bazaar: shop front, products | The same for the bazaar, plus the country each product is made in. |
+| Maayin Pets: shop front, products | The same for pets, plus dogs or cats for each product, and the size guide. |
 | Company details and colors | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
 
 The online and in-person consultation options, including the prices, are under **Home interior page > Ways to work with us**.
@@ -66,11 +68,11 @@ The Work with us forms accept a CV and two work samples. Netlify allows one file
 
 ## The online shops
 
-Maayin Baby and Maayin Bazaar work the same way, and each has its own bag, products and **Accept orders** switch. One Stripe key serves both.
+Maayin Baby, Maayin Bazaar and Maayin Pets work the same way, and each has its own bag, products and **Accept orders** switch. One Stripe key serves them all.
 
 Each shop starts as a preview with sample products and made-up prices. Before opening it, replace them under **products**, then turn on **Accept orders** under **shop front**.
 
-Without online payment, orders arrive as a Netlify form called `baby-order` or `bazaar-order`. You contact the customer, confirm the total and arrange payment. Stock is not counted automatically, so turn off **In stock** when something sells out.
+Without online payment, orders arrive as a Netlify form called `baby-order`, `bazaar-order` or `pets-order`. You contact the customer, confirm the total and arrange payment. Stock is not counted automatically, so turn off **In stock** when something sells out.
 
 ### Taking payment with Stripe
 

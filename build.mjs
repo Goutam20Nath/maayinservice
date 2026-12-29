@@ -16,7 +16,7 @@ const pages = {
   interior: { ...read('interior'), url: '/home-interior/', form: 'interior-enquiry' },
 };
 // Online shops: content/{id}.json holds the texts and content/{id}-products.json the products.
-const shops = Object.fromEntries(['baby', 'bazaar'].map((id) => [id, read(id)]));
+const shops = Object.fromEntries(['baby', 'bazaar', 'pets'].map((id) => [id, read(id)]));
 // Each side also has a page for people who want to work with the company.
 for (const side of ['improvement', 'interior']) {
   const jobs = read(`${side}-jobs`);

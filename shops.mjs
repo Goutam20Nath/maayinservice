@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { shopCategories, stripeMode, canPay, cents } from './catalogue.mjs';
 
 // What makes each shop look like itself. Everything else is shared.
+// A facet is an extra way to filter products, such as by country or by pet.
 const looks = {
   baby: {
     font: 'gabarito-latin-wght-normal.woff2',
@@ -17,6 +18,16 @@ const looks = {
     heroPhoto: (photo) => `<div class="hero-photo">${photo}</div>`,
     heroSizes: '(max-width: 800px) 100vw, 55vw',
     tiles: 'cloths',
+    facet: { field: 'from', label: 'Made in', any: 'Any country', hash: 'from' },
+  },
+  pets: {
+    font: 'bagel-fat-one-latin-400-normal.woff2',
+    color: '#7496CC',
+    heroPhoto: (photo) => `<div class="hero-photo">${photo}</div>`,
+    heroSizes: '(max-width: 800px) 100vw, 50vw',
+    tiles: 'tags',
+    facet: { field: 'pet', label: 'For', any: 'Dogs and cats', hash: 'for', several: true },
+    heroChoices: true,
   },
 };
 
@@ -36,7 +47,16 @@ export function buildShop({ id, shop, catalogue, settings, esc, when, paragraphs
 
   const categories = shopCategories(catalogue, id);
   const products = categories.flatMap((c) => c.products);
-  const countries = [...new Set(products.map((p) => p.from).filter(Boolean))].map((name) => ({ name, id: slug(name), count: products.filter((p) => p.from === name).length }));
+  const facet = look.facet;
+  // "Dogs and cats" counts as both dogs and cats.
+  const groupsOf = (p) => {
+    const value = facet ? String(p[facet.field] ?? '').trim() : '';
+    const names = facet?.several ? value.split(/,| and /) : [value];
+    return names.map((v) => v.trim()).filter(Boolean).map((v) => v[0].toUpperCase() + v.slice(1));
+  };
+  const facetText = (p) => (facet ? String(p[facet.field] ?? '').trim() : '');
+  const groups = [...new Set(products.flatMap(groupsOf))].map((name) => ({ name, id: slug(name), count: products.filter((p) => groupsOf(p).includes(name)).length }));
+  const guide = (shop.size_guide?.sizes ?? []).filter((s) => s.size);
 
   // What the bag needs to know about each product.
   const data = JSON.stringify({
@@ -48,11 +68,11 @@ export function buildShop({ id, shop, catalogue, settings, esc, when, paragraphs
   }).replace(/</g, '\\u003c');
 
   const card = (p) => `
-<li class="card" data-category="${p.categoryId}" data-price="${p.price}" data-from="${p.from ? slug(p.from) : ''}" data-text="${esc(`${p.name} ${p.category} ${p.from} ${p.summary ?? ''} ${p.material ?? ''}`.toLowerCase())}">
+<li class="card" data-category="${p.categoryId}" data-price="${p.price}" data-groups="${groupsOf(p).map(slug).join(' ')}" data-text="${esc(`${p.name} ${p.category} ${facetText(p)} ${p.summary ?? ''} ${p.material ?? ''}`.toLowerCase())}">
   <a href="${p.url}">
     <span class="card-photo">${when(p.photo, img(p.photo, '', { sizes: '(max-width: 700px) 50vw, 25vw' }))}</span>
-    <span class="card-name">${esc(p.name)}</span>${when(p.from, `
-    <span class="card-from">${esc(p.from)}</span>`)}
+    <span class="card-name">${esc(p.name)}</span>${when(facetText(p), `
+    <span class="card-from">${esc(facetText(p))}</span>`)}
     <span class="card-price">${money(p.price)}${when(!p.stock, ' <em>Sold out</em>')}</span>
   </a>
 </li>`;
@@ -109,7 +129,11 @@ ${when(notice, `<p class="notice">${esc(notice)}</p>`)}
   <div class="hero-text">
     <h1>${esc(shop.heading)}</h1>
     ${paragraphs(shop.text)}
-    <a class="button" href="/${id}/shop/">${esc(shop.button_label || 'Shop everything')}</a>
+    ${
+      look.heroChoices && groups.length > 1
+        ? `<p class="hero-choices">${groups.map((g) => `<a class="button" href="/${id}/shop/#${facet.hash}-${g.id}">Shop for ${esc(g.name.toLowerCase())}</a>`).join('')}</p>`
+        : `<a class="button" href="/${id}/shop/">${esc(shop.button_label || 'Shop everything')}</a>`
+    }
   </div>
   ${look.heroPhoto(when(shop.photo, img(shop.photo, shop.photo_description, { sizes: look.heroSizes, eager: true })))}
 </div></section>
@@ -127,7 +151,14 @@ ${when(
   featured.length,
   `<section class="wrap section"><div class="row"><h2>${esc(shop.featured_heading || 'Favorites')}</h2><a href="/${id}/shop/">See all ${products.length} products</a></div><ul class="cards">${featured.map(card).join('')}</ul></section>`,
 )}
-${when(shop.note_heading, `<section class="note"><div class="wrap"><h2>${esc(shop.note_heading)}</h2><div>${paragraphs(shop.note_text)}${when(countries.length > 1, `<ul class="countries">${countries.map((c) => `<li><a href="/${id}/shop/#from-${c.id}">${esc(c.name)}</a> <span>${c.count} ${c.count === 1 ? 'product' : 'products'}</span></li>`).join('')}</ul>`)}</div></div></section>`)}
+${when(
+  guide.length,
+  `<section class="sizes" id="sizes"><div class="wrap">
+  <div><h2>${esc(shop.size_guide?.heading)}</h2>${paragraphs(shop.size_guide?.text)}</div>
+  <table><thead><tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Back</th><th scope="col">Such as</th></tr></thead><tbody>${guide.map((g) => `<tr><th scope="row">${esc(g.size)}</th><td>${esc(g.chest)}</td><td>${esc(g.back)}</td><td>${esc(g.example)}</td></tr>`).join('')}</tbody></table>
+</div></section>`,
+)}
+${when(shop.note_heading, `<section class="note"><div class="wrap"><h2>${esc(shop.note_heading)}</h2><div>${paragraphs(shop.note_text)}${when(!look.heroChoices && groups.length > 1, `<ul class="countries">${groups.map((c) => `<li><a href="/${id}/shop/#${facet.hash}-${c.id}">${esc(c.name)}</a> <span>${c.count} ${c.count === 1 ? 'product' : 'products'}</span></li>`).join('')}</ul>`)}</div></div></section>`)}
 ${when(
   steps?.length,
   `<section class="wrap section"><h2>${esc(shop.steps_heading)}</h2><ol class="steps">${(steps ?? []).map((s) => `<li><h3>${esc(s.title)}</h3>${paragraphs(s.text)}</li>`).join('')}</ol></section>`,
@@ -147,7 +178,7 @@ ${when(
     <div class="chips" role="group" aria-label="Category"><button type="button" data-show="" aria-pressed="true">Everything</button>${categories.map((c) => `<button type="button" data-show="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
     <div class="tools">
       <label>Search <input type="search" data-search></label>
-      ${when(countries.length > 1, `<label>Made in <select data-country><option value="">Any country</option>${countries.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`)}
+      ${when(groups.length > 1, `<label>${esc(facet?.label)} <select data-facet="${facet?.hash}"><option value="">${esc(facet?.any)}</option>${groups.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`)}
       <label>Sort by <select data-sort><option value="">Our order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
     </div>
   </div>
@@ -180,13 +211,13 @@ ${when(
         .map(
           (o, i) => `<fieldset><legend>${esc(o.name)}</legend><div class="choices">${o.choices
             .map((c) => `<label><input type="radio" name="option-${i}" value="${esc(c)}" required${o.choices.length === 1 ? ' checked' : ''}><span>${esc(c)}</span></label>`)
-            .join('')}</div><p class="error" hidden>Choose a ${esc(o.name.toLowerCase())}.</p></fieldset>`,
+            .join('')}</div><p class="error" hidden>Choose a ${esc(o.name.toLowerCase())}.</p>${when(guide.length && p.size_guide !== false && /size/i.test(o.name), `<p class="small"><a href="/${id}/#sizes">How to measure</a></p>`)}</fieldset>`,
         )
         .join('')}
       ${p.stock ? '<button class="button" type="submit">Add to bag</button>' : '<p class="sold">Sold out for now</p>'}
     </form>
     ${paragraphs(p.details)}
-    ${when(p.material || p.from, `<dl>${when(p.material, `<div><dt>Made from</dt><dd>${esc(p.material)}</dd></div>`)}${when(p.from, `<div><dt>Made in</dt><dd>${esc(p.from)}</dd></div>`)}</dl>`)}
+    ${when(p.material || facetText(p), `<dl>${when(p.material, `<div><dt>Made from</dt><dd>${esc(p.material)}</dd></div>`)}${when(facetText(p), `<div><dt>${esc(facet?.label)}</dt><dd>${esc(facetText(p))}</dd></div>`)}</dl>`)}
   </div>
 </section>
 ${when(others.length, `<section class="wrap section"><h2>You might also like</h2><ul class="cards">${others.map(card).join('')}</ul></section>`)}`,

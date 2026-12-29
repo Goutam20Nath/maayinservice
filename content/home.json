@@ -1,7 +1,7 @@
 {
   "brand_name": "Maayin",
-  "seo_title": "Maayin | Home improvement, interiors, baby products and traditional crafts",
-  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products and traditional clothing, jewelry and crafts from around the world.",
+  "seo_title": "Maayin | Home services, baby, bazaar and pet shops",
+  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, traditional crafts from around the world, and clothes and products for pets.",
   "sections": [
     {
       "type": "choices",
@@ -27,7 +27,7 @@
         },
         {
           "title": "Baby products",
-          "text": "Organic clothes, toys and gifts for little ones.",
+          "text": "Organic clothes, toys and gifts.",
           "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to baby shop",
@@ -40,6 +40,14 @@
           "photo_description": "",
           "button_label": "Go to bazaar",
           "page": "bazaar"
+        },
+        {
+          "title": "Pet products",
+          "text": "Clothes, toys, beds and bowls.",
+          "photo": "https://images.unsplash.com/photo-1530041539828-114de669390e?auto=format&fit=crop&q=75&flip=h&rect=0,0.25,1,0.5",
+          "photo_description": "",
+          "button_label": "Go to pet shop",
+          "page": "pets"
         }
       ]
     }

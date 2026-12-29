@@ -65,13 +65,13 @@ if (cards) {
   const all = $$('.card', cards);
   const search = $('[data-search]');
   const sort = $('[data-sort]');
-  const country = $('[data-country]');
+  const facet = $('[data-facet]');
   const buttons = $$('[data-show]');
   $('[data-filters]').hidden = false;
   let category = '';
   const draw = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = all.filter((c) => (!category || c.dataset.category === category) && (!country?.value || c.dataset.from === country.value) && words.every((w) => c.dataset.text.includes(w)));
+    const shown = all.filter((c) => (!category || c.dataset.category === category) && (!facet?.value || c.dataset.groups.split(' ').includes(facet.value)) && words.every((w) => c.dataset.text.includes(w)));
     const order = [...all];
     if (sort.value) order.sort((a, b) => (sort.value === 'low' ? 1 : -1) * (a.dataset.price - b.dataset.price));
     order.forEach((c) => {
@@ -85,7 +85,7 @@ if (cards) {
   const fromAddress = () => {
     const wanted = decodeURIComponent(location.hash.slice(1));
     category = buttons.some((b) => b.dataset.show === wanted) ? wanted : '';
-    if (country && wanted.startsWith('from-')) country.value = wanted.slice(5);
+    if (facet && wanted.startsWith(`${facet.dataset.facet}-`)) facet.value = wanted.slice(facet.dataset.facet.length + 1);
     draw();
   };
   buttons.forEach((b) =>
@@ -97,7 +97,7 @@ if (cards) {
   );
   search.addEventListener('input', draw);
   sort.addEventListener('change', draw);
-  country?.addEventListener('change', draw);
+  facet?.addEventListener('change', draw);
   addEventListener('hashchange', fromAddress);
   fromAddress();
 }

@@ -4,11 +4,14 @@ import baby from '../../content/baby.json' with { type: 'json' };
 import babyProducts from '../../content/baby-products.json' with { type: 'json' };
 import bazaar from '../../content/bazaar.json' with { type: 'json' };
 import bazaarProducts from '../../content/bazaar-products.json' with { type: 'json' };
+import pets from '../../content/pets.json' with { type: 'json' };
+import petsProducts from '../../content/pets-products.json' with { type: 'json' };
 import { shopCategories, canPay, cents, deliveryCents } from '../../catalogue.mjs';
 
 const shops = new Map([
   ['baby', { shop: baby, catalogue: babyProducts }],
   ['bazaar', { shop: bazaar, catalogue: bazaarProducts }],
+  ['pets', { shop: pets, catalogue: petsProducts }],
 ]);
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });

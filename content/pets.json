@@ -1,0 +1,93 @@
+{
+  "visible": true,
+  "accept_orders": false,
+  "brand_name": "Maayin Pets",
+  "seo_title": "Maayin Pets | Dog and cat clothes, toys, beds and more",
+  "seo_description": "Clothes, bandanas, leashes, toys, beds, bowls and brushes for dogs and cats.",
+  "heading": "Clothes and good things for dogs and cats.",
+  "text": "Coats that fit, toys that last a while and beds worth stealing.",
+  "button_label": "Shop everything",
+  "photo": "https://images.unsplash.com/photo-1733174832517-5dfcdda01cbb?auto=format&fit=crop&q=75",
+  "photo_description": "Curly brown dog sitting in a yellow jacket",
+  "closed_message": "This is a preview of our shop. The products and prices are samples, and orders open soon.",
+  "featured_heading": "Favorites",
+  "note_heading": "",
+  "note_text": "",
+  "steps_heading": "How ordering works",
+  "steps": [
+    {
+      "title": "Fill your bag",
+      "text": "Choose sizes and colors, and add what you like."
+    },
+    {
+      "title": "Send your order",
+      "text": "Leave your name, address and phone number. You do not pay on this website."
+    },
+    {
+      "title": "We confirm it with you",
+      "text": "We contact you with the delivery cost and total, and arrange payment."
+    }
+  ],
+  "checkout_note": "You are not paying now. We will contact you to confirm the delivery cost, any sales tax and the total before you pay.",
+  "success_heading": "Order sent",
+  "success_text": "Thank you. We will contact you soon to confirm the total and arrange payment and delivery.",
+  "size_guide": {
+    "heading": "Measure first, then dress",
+    "text": "Put a tape measure around the widest part of the chest, just behind the front legs. For the back, measure from the collar to the start of the tail.\n\nBetween two sizes? Choose the bigger one.",
+    "sizes": [
+      {
+        "size": "XS",
+        "chest": "12 to 14 in",
+        "back": "8 to 10 in",
+        "example": "Chihuahua"
+      },
+      {
+        "size": "S",
+        "chest": "15 to 18 in",
+        "back": "11 to 13 in",
+        "example": "Shih Tzu"
+      },
+      {
+        "size": "M",
+        "chest": "19 to 24 in",
+        "back": "14 to 17 in",
+        "example": "Cocker Spaniel"
+      },
+      {
+        "size": "L",
+        "chest": "25 to 29 in",
+        "back": "18 to 21 in",
+        "example": "Border Collie"
+      },
+      {
+        "size": "XL",
+        "chest": "30 to 35 in",
+        "back": "22 to 26 in",
+        "example": "Labrador"
+      }
+    ]
+  },
+  "payment": {
+    "delivery_price": 8,
+    "free_delivery_over": 0,
+    "pickup": false,
+    "pickup_label": "Pickup",
+    "note": "You pay on the next page. The total there is what you will be charged.",
+    "success_heading": "Thank you for your order",
+    "success_text": "We have received your order and will contact you about delivery.",
+    "steps": [
+      {
+        "title": "Fill your bag",
+        "text": "Choose sizes and colors, and add what you like."
+      },
+      {
+        "title": "Pay securely",
+        "text": "Enter your address and card on Stripe's payment page."
+      },
+      {
+        "title": "We send it to you",
+        "text": "We pack your order and contact you about delivery."
+      }
+    ]
+  }
+}

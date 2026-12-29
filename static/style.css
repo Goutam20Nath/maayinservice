@@ -97,6 +97,15 @@ main > section.hero + section.services-plan:not(.contact) { padding-top: .5rem; 
 @media (min-width: 761px) and (max-width: 1150px) {
   .choices-plan:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
   .choices-plan:has(> :nth-child(4)) .choice { min-height: 20rem; }
+  .choices-plan:has(> :nth-child(4)) .choice:last-child:nth-child(odd) { grid-column: span 2; }
+}
+/* Five choices: two on top, three below */
+@media (min-width: 1151px) {
+  .choices-plan:has(> :nth-child(5):last-child) { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .choices-plan:has(> :nth-child(5):last-child) .choice { grid-column: span 2; min-height: 17.5rem; }
+  .choices-plan:has(> :nth-child(5):last-child) .choice:nth-child(-n + 2) { grid-column: span 3; }
+  .choices-plan:has(> :nth-child(5):last-child) .choice-text { flex-direction: row; align-items: center; padding-block: .9rem; gap: 1rem; }
+  .choices-plan:has(> :nth-child(5):last-child) .choice .button { flex: none; }
 }
 @media (min-width: 761px) and (hover: hover) { .choice:hover { flex-grow: 1.18; } }
 

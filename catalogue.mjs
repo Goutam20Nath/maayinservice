@@ -15,7 +15,7 @@ export function shopCategories(catalogue, shopId) {
           for (let n = 2; used.has(pid); n++) pid = `${slug(p.name)}-${n}`;
           used.add(pid);
           const options = (p.options ?? []).filter((o) => o.name && o.choices?.length);
-          return { ...p, options, id: pid, price: Number(p.price) || 0, stock: p.in_stock !== false, category: c.name, categoryId: id, from: (p.from ?? '').trim(), url: `/${shopId}/${pid}/` };
+          return { ...p, options, id: pid, price: Number(p.price) || 0, stock: p.in_stock !== false, category: c.name, categoryId: id, url: `/${shopId}/${pid}/` };
         });
       return { ...c, id, products };
     })
