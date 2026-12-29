@@ -94,6 +94,10 @@ main > section.hero + section.services-plan:not(.contact) { padding-top: .5rem; 
 .home .brand img { height: 6.5rem; }
 .home main { flex: 1; display: flex; }
 .home .site-footer { padding-block: .5rem 1.25rem; }
+@media (min-width: 761px) and (max-width: 1150px) {
+  .choices-plan:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .choices-plan:has(> :nth-child(4)) .choice { min-height: 20rem; }
+}
 @media (min-width: 761px) and (hover: hover) { .choice:hover { flex-grow: 1.18; } }
 
 /* Trades */
@@ -244,3 +248,5 @@ dialog::backdrop { background: rgb(20 25 28 / .72); }
 @media (max-width: 480px) { .dialog-text ul.long { columns: 1; } .pair { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .choice { transition: none; } }
 @media (max-width: 1160px) { .site-header nav .jobs-link { display: none; } }
+
+.offer .button + .pay { margin-top: .75rem; }

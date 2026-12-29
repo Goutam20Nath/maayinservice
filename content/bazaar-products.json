@@ -1,0 +1,570 @@
+{
+  "categories": [
+    {
+      "name": "Women's clothing",
+      "visible": true,
+      "text": "Saris, kurtis and dresses",
+      "photo": "https://images.unsplash.com/photo-1760287363878-1a09af715b80?auto=format&fit=crop&q=75",
+      "photo_description": "Yellow dress with an embroidered neckline",
+      "products": [
+        {
+          "name": "Brocade sari",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 120,
+          "photo": "https://images.unsplash.com/photo-1717585679395-bbe39b5fb6bc?auto=format&fit=crop&q=75",
+          "photo_description": "Folded lime, red and plum brocade saris with gold lotus borders",
+          "summary": "Woven all over with gold flowers and a wide lotus border.",
+          "details": "About 6 yards long, with an unstitched blouse piece.",
+          "material": "Silk blend",
+          "from": "India",
+          "options": [
+            {
+              "name": "Color",
+              "choices": [
+                "Lime",
+                "Red",
+                "Plum"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Embroidered maxi dress",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 68,
+          "photo": "https://images.unsplash.com/photo-1760287363878-1a09af715b80?auto=format&fit=crop&q=75",
+          "photo_description": "Long yellow tiered dress with an embroidered neckline",
+          "summary": "A long tiered dress with a bright embroidered yoke.",
+          "details": "Three-quarter sleeves and a tasseled tie at the neck.",
+          "material": "Cotton",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Paisley dress",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 64,
+          "photo": "https://images.unsplash.com/photo-1760287364219-160c234ded00?auto=format&fit=crop&q=75",
+          "photo_description": "Navy dress printed with coral and blue paisleys",
+          "summary": "Navy with large paisleys and a printed border down the front.",
+          "details": "Fitted at the waist, with a full skirt and buttons.",
+          "material": "Cotton",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Tasseled kurti",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 38,
+          "photo": "https://images.unsplash.com/photo-1760287363699-a08d553fb8a9?auto=format&fit=crop&q=75",
+          "photo_description": "Navy tunic with an embroidered yoke and small tassels",
+          "summary": "A short tunic with an embroidered yoke and tiny tassels.",
+          "details": "Wear it over leggings, jeans or loose pants.",
+          "material": "Cotton",
+          "from": "Bangladesh",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sequin stripe dupatta",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1717586756136-d9a3eeb1fa6f?auto=format&fit=crop&q=75",
+          "photo_description": "Magenta fabric with gold stripes and sequins next to a pair of earrings",
+          "summary": "A long magenta scarf with gold stripes and small sequins.",
+          "details": "Drape it over a plain kurti or dress.",
+          "material": "Georgette",
+          "from": "India",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Men's clothing",
+      "visible": true,
+      "text": "Punjabis, pants and shirts",
+      "photo": "https://images.unsplash.com/photo-1770359993283-a2c2f386584e?auto=format&fit=crop&q=75&rect=0.12,0.16,0.76,0.66",
+      "photo_description": "Blue embroidered punjabi with matching pants",
+      "products": [
+        {
+          "name": "Punjabi and pants set",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 58,
+          "photo": "https://images.unsplash.com/photo-1770359993283-a2c2f386584e?auto=format&fit=crop&q=75&rect=0.12,0.16,0.76,0.66",
+          "photo_description": "Blue embroidered punjabi with matching pants",
+          "summary": "A long blue punjabi with matching pants.",
+          "details": "Tone-on-tone embroidery around the buttons, and side slits.",
+          "material": "Cotton blend",
+          "from": "Bangladesh",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "White cotton punjabi",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 42,
+          "photo": "https://images.unsplash.com/photo-1734418038940-2e5ee6a1b478?auto=format&fit=crop&q=75&rect=0.15,0.36,0.75,0.6",
+          "photo_description": "White punjabi with a band collar",
+          "summary": "Plain white with a band collar, for every occasion.",
+          "details": "Long sleeves, buttoned cuffs and a relaxed fit.",
+          "material": "Cotton",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Natural cotton shirt",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 36,
+          "photo": "https://images.unsplash.com/photo-1604506847073-4a8e18e07d92?auto=format&fit=crop&q=75",
+          "photo_description": "Cream shirt on a wooden hanger",
+          "summary": "A cream shirt in a sturdy weave.",
+          "details": "Full collar and long sleeves.",
+          "material": "Cotton",
+          "from": "Bangladesh",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shoes",
+      "visible": true,
+      "text": "Embroidered flats",
+      "photo": "https://images.unsplash.com/photo-1777980723342-3f841e08e45d?auto=format&fit=crop&q=75",
+      "photo_description": "Orange embroidered flat shoes",
+      "products": [
+        {
+          "name": "Orange embroidered juttis",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 46,
+          "photo": "https://images.unsplash.com/photo-1777980723342-3f841e08e45d?auto=format&fit=crop&q=75",
+          "photo_description": "Orange flat shoes embroidered with small flowers",
+          "summary": "Flat slip-ons covered in stitched flowers.",
+          "details": "Leather lining and sole. They soften as you wear them.",
+          "material": "Leather and cotton",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "US 6",
+                "US 7",
+                "US 8",
+                "US 9"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Teal juttis with bells",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 44,
+          "photo": "https://images.unsplash.com/photo-1777980808039-c8be538797f0?auto=format&fit=crop&q=75",
+          "photo_description": "Teal velvet flat shoes with silver bells and a blue pom-pom",
+          "summary": "Teal flats with silver bells and a pom-pom.",
+          "details": "Hand-stitched edge and a flat sole.",
+          "material": "Velvet and leather",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "US 6",
+                "US 7",
+                "US 8",
+                "US 9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jewelry",
+      "visible": true,
+      "text": "Earrings and bangles",
+      "photo": "https://images.unsplash.com/photo-1762342345465-d021b8491309?auto=format&fit=crop&q=75",
+      "photo_description": "Wooden bangles painted with flowers",
+      "products": [
+        {
+          "name": "Pearl-drop jhumkas",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 22,
+          "photo": "https://images.unsplash.com/photo-1714733831162-0a6e849141be?auto=format&fit=crop&q=75",
+          "photo_description": "Two-tone dome earrings with small pearl drops",
+          "summary": "Dome earrings in two tones, edged with small drops.",
+          "details": "Post backs. Light enough for a full day.",
+          "material": "Brass and glass beads",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Painted wooden bangles, set of 3",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1762342345465-d021b8491309?auto=format&fit=crop&q=75",
+          "photo_description": "Yellow and orange wooden bangles painted with flowers",
+          "summary": "Wide, glossy bangles painted with flowers.",
+          "details": "Three bangles in mixed colors.",
+          "material": "Lacquered wood",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "2.4",
+                "2.6",
+                "2.8"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Beaded bangles, pair",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 28,
+          "photo": "https://images.unsplash.com/photo-1606293926249-ed22e446d476?auto=format&fit=crop&q=75",
+          "photo_description": "Two gold-colored beaded bangles",
+          "summary": "Two gold-colored bangles edged with round beads.",
+          "details": "Wear them alone or in a stack.",
+          "material": "Gold-colored brass",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "2.4",
+                "2.6",
+                "2.8"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Carved bangle set",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 48,
+          "photo": "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&q=75",
+          "photo_description": "Stack of gold-colored carved bangles",
+          "summary": "A stack of slim, finely carved bangles.",
+          "details": "Eight bangles.",
+          "material": "Gold-colored brass",
+          "from": "India",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "2.4",
+                "2.6",
+                "2.8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bags and accessories",
+      "visible": true,
+      "text": "Totes, handbags and scarves",
+      "photo": "https://images.unsplash.com/photo-1767771322982-8041f4a5da8e?auto=format&fit=crop&q=75",
+      "photo_description": "Wall of embroidered tote bags",
+      "products": [
+        {
+          "name": "Elephant straw tote",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 48,
+          "photo": "https://images.unsplash.com/photo-1494578151111-d35ec4c84e2b?auto=format&fit=crop&q=75",
+          "photo_description": "White woven tote with a red embroidered elephant",
+          "summary": "A roomy woven tote with a stitched red elephant.",
+          "details": "Wooden rings and beads on the handles.",
+          "material": "Woven straw",
+          "from": "Thailand",
+          "options": []
+        },
+        {
+          "name": "Round rattan bag",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 42,
+          "photo": "https://images.unsplash.com/photo-1527385352018-3c26dd6c3916?auto=format&fit=crop&q=75",
+          "photo_description": "Round white rattan bag painted with pink flowers",
+          "summary": "A round shoulder bag painted with flowers.",
+          "details": "Woven case with a long strap and a clasp.",
+          "material": "Rattan",
+          "from": "Indonesia",
+          "options": []
+        },
+        {
+          "name": "Embroidered tote",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 34,
+          "photo": "https://images.unsplash.com/photo-1767771322982-8041f4a5da8e?auto=format&fit=crop&q=75",
+          "photo_description": "Wall of embroidered tote bags in many patterns",
+          "summary": "A sturdy tote with bright embroidery. Every design is different.",
+          "details": "Tell us the colors you like in your order note.",
+          "material": "Cotton canvas",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Block print scarf",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1693990152130-e26786cc6160?auto=format&fit=crop&q=75",
+          "photo_description": "Cotton scarf printed with blue flowers and a pink border",
+          "summary": "Light cotton printed with flowers in blue and pink.",
+          "details": "Long enough to wrap twice.",
+          "material": "Cotton",
+          "from": "India",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Jute and baskets",
+      "visible": true,
+      "text": "Rugs, bags and baskets",
+      "photo": "https://images.unsplash.com/photo-1762758889413-64d717f81b0d?auto=format&fit=crop&q=75",
+      "photo_description": "Round braided jute rug, half rolled",
+      "products": [
+        {
+          "name": "Scalloped jute rug",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 85,
+          "photo": "https://images.unsplash.com/photo-1762758889413-64d717f81b0d?auto=format&fit=crop&q=75",
+          "photo_description": "Round braided jute rug with a white scalloped edge",
+          "summary": "A round braided rug with a white scalloped edge.",
+          "details": "About 4 feet across. Shake or vacuum to clean.",
+          "material": "Jute and cotton",
+          "from": "Bangladesh",
+          "options": []
+        },
+        {
+          "name": "Jute shopping bag",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1645192035494-7cc2558ad377?auto=format&fit=crop&q=75",
+          "photo_description": "Plain jute bag with white rope handles",
+          "summary": "A strong everyday bag with soft rope handles.",
+          "details": "Stands up by itself while you pack it.",
+          "material": "Jute",
+          "from": "Bangladesh",
+          "options": []
+        },
+        {
+          "name": "Handled market basket",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 32,
+          "photo": "https://images.unsplash.com/photo-1758487424832-a53ae6cdefdb?auto=format&fit=crop&q=75",
+          "photo_description": "Rows of woven baskets with braided handles",
+          "summary": "A woven basket for the market, the beach or the hallway.",
+          "details": "Braided handles and a flat base.",
+          "material": "Woven grass",
+          "from": "Bangladesh",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Home crafts",
+      "visible": true,
+      "text": "Cushions, figures and bowls",
+      "photo": "https://images.unsplash.com/photo-1550583074-288b9c016df5?auto=format&fit=crop&q=75",
+      "photo_description": "Red painted wooden elephants",
+      "products": [
+        {
+          "name": "Painted elephant",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 16,
+          "photo": "https://images.unsplash.com/photo-1550583074-288b9c016df5?auto=format&fit=crop&q=75",
+          "photo_description": "Red wooden elephants painted with yellow and green patterns",
+          "summary": "A small wooden elephant in red, yellow and green.",
+          "details": "About 4 inches tall. For display, not a toy.",
+          "material": "Painted wood",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Rajasthani puppets, pair",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 38,
+          "photo": "https://images.unsplash.com/photo-1773846012620-d941cb45ad58?auto=format&fit=crop&q=75",
+          "photo_description": "String puppets in orange and red traditional dress",
+          "summary": "A dressed pair of string puppets.",
+          "details": "Carved heads, cloth bodies and strings to hang or play. For display.",
+          "material": "Wood and cotton",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Two birds cushion cover",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 26,
+          "photo": "https://images.unsplash.com/photo-1785064038559-10e0ad8036de?auto=format&fit=crop&q=75",
+          "photo_description": "White cushion with two red birds in a leafy tree",
+          "summary": "Two red birds in a tree, stitched from patterned cloth.",
+          "details": "Fits a 16-inch cushion. The filling is not included.",
+          "material": "Cotton",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Nesting bowls, set of 4",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 30,
+          "photo": "https://images.unsplash.com/photo-1626037235530-fe56de7d6459?auto=format&fit=crop&q=75",
+          "photo_description": "Stack of white braided bowls",
+          "summary": "Four braided bowls for fruit, bread or keys.",
+          "details": "They stack inside one another.",
+          "material": "Woven palm",
+          "from": "Thailand",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Beauty",
+      "visible": true,
+      "text": "Oils and soaps",
+      "photo": "https://images.unsplash.com/photo-1789182249805-eff75edb8f9c?auto=format&fit=crop&q=75",
+      "photo_description": "Glass bottle of oil with jasmine buds and rose petals",
+      "products": [
+        {
+          "name": "Rose and jasmine body oil",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1789182249805-eff75edb8f9c?auto=format&fit=crop&q=75",
+          "photo_description": "Glass bottle of oil with jasmine buds and rose petals",
+          "summary": "A light oil with rose petals and jasmine buds in the bottle.",
+          "details": "Try a little on your arm first.",
+          "material": "Ingredients to be added",
+          "from": "India",
+          "options": []
+        },
+        {
+          "name": "Two-layer handmade soap",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 9,
+          "photo": "https://images.unsplash.com/photo-1645622892695-d34014b2f5f4?auto=format&fit=crop&q=75",
+          "photo_description": "Amber and cream soap bar tied with paper and string",
+          "summary": "A two-layer bar tied in paper and string.",
+          "details": "Try it on a small area first.",
+          "material": "Ingredients to be added",
+          "from": "Thailand",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

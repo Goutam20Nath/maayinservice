@@ -37,7 +37,9 @@
           ],
           "button_label": "Request an online consultation",
           "button_link": "",
-          "form_choice": "Online (first 30 minutes free)"
+          "form_choice": "Online (first 30 minutes free)",
+          "pay_link": "",
+          "pay_label": ""
         },
         {
           "title": "In person",
@@ -50,7 +52,9 @@
           ],
           "button_label": "Request a home visit",
           "button_link": "",
-          "form_choice": "In person (fee applies)"
+          "form_choice": "In person (fee applies)",
+          "pay_link": "",
+          "pay_label": "Pay the visit fee"
         }
       ]
     },

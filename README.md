@@ -8,6 +8,7 @@ A website with a private editor at `/admin`. Its main parts are:
 - `/home-improvement/work-with-us/`
 - `/home-interior/work-with-us/`
 - `/baby/` the Maayin Baby shop
+- `/bazaar/` the Maayin Bazaar shop: traditional clothing, jewelry and crafts
 
 Every save in the editor goes to GitHub, and Netlify rebuilds the site by itself, usually within a minute or two.
 
@@ -52,6 +53,7 @@ Each person who edits the site needs a free GitHub account, added to the reposit
 | Work with us (one for each side) | The application pages. Turn off **Accept applications** to hide a page and its links. |
 | Maayin Baby: shop front | The shop's texts, and **Accept orders**. |
 | Maayin Baby: products | Categories, products, prices, photos, sizes, colors and stock. |
+| Maayin Bazaar: shop front, products | The same for the bazaar, plus the country each product is made in. |
 | Company details and colors | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
 
 The online and in-person consultation options, including the prices, are under **Home interior page > Ways to work with us**.
@@ -62,11 +64,25 @@ Each page has its own form. In Netlify they are called `enquiry` (home improveme
 
 The Work with us forms accept a CV and two work samples. Netlify allows one file per box and 8 MB per form, so the site stops at 7 MB. Files are kept with each application on the **Forms** page in Netlify. They contain personal details, so delete applications you no longer need.
 
-## Maayin Baby
+## The online shops
 
-The shop starts as a preview with sample products and made-up prices. Before opening it, replace them under **Maayin Baby: products**, then turn on **Accept orders** under **Maayin Baby: shop front**.
+Maayin Baby and Maayin Bazaar work the same way, and each has its own bag, products and **Accept orders** switch. One Stripe key serves both.
 
-Orders arrive as a Netlify form called `baby-order`. No payment is taken on the website: you contact the customer, confirm the total and arrange payment. Stock is not counted automatically, so turn off **In stock** when something sells out.
+Each shop starts as a preview with sample products and made-up prices. Before opening it, replace them under **products**, then turn on **Accept orders** under **shop front**.
+
+Without online payment, orders arrive as a Netlify form called `baby-order` or `bazaar-order`. You contact the customer, confirm the total and arrange payment. Stock is not counted automatically, so turn off **In stock** when something sells out.
+
+### Taking payment with Stripe
+
+1. In Stripe, open a sandbox (test mode) and copy the **secret key** that starts with `sk_test_`.
+2. In Netlify, open **Project configuration**, **Environment variables**, and add `STRIPE_SECRET_KEY` with that key. Mark it as secret.
+3. Deploy again. The bag now has a **Pay now** button, even while **Accept orders** is off, and every shop page says it is in test mode.
+4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox.
+5. To go live, change `STRIPE_SECRET_KEY` to a live key, turn on **Accept orders** and deploy again.
+
+Never put a secret key in GitHub. Sales tax is not added yet. Refunds are made in Stripe.
+
+If the payment page does not open, look in Netlify under **Logs**, **Functions**, **checkout**.
 
 ## Photos
 

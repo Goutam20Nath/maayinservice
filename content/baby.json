@@ -30,5 +30,28 @@
   ],
   "checkout_note": "You are not paying now. We will contact you to confirm the delivery cost, any sales tax and the total before you pay.",
   "success_heading": "Order sent",
-  "success_text": "Thank you. We will contact you soon to confirm the total and arrange payment and delivery."
+  "success_text": "Thank you. We will contact you soon to confirm the total and arrange payment and delivery.",
+  "payment": {
+    "delivery_price": 8,
+    "free_delivery_over": 0,
+    "pickup": false,
+    "pickup_label": "Pickup",
+    "note": "You pay on the next page. The total there is what you will be charged.",
+    "success_heading": "Thank you for your order",
+    "success_text": "We have received your order and will contact you about delivery.",
+    "steps": [
+      {
+        "title": "Fill your bag",
+        "text": "Choose sizes and colors, and add what you like."
+      },
+      {
+        "title": "Pay securely",
+        "text": "Enter your address and card on Stripe's payment page."
+      },
+      {
+        "title": "We send it to you",
+        "text": "We pack your order and contact you about delivery."
+      }
+    ]
+  }
 }

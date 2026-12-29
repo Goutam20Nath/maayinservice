@@ -1,7 +1,7 @@
 {
   "brand_name": "Maayin",
-  "seo_title": "Maayin | Home improvement, interiors and baby products",
-  "seo_description": "Maayin brings together home improvement, home interiors and organic baby products.",
+  "seo_title": "Maayin | Home improvement, interiors, baby products and traditional crafts",
+  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products and traditional clothing, jewelry and crafts from around the world.",
   "sections": [
     {
       "type": "choices",
@@ -27,11 +27,19 @@
         },
         {
           "title": "Baby products",
-          "text": "Organic clothes, toys and gifts.",
+          "text": "Organic clothes, toys and gifts for little ones.",
           "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to baby shop",
           "page": "baby"
+        },
+        {
+          "title": "World bazaar",
+          "text": "Traditional clothes, jewelry and crafts.",
+          "photo": "https://images.unsplash.com/photo-1767771322982-8041f4a5da8e?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Go to bazaar",
+          "page": "bazaar"
         }
       ]
     }

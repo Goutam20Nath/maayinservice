@@ -1,0 +1,57 @@
+{
+  "visible": true,
+  "accept_orders": false,
+  "brand_name": "Maayin Bazaar",
+  "seo_title": "Maayin Bazaar | Traditional clothing, jewelry and crafts",
+  "seo_description": "Saris, kurtis, punjabis, jewelry, shoes, bags, jute and home crafts from India, Bangladesh, Thailand and beyond.",
+  "heading": "Traditional clothes, jewelry and crafts from around the world.",
+  "text": "Mostly for women, with a corner for men and plenty for the home.",
+  "button_label": "Shop everything",
+  "photo": "https://images.unsplash.com/photo-1717585679395-bbe39b5fb6bc?auto=format&fit=crop&q=75",
+  "photo_description": "Folded lime, red and plum brocade saris with gold lotus borders",
+  "closed_message": "This is a preview of our shop. The products and prices are samples, and orders open soon.",
+  "featured_heading": "Favorites",
+  "note_heading": "Where it comes from",
+  "note_text": "Most of our pieces come from India, Bangladesh and Thailand, with finds from other places along the way.",
+  "steps_heading": "How ordering works",
+  "steps": [
+    {
+      "title": "Fill your bag",
+      "text": "Choose sizes and colors, and add what you like."
+    },
+    {
+      "title": "Send your order",
+      "text": "Leave your name, address and phone number. You do not pay on this website."
+    },
+    {
+      "title": "We confirm it with you",
+      "text": "We contact you with the delivery cost and total, and arrange payment."
+    }
+  ],
+  "checkout_note": "You are not paying now. We will contact you to confirm the delivery cost, any sales tax and the total before you pay.",
+  "success_heading": "Order sent",
+  "success_text": "Thank you. We will contact you soon to confirm the total and arrange payment and delivery.",
+  "payment": {
+    "delivery_price": 8,
+    "free_delivery_over": 0,
+    "pickup": false,
+    "pickup_label": "Pickup",
+    "note": "You pay on the next page. The total there is what you will be charged.",
+    "success_heading": "Thank you for your order",
+    "success_text": "We have received your order and will contact you about delivery.",
+    "steps": [
+      {
+        "title": "Fill your bag",
+        "text": "Choose sizes and colors, and add what you like."
+      },
+      {
+        "title": "Pay securely",
+        "text": "Enter your address and card on Stripe's payment page."
+      },
+      {
+        "title": "We send it to you",
+        "text": "We pack your order and contact you about delivery."
+      }
+    ]
+  }
+}
