@@ -1,12 +1,12 @@
 // The screens before the admin page: sign in, choose a password, and the first setup.
 import { h, field } from './dom.js';
-import { Problem, api } from './api.js';
+import { Problem, api } from './ask.js';
 
 const call = (body) => api('', 'POST', body, '/api/sign-in');
-const password = (label, name, isNew) => field(label, h('input', { type: 'password', name, required: true, autocomplete: isNew ? 'new-password' : 'current-password', maxlength: 200 }), isNew && 'At least 10 characters. Four random words are easy to remember and hard to guess.');
-const link = (text, onclick) => h('button', { class: 'plain', type: 'button', onclick }, text);
+export const password = (label, name, isNew) => field(label, h('input', { type: 'password', name, required: true, autocomplete: isNew ? 'new-password' : 'current-password', maxlength: 200 }), isNew && 'At least 10 characters. Four random words are easy to remember and hard to guess.');
+export const link = (text, onclick) => h('button', { class: 'plain', type: 'button', onclick }, text);
 
-function screen(place, { title, intro, fields, action, submit, note = '', below = [] }) {
+export function screen(place, { title, intro, fields, action, submit, note = '', below = [] }) {
   const message = h('p', { class: 'error', role: 'alert' }, note);
   const button = h('button', { class: 'main', type: 'submit' }, action);
   const form = h(

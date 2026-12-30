@@ -5,6 +5,7 @@ import { api, page } from './api.js';
 import { PERIODS, OTHER, best, buckets, categoriesOf, ledger, only, range, stockList, sum, within } from './data.js';
 import { can, me, mine } from './areas.js';
 import { needs } from './tickets.js';
+import { vendorNeeds } from './vendors.js';
 
 const usd = (c) => money(c / 100);
 const round = (c) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: c % 100 ? 2 : 0 });
@@ -16,7 +17,8 @@ export function dashboard(context) {
     // Everyone sees only the numbers of their own tasks and businesses.
     const load = (task, path) => (mine(task).length ? api('', 'GET', undefined, `/api/${path}`) : {});
     const [{ orders = [] }, { invoices = [] }, { tickets = [] }, { stock = {} }, { reviews = [] }] = await Promise.all([load('orders', 'orders'), load('invoices', 'invoices'), load('tickets', 'tickets'), load('orders', 'stock'), load('orders', 'reviews?all')]);
-    return board(context, { orders, invoices, tickets, stock, reviews });
+    const vendors = me.user.owner ? await api('', 'GET', undefined, '/api/vendors') : null;
+    return board(context, { orders, invoices, tickets, stock, reviews, vendors });
   });
   main.classList.add('dash');
   return main;
@@ -168,7 +170,7 @@ function board({ docs, state }, data) {
   return [h('div', { class: 'title' }, h('h1', {}, 'Dashboard'), !me.user.owner && h('p', { class: 'small' }, 'Shows only the tasks and businesses you have access to.')), h('div', { class: 'filters three-same' }, field('Period', select('period', Object.entries(PERIODS))), field('Business', business), field('Category or service', category)), place];
 }
 
-function attention({ orders, invoices, tickets }, items, f) {
+function attention({ orders, invoices, tickets, vendors }, items, f) {
   const today = range('30').to;
   const mine = (id) => !f.business || f.business === id;
   const n = {
@@ -185,6 +187,7 @@ function attention({ orders, invoices, tickets }, items, f) {
     n.late && ['#invoices', many(n.late, 'overdue invoice')],
     n.low && [`#inventory/${shop}/low`, `${many(n.low, 'product')} low or sold out`],
     n.none && [`#inventory/${shop}/none`, `${many(n.none, 'product')} not counted yet`],
+    ...(vendors && !f.business ? vendorNeeds(vendors) : []),
   ].filter(Boolean);
   if (!list.length) return null;
   return h('section', { class: 'attention no-print', 'aria-label': 'Needs you' }, h('strong', {}, 'Needs you'), h('ul', {}, list.map(([href, words]) => h('li', {}, h('a', { href }, words)))));

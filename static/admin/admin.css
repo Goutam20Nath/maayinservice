@@ -277,3 +277,40 @@ input[readonly] { background: var(--back); }
 .settings input[type="number"] { width: 10rem; }
 @media (max-width: 640px) { .form > .choices { grid-template-columns: 1fr; } }
 .wide { width: min(100% - 2rem, 84rem); margin: 1.25rem auto 0; }
+
+/* Vendors */
+.ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem 1.2rem; }
+.tick input[type="radio"], .tick input[type="checkbox"] { padding: 0; }
+.facts-list { display: grid; }
+.facts-list > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .1rem 1rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.facts-list dt { font-weight: 600; }
+.facts-list dd { overflow-wrap: anywhere; }
+.long { white-space: pre-line; overflow-wrap: anywhere; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .7rem; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.pairs { display: grid; gap: .6rem; }
+.pair-line { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: .6rem; align-items: center; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; align-items: start; }
+.quote { gap: 1rem; }
+.quote .title { margin: 0; align-items: flex-start; flex-wrap: nowrap; }
+.quote .title > :last-child { text-align: right; }
+.quote.picked { outline: 3px solid var(--blue); }
+.key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem 1rem; }
+.key dt { color: var(--soft); font-size: .92rem; }
+.key dd { font-weight: 600; }
+.key > :first-child dd, .total { font-size: 1.6rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.sorter { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.sorter select { width: auto; }
+.job-cards { display: grid; gap: 1rem; }
+.job-card { gap: .5rem; }
+.job-card .title { margin: 0; }
+.wrap > .form.invited:not(.narrow) { background: #E3F1DA; }
+@media (max-width: 640px) {
+  .facts-list > div { grid-template-columns: 1fr; }
+  .key { grid-template-columns: 1fr 1fr; }
+  .pair-line { grid-template-columns: 1fr auto; }
+  .pair-line > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+.quote .status { display: inline-block; margin-bottom: .3rem; white-space: nowrap; }
+@media (max-width: 640px) { .quote .title { flex-wrap: wrap; } .quote .title > :last-child { text-align: left; } }

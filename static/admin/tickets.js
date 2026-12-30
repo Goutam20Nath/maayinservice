@@ -2,7 +2,7 @@
 import { h, field, say, confirmBox, money } from './dom.js';
 import { AREAS, failed, show } from './admin.js';
 import { Problem, api } from './api.js';
-import { can } from './areas.js';
+import { can, me } from './areas.js';
 import { totals } from './totals.js';
 import { CANCELLED, STAGES, WHERE, isOpen, stageOf, when } from '/stages.js';
 
@@ -210,6 +210,7 @@ function one(context, { ticket: t, email }) {
         h('section', { class: 'form' }, h('h2', {}, 'Customer'), field('Name', bind(draft.customer, 'name')), field('Phone', bind(draft.customer, 'phone', { type: 'tel' })), field('Email', bind(draft.customer, 'email', { type: 'email' })), field('Address', h('textarea', { rows: 2, value: draft.customer.address, oninput: (e) => ((draft.customer.address = e.target.value), touch()) })), h('p', { class: 'row' }, t.customer.phone && h('a', { href: `tel:${t.customer.phone.replace(/[^\d+]/g, '')}` }, 'Call'), t.customer.email && h('a', { href: `mailto:${encodeURIComponent(t.customer.email)}?subject=${encodeURIComponent(`Your request ${t.id}`)}` }, 'Write an email'), h('a', { href: link, target: '_blank', rel: 'noopener' }, 'See their progress page'), h('button', { class: 'plain', type: 'button', onclick: () => navigator.clipboard.writeText(link).then(() => say('Progress link copied.'), () => say('The link could not be copied. Open the progress page and copy its address.', true)) }, 'Copy their link'))),
         h('section', { class: 'form' }, h('h2', {}, 'What they asked for'), h('p', {}, t.services || 'No service named.'), t.message && h('p', { class: 'long' }, t.message), t.answers.map((x) => h('p', {}, h('strong', {}, x.label), h('br'), x.value))),
         can('invoices', t.business) && h('section', { class: 'form' }, h('h2', {}, 'Invoices'), bills, h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => ((state.forTicket = { business: t.business, customer: { ...t.customer }, ticket: t.id, services: t.services }), (location.hash = '#invoices/new')) }, 'New invoice for this ticket'))),
+        me.user.owner && h('section', { class: 'form' }, h('h2', {}, 'Vendors'), h('p', { class: 'small' }, 'Starts a job that vendors can quote for. The customer\'s name and address stay private until you choose a vendor.'), h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => ((state.forJob = { ticket: t.id, title: t.services, description: t.message, address: t.customer.address, handover: [t.customer.name, t.customer.phone].filter(Boolean).join(', ') }), (location.hash = '#vendors/new')) }, 'Ask vendors for quotes'))),
         h('section', { class: 'form' }, field('Private notes', h('textarea', { rows: 4, value: t.notes, oninput: (e) => ((draft.notes = e.target.value), touch()) }), 'Only admins see these. Select Save to keep them.')),
         h('section', { class: 'form' }, h('h2', {}, 'History'), h('ul', { class: 'log' }, [...t.history].reverse().map((x) => h('li', {}, h('small', {}, `${stamp(x.at)}, ${x.by === 'customer' ? 'customer' : 'you'}`), h('p', { class: 'long' }, x.stage ? `Stage: ${stageOf(t.business, x.stage)?.name}` : x.text))))),
         h('p', {}, h('button', { class: 'plain danger', type: 'button', onclick: drop }, 'Delete ticket')),

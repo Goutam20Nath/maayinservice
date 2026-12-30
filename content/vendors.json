@@ -1,0 +1,34 @@
+{
+  "accept": true,
+  "seo_title": "Become a vendor | Maayin",
+  "title": "Work with us as a vendor",
+  "text": "Contractors, subcontractors, general contractors and suppliers can register here. We send you jobs that fit your trade, and you send us your price.",
+  "steps": [
+    "Register and tell us what you do.",
+    "We look at your registration and approve it.",
+    "You see new jobs with all the details, and send your quote.",
+    "We compare the quotes and choose one vendor for each job."
+  ],
+  "privacy": "Only we see your quote. Other vendors never see it, and we do not tell them how many quotes there are.",
+  "closed": "We are not taking new vendors at the moment.",
+  "trades": [
+    "Painting",
+    "Drywall and plaster",
+    "Carpentry and framing",
+    "Kitchen and bathroom",
+    "Flooring and tile",
+    "Plumbing",
+    "Electrical",
+    "Heating and cooling",
+    "Roofing and gutters",
+    "Siding, windows and doors",
+    "Masonry and concrete",
+    "Insulation and waterproofing",
+    "Landscaping, patio and pool",
+    "Handyman work",
+    "Cleaning and junk removal",
+    "Interior design and decorating",
+    "Building materials",
+    "Fixtures, furniture and finishes"
+  ]
+}

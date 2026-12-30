@@ -290,3 +290,9 @@ dialog::backdrop { background: rgb(20 25 28 / .72); }
   .stages li::before { flex: none; margin: 0; }
   .track-log li { grid-template-columns: 1fr; }
 }
+
+/* Vendor registration */
+.contact-text h1 { margin-bottom: 1.25rem; font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.vendor-steps { margin: 1.75rem 0; padding-left: 1.4rem; display: grid; gap: .7rem; max-width: 40ch; }
+.vendor-steps li::marker { font-weight: 700; }
+fieldset > .count + .choices { margin-top: .6rem; }

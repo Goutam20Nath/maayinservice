@@ -5,6 +5,7 @@ import * as content from './content.js';
 import { signIn, signOut, welcome } from './sign-in.js';
 import { account, team } from './team.js';
 import { settings } from './settings.js';
+import { vendors } from './vendors.js';
 import { products } from './products.js';
 import { invoices } from './invoices.js';
 import { tickets } from './tickets.js';
@@ -155,6 +156,7 @@ const PAGES = {
   inventory: { name: 'Inventory', draw: inventory, open: () => mine('orders').length },
   products: { name: 'Products', draw: products, open: () => mine('products').length },
   reviews: { name: 'Reviews', draw: reviews, open: () => mine('orders').length },
+  vendors: { name: 'Vendors', draw: vendors, open: () => me.user.owner },
   settings: { name: 'Settings', draw: settings, open: () => me.user.owner },
   team: { name: 'Team', draw: team, open: () => me.user.owner },
 };
@@ -189,7 +191,7 @@ export function show() {
 
 /* ---------- signing in and out ---------- */
 const forget = () => {
-  Object.assign(state, { docs: {}, saved: {}, shas: {}, past: [], unsaved: false, forTicket: null, dash: undefined });
+  Object.assign(state, { docs: {}, saved: {}, shas: {}, past: [], unsaved: false, forTicket: null, forJob: null, dash: undefined });
   state.pictures.clear();
 };
 async function leave() {

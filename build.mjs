@@ -17,6 +17,8 @@ const pages = {
 };
 // Online shops: content/{id}.json holds the texts and content/{id}-products.json the products.
 const shops = Object.fromEntries(['baby', 'bazaar', 'pets'].map((id) => [id, read(id)]));
+// Vendors register on their own page and quote for jobs.
+const vendorPage = read('vendors');
 // Each side also has a page for people who want to work with the company.
 for (const side of ['improvement', 'interior']) {
   const jobs = read(`${side}-jobs`);
@@ -439,7 +441,7 @@ ${when(settings.announcement, `<p class="announcement">${esc(settings.announceme
     `<p class="footer-contact">${(current.jobs ? [current] : current === pages.home ? [pages.improvement, pages.interior] : [])
       .filter((p) => p.jobs)
       .map((p) => `<a href="${p.jobs.url}">${esc(p.jobs.menu_name)}${current === pages.home ? `: ${esc(p.menu_name).toLowerCase()}` : ''}</a>`)
-      .join('')}</p>`,
+      .join('')}${when(vendorPage, '<a href="/vendors/">Become a vendor</a>')}</p>`,
   )}
   ${when(home && current === pages.home, '<p><a href="/admin/" rel="nofollow">Admin</a></p>')}
   ${when(social.length, `<ul>${social.map((x) => `<li><a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a></li>`).join('')}</ul>`)}
@@ -488,6 +490,42 @@ writeFileSync(
   'dist/favicon.svg',
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="${colours.button}"/><text x="16" y="23" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="${readableOn(colours.button)}">${esc([...name][0] ?? '')}</text></svg>`,
 );
+
+if (vendorPage) {
+  const v = vendorPage;
+  const checks = (key, list) => `<div class="choices">${list.map(([id, label]) => `<label><input type="checkbox" name="${key}" value="${esc(id)}"><span>${esc(label)}</span></label>`).join('')}</div>`;
+  const input = (key, label, props = '', more = '') => `<div class="field"><label for="${key}">${label}</label><input id="${key}" name="${key}" ${props}>${more}</div>`;
+  const form = `<form class="enquiry-form" data-register novalidate>
+        <p hidden><label>Leave this empty <input name="fax" tabindex="-1" autocomplete="off"></label></p>
+        ${input('company', 'Company name', 'autocomplete="organization" maxlength="120" required')}
+        ${input('name', 'Contact person', 'autocomplete="name" maxlength="80" required')}
+        <div class="pair">${input('phone', 'Phone', 'type="tel" autocomplete="tel" placeholder="(215) 555-0123" required')}${input('email', 'Email', 'type="email" autocomplete="email" placeholder="name@example.com" required')}</div>
+        <fieldset><legend>What are you?</legend>${checks('kinds', [['general', 'General contractor'], ['contractor', 'Contractor'], ['subcontractor', 'Subcontractor'], ['supplier', 'Supplier']])}</fieldset>
+        <fieldset><legend>Your trades</legend><p class="count">We send you jobs for the trades you choose.</p>${checks('trades', (v.trades ?? []).filter(Boolean).map((t) => [t, t]))}</fieldset>
+        <div class="pair">${input('area', 'Where you work', 'maxlength="300" placeholder="Montgomery County, Bucks County"')}${input('years', 'Years in business', 'type="number" min="0" max="100" inputmode="numeric"')}</div>
+        ${input('registration', 'Contractor registration or license number (optional)', 'maxlength="60"')}
+        <fieldset><legend>Do you have liability insurance?</legend><div class="choices"><label><input type="radio" name="insured" value="yes"><span>Yes</span></label><label><input type="radio" name="insured" value="no"><span>No</span></label></div></fieldset>
+        ${input('website', 'Website (optional)', 'maxlength="200" autocomplete="url"')}
+        <div class="field"><label for="about">About your work (optional)</label><textarea id="about" name="about" rows="4" maxlength="1500"></textarea></div>
+        <button class="button" type="submit">Register</button>
+        <p class="error" data-error role="alert" hidden></p>
+      </form>
+      <div class="sent" tabindex="-1" data-sent hidden><h3>Thank you for registering</h3><p>We look at every registration ourselves. When yours is approved, we send you a link to choose a password. Then you can see jobs and send quotes.</p></div>`;
+  mkdirSync('dist/vendors', { recursive: true });
+  current = pages.home;
+  writeFileSync(
+    'dist/vendors/index.html',
+    page({
+      title: v.seo_title || `Become a vendor | ${name}`,
+      brand: name,
+      body: `<section class="contact"><div class="wrap contact-grid"><div class="contact-text"><h1>${esc(v.title)}</h1>${paragraphs(v.text)}
+      ${when((v.steps ?? []).length, `<ol class="vendor-steps">${(v.steps ?? []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`)}${paragraphs(v.privacy)}
+      <p><a class="button" href="/vendors/area/">Vendor sign-in</a></p></div>
+      <div class="form-card">${v.accept === false ? paragraphs(v.closed) : form}</div></div></section>${when(v.accept !== false, '<script type="module" src="/vendors/register.js"></script>')}`,
+    }).replace('<meta name="robots" content="noindex">', `<meta name="description" content="${esc(v.text)}">`),
+  );
+  console.log('Built /vendors/.');
+}
 
 mkdirSync('dist/track', { recursive: true });
 writeFileSync(

@@ -25,18 +25,32 @@ const firstLine = (name) => {
 /** Only real service names are repeated in an email, because the form is public. */
 const known = (t) => (serviceList.services ?? []).filter((s) => s.name && t.services.includes(s.name)).map((s) => s.name).join(', ');
 
-/** Returns 'sent', 'failed' or 'off'. A failed email never undoes the change it is about. */
-async function send({ to, from, subject, lines, links = [], link, button, key }) {
-  if (!mailReady()) return 'off';
+/** The parts of one email, as Resend wants them. */
+function compose({ to, from, subject, lines, links = [], link, button }) {
   const contact = [settings.phone, settings.email].filter(Boolean);
   const text = [...lines, ...links.map((l) => `${l.name}: ${l.url}`), link && `${button}: ${link}`, [from, ...contact].join('\n')].filter(Boolean).join('\n\n');
   const html = `<!DOCTYPE html><html lang="en"><body style="margin:0;padding:24px;background:#EEF3F5;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#20272B"><div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff"><p style="margin:0 0 20px;font-size:20px;font-weight:bold">${esc(from)}</p>${lines.map((l) => `<p style="margin:0 0 16px">${esc(l).replace(/\n/g, '<br>')}</p>`).join('')}${links.map((l) => `<p style="margin:0 0 10px"><a href="${esc(l.url)}" style="color:#174E96;font-weight:bold">${esc(l.name)}</a></p>`).join('')}${link ? `<p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;padding:12px 22px;background:#174E96;color:#ffffff;font-weight:bold;text-decoration:none">${esc(button)}</a></p>` : ''}<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #CFD8DC;color:#56626A">${contact.map(esc).join('<br>')}</p></div></body></html>`;
+  return { from: `${from.replace(/["<>\r\n]/g, '')} <${process.env.EMAIL_FROM?.trim() || settings.email}>`, to: [to], reply_to: settings.email || undefined, subject: subject.replace(/[\r\n]+/g, ' ').slice(0, 200), text, html };
+}
+/** Returns 'sent', 'failed' or 'off'. A failed email never undoes the change it is about. */
+const send = ({ key, ...mail }) => post('https://api.resend.com/emails', () => compose(mail), key);
+/** The same kind of email to many people. Nobody sees who else got it. */
+async function sendMany(mails, key) {
+  let result = 'sent';
+  for (let n = 0; n < mails.length; n += 100) {
+    const one = await post('https://api.resend.com/emails/batch', () => mails.slice(n, n + 100).map(compose), `${key}-${n}`);
+    if (one !== 'sent') result = one;
+  }
+  return result;
+}
+async function post(url, body, key) {
+  if (!mailReady()) return 'off';
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(url, {
       method: 'POST',
       signal: AbortSignal.timeout(8000),
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
-      body: JSON.stringify({ from: `${from.replace(/["<>\r\n]/g, '')} <${process.env.EMAIL_FROM?.trim() || settings.email}>`, to: [to], reply_to: settings.email || undefined, subject, text, html }),
+      body: JSON.stringify(body()),
     });
     if (response.ok) return 'sent';
     // The reason is in Netlify under Logs, Functions.
@@ -139,3 +153,28 @@ export const mailLink = (user, link, forgot = false) =>
     button: 'Choose a password',
     key: `link-${user.id}-${Date.now()}`,
   });
+
+/* ---------- vendors ---------- */
+const company = () => settings.company_name || 'Maayin';
+const area = () => `${base()}/vendors/area/`;
+const nice = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const toUs = (mail) => (settings.email ? send({ to: settings.email, from: company(), ...mail }) : 'off');
+
+export const mailVendorReceived = (v) =>
+  send({ to: v.email, from: company(), subject: 'We received your vendor registration', lines: [firstLine(v.name), 'Thank you for registering as a vendor. We look at every registration ourselves. When yours is approved, you get an email with a link to choose a password.', 'If you did not register with us, you can ignore this email.'], key: `vendor-${v.id}-received` });
+export const mailVendorNew = (v) => toUs({ subject: 'New vendor registration', lines: [`${v.company} would like to work with you.`, `Trades: ${v.trades.join(', ')}`], link: `${base()}/admin/#vendors/${v.id}`, button: 'Look at the registration', key: `vendor-${v.id}-new` });
+export const mailVendorLink = (v, link, forgot = false) =>
+  send({ to: v.email, from: company(), subject: forgot ? 'Choose a new password' : 'You are approved as a vendor', lines: [firstLine(v.name), forgot ? 'Someone, most likely you, asked for a new password for the vendor area.' : 'Welcome. Choose a password to open the vendor area. There you see jobs that fit your trade and send your quotes.', 'The link works once and for 7 days.'], link: `${area()}#welcome=${link}`, button: 'Choose a password', key: `vendor-link-${v.id}-${Date.now()}` });
+
+/** A new or changed job, to every vendor it is meant for. */
+export const mailJob = (j, vendors, changed) =>
+  sendMany(
+    vendors.map((v) => ({ to: v.email, from: company(), subject: changed ? `Job details changed: ${j.title}` : `New job: ${j.title}`, lines: [firstLine(v.name), changed ? `The details of ${j.id}, ${j.title}, have changed. Check whether your quote still fits.` : `There is a new job for ${j.trades.join(', ')}.`, [j.title, j.area].filter(Boolean).join('\n'), `Send your quote by ${nice(j.deadline)}. Only we see it. Other vendors do not.`], link: `${area()}#${j.id}`, button: 'See the job' })),
+    `${j.id}-${j.rev}`,
+  );
+// The price stays out of the email, so it can only be read in the admin page.
+export const mailQuote = (j, v, again) => toUs({ subject: `${again ? 'Changed quote' : 'New quote'} for ${j.id}`, lines: [`${v.company} ${again ? 'changed their quote' : 'sent a quote'} for ${j.title}.`, 'Sign in to see it.'], link: `${base()}/admin/#vendors/${j.id}`, button: 'See the quotes', key: `${j.id}-${v.id}-${Date.now()}` });
+export const mailAnswer = (j, v, accepted) => toUs({ subject: `${v.company} ${accepted ? 'accepted' : 'declined'} ${j.id}`, lines: [`${v.company} ${accepted ? 'accepted' : 'declined'} the job ${j.title}.${accepted ? '' : ' You can choose another vendor.'}`], link: `${base()}/admin/#vendors/${j.id}`, button: 'Open the job', key: `${j.id}-${j.rev}-answer` });
+export const mailChosen = (j, v) => send({ to: v.email, from: company(), subject: `You were chosen for ${j.title} (${j.id})`, lines: [firstLine(v.name), `We would like you to do this job: ${j.title}.`, 'Open the vendor area to see the address, and tell us whether you accept.'], link: `${area()}#${j.id}`, button: 'Accept or decline', key: `${j.id}-${j.rev}-chosen` });
+export const mailNotChosen = (j, vendors) => sendMany(vendors.map((v) => ({ to: v.email, from: company(), subject: `About your quote for ${j.title} (${j.id})`, lines: [firstLine(v.name), `Thank you for your quote for ${j.title}. We chose another vendor this time. New jobs for your trade will keep coming to you.`], link: area(), button: 'See open jobs' })), `${j.id}-${j.rev}-others`);
+export const mailJobOff = (j, vendors) => sendMany(vendors.map((v) => ({ to: v.email, from: company(), subject: `Cancelled: ${j.title} (${j.id})`, lines: [firstLine(v.name), `The job ${j.title} will not go ahead. Thank you for the time you put into your quote.`], link: area(), button: 'See open jobs' })), `${j.id}-${j.rev}-off`);
