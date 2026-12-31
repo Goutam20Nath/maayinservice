@@ -61,7 +61,7 @@ function fit(m) {
   if (!guide.length) return '';
   const chest = guide.map((g) => (String(g.chest).match(/[\d.]+/g) ?? []).map(Number)).filter((r) => r.length === 2);
   const live = chest.length === guide.length;
-  const coat = m.categories.find((c) => /dog/i.test(c.name) && /cloth/i.test(c.name)) ?? m.categories[0];
+  const coat = m.categories.find((c) => /dog/i.test(c.name) && /cloth/i.test(c.name)) ?? m.categories[0] ?? { id: '', name: 'the shop' };
   return `
 <section class="fit" id="sizes"><div class="wrap">
   <div class="fit-text"><h2>${esc(shop.size_guide?.heading)}</h2>${paragraphs(shop.size_guide?.text)}</div>
