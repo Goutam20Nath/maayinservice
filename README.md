@@ -86,6 +86,17 @@ Under **Team**, an owner adds people and chooses what each one can do.
 
 People see only their own tasks and businesses, also on the dashboard. Only owners see **Settings** and **Team**. Changes to someone's access, and removing them, work at once. If someone forgets a password, open their name and select **Make a new sign-in link**. After six wrong tries in a row, an account is locked for 15 minutes.
 
+### Open or closed
+
+Under **Open or closed**, the owner can put the main page or any of the five businesses under construction with one click, and open it again the same way. It works within a few seconds and needs no publishing.
+
+- Customers then get a notice in the style of that website, with your message, phone number and email address. They cannot see its pages, order, pay, review or send its form, also not from a page they already had open.
+- Everyone who is signed in to the admin area still sees the pages, with a red bar on top. **See what customers see** shows the notice.
+- Customer accounts, order tracking and the policies stay open. A payment page that Stripe opened before you closed the shop can still be paid.
+- Closing the main page also closes vendor registration. It does not close the businesses.
+
+This is done by `netlify/edge-functions/closed.js`, which stands in front of every page. If it cannot find out whether a website is closed, visitors get the normal page.
+
 ### Vendors
 
 General contractors, contractors, subcontractors, material suppliers and product sellers register at `/vendors/`. Each gets their own questions about licenses, insurance and safety. The link **Become a vendor** is at the bottom of the main page and the two service pages. Only owners can open **Vendors** in the admin.
@@ -161,14 +172,14 @@ Invoices contain customer details, so they are kept in Netlify Blobs, which is p
 | Screen | What it does |
 | --- | --- |
 | Services | Add, remove, hide and reorder services, and choose which page each one is on. The forms update by themselves. |
-| Photo gallery | Upload, caption and reorder photos, and choose which page they are on. |
-| Main page | The name beside the logo, the question, and the text and photo of the two choices. |
-| Home improvement page, Home interior page | Reorder, add or hide parts of each page. About, How it works, Reviews and Questions are ready but hidden. |
+| Photo gallery | Upload, caption and reorder photos, and choose which page they are on. Give a Home Interior photo a **Wall color** and visitors can try that room at the top of the page. The first five are shown. |
+| Main page | The headline, the introduction, and the name, text, photo and order of the businesses. |
+| Home improvement page, Home interior page | The two main colors. Reorder, add or hide parts of each page. About, How it works, Reviews and Questions are ready but hidden. |
 | Work with us (one for each side) | The application pages. Turn off **Accept applications** to hide a page and its links. |
 | Maayin Baby: shop front | The shop's texts, and **Accept orders**. |
 | Maayin Bazaar: shop front | The same for the bazaar. |
 | Maayin Pets: shop front | The same for pets, plus the size guide. |
-| Company details | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar, colors and Google description. |
+| Company details | Phone, email, address, hours, Pennsylvania contractor registration number, logo, social links, announcement bar and the photo shown when someone shares a link. |
 
 The online and in-person consultation options, including the prices, are under **Home interior page > Ways to work with us**.
 
@@ -231,4 +242,43 @@ The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file
 
 ## For developers
 
-`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores orders, stock, invoices, tickets, reviews and the team, and Netlify installs it by itself. The forms under **Settings** are drawn from `static/admin/schema.json`. Passwords are stored only as scrypt hashes. The fonts, Schibsted Grotesk, Shantell Sans, Gabarito, Marcellus and Bagel Fat One, are free under the SIL Open Font License.
+`node build.mjs` turns `content/*.json`, `brands/` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores orders, stock, invoices, tickets, reviews and the team, and Netlify installs it by itself. The forms under **Settings** are drawn from `static/admin/schema.json`. Passwords are stored only as scrypt hashes. All fonts are free under the SIL Open Font License.
+
+### How the code is divided
+
+| Folder | What is in it |
+| --- | --- |
+| `brands/{business}/` | Everything that makes one business look and feel like itself: `brand.mjs` (its pages, header and footer), `style.css`, `fonts/` and, if needed, `script.js`. Changing one folder never changes another business. |
+| `core/` | What they share and nobody sees: safe HTML, addresses and search details (`site.mjs`), services and the enquiry form (`service.mjs`, `enquiry.mjs`), products, bag and reviews (`shop.mjs`), and the working parts of the styles (`core.css`). |
+| `content/` | All texts, products and settings. The admin area saves here. |
+| `static/` | The admin area, customer accounts, vendor area, tracking page and the scripts for forms and shops. |
+| `netlify/` | The functions: orders, payment, accounts, emails, tickets, invoices. |
+| `brands.json` | Where each business lives. |
+
+`static/script.js` and `static/shop.js` find their way by `data-…` names, form names and field names. A new design may move them anywhere on a page, but must keep them.
+
+To add a business: add a line to `brands.json`, copy the folder of the one that is most like it, and add its content files. A new shop also has to be added in `netlify/lib/shops.mjs`, `static/admin/areas.js` and `static/admin/schema.json`.
+
+### Giving a business its own address
+
+There are two ways. In both, old links such as `/baby/shop/` keep working.
+
+**One project, several addresses.** This is the simple way: one admin area, one list of orders.
+
+1. In Netlify, open **Domain management** and add the address, such as `baby.maayinservice.com`, as a domain alias.
+2. In `brands.json`, set `"address": "https://baby.maayinservice.com"` for `baby`.
+3. The build writes the rules that open the shop at that address and send visitors of the old one there. Try the front page, a product, the bag and a payment before you announce it.
+
+Browsers keep a sign-in and a bag for one address only. Customers sign in once on each address, with the same account.
+
+**A project of its own.** For a business that is run or sold separately.
+
+1. In `brands.json`, set the address of `maayin`, so that links between the businesses work.
+2. Create a second Netlify project from the same repository, or a copy of it, and add the environment variable `BRAND` with the name of the business, such as `baby`.
+3. Add the keys this project needs (`STRIPE_SECRET_KEY`, `RESEND_API_KEY`, `ADMIN_SETUP_CODE`, `PUBLISH_TOKEN`).
+
+This project has its own admin area, team, customers, orders and stock. They start empty and are not shared with the main project.
+
+### Try a change before it goes live
+
+Upload it to a new branch on GitHub and open a pull request. Netlify adds a preview address to the pull request, and the website itself does not change until you merge. A preview uses the same storage and keys as the website, so do not place real orders in it.

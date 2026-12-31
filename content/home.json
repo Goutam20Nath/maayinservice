@@ -1,64 +1,64 @@
 {
   "brand_name": "Maayin",
   "seo_title": "Maayin | Home services, baby, bazaar and pet shops",
-  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, clothing and crafts from around the world, and clothes and products for pets.",
+  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, clothing, jewelry and crafts, and clothes and products for pets.",
   "sections": [
     {
       "type": "choices",
       "visible": true,
-      "heading": "What can we help you with?",
-      "text": "",
+      "heading": "Five businesses, one name behind them.",
+      "text": "We improve and design homes, and we run three shops: clothing and crafts, things for babies, and things for pets.",
       "items": [
         {
-          "title": "Home improvement",
+          "title": "Home Improvement",
           "text": "Remodeling, repairs and upkeep, inside and out.",
-          "photo": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&q=75",
+          "photo": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&q=75",
           "photo_description": "",
-          "button_label": "Go to improvement",
+          "button_label": "Visit Home Improvement",
           "page": "improvement",
-          "colour": "#FF9F45"
+          "colour": "#BC793A"
         },
         {
-          "title": "Home interior",
+          "title": "Home Interior",
           "text": "Design, measurements and decorating.",
-          "photo": "https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&q=75",
+          "photo": "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&q=75",
           "photo_description": "",
-          "button_label": "Go to interiors",
+          "button_label": "Visit Home Interior",
           "page": "interior",
-          "colour": "#7FDDBE"
+          "colour": "#AABB94"
         },
         {
-          "title": "Baby products",
+          "title": "World Bazaar",
+          "text": "Clothing, jewelry and crafts.",
+          "photo": "https://images.unsplash.com/photo-1752469113412-cb988552e387?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Visit the Bazaar",
+          "page": "bazaar",
+          "colour": "#C0D1DB"
+        },
+        {
+          "title": "Baby",
           "text": "Organic clothes, toys and gifts.",
           "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
           "photo_description": "",
-          "button_label": "Go to baby shop",
+          "button_label": "Visit the baby shop",
           "page": "baby",
-          "colour": "#FFB0C4"
+          "colour": "#EFD3B5"
         },
         {
-          "title": "World bazaar",
-          "text": "Clothing and crafts from all over.",
-          "photo": "https://images.unsplash.com/photo-1629212094410-e5bd12fe49c0?auto=format&fit=crop&q=75",
-          "photo_description": "",
-          "button_label": "Go to bazaar",
-          "page": "bazaar",
-          "colour": "#A9B6FF"
-        },
-        {
-          "title": "Pet products",
+          "title": "Pets",
           "text": "Clothes, toys, beds and bowls.",
-          "photo": "https://images.unsplash.com/photo-1530041539828-114de669390e?auto=format&fit=crop&q=75&flip=h&rect=0,0.25,1,0.5",
+          "photo": "https://images.unsplash.com/photo-1733174832517-5dfcdda01cbb?auto=format&fit=crop&q=75",
           "photo_description": "",
-          "button_label": "Go to pet shop",
+          "button_label": "Visit the pet shop",
           "page": "pets",
-          "colour": "#FFD84D"
+          "colour": "#DCE4D0"
         }
       ]
     }
   ],
   "colours": {
-    "background": "#0B2530",
-    "panel": "#123846"
+    "background": "#F6F7F4",
+    "panel": "#E6E9E2"
   }
 }

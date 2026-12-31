@@ -1,0 +1,172 @@
+// What every Maayin business shares: reading content, safe HTML, photos, addresses and the head of a page.
+// Nothing here decides how a page looks. That is up to the folder of each business in /brands.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+
+const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+export const read = (name) => json(`content/${name}.json`);
+export const settings = read('settings');
+export const company = settings.company_name || 'Maayin';
+
+/* ---------- text ---------- */
+
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const when = (value, html) => (value ? html : '');
+export const paragraphs = (text) =>
+  String(text ?? '')
+    .split(/\n\s*\n/)
+    .filter((p) => p.trim())
+    .map((p) => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+export const link = (url) => (/^(https?:|mailto:|tel:|#|\/)/i.test(url ?? '') ? url : `https://${url}`);
+export const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
+export const inPage = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/* ---------- photos and colors ---------- */
+
+// Unsplash can resize its own photos, so phones download small ones.
+// Photos uploaded in /admin are already shrunk by the editor.
+export function img(src, alt, { sizes = '100vw', eager = false, position = '' } = {}) {
+  if (!src) return '';
+  let srcset = '';
+  let url = src;
+  if (/^https:\/\/images\.unsplash\.com\//.test(src)) {
+    const at = (w) => {
+      const u = new URL(src);
+      u.searchParams.set('w', w);
+      return u.href;
+    };
+    srcset = ` srcset="${[320, 480, 800, 1200, 1800].map((w) => `${esc(at(w))} ${w}w`).join(', ')}" sizes="${sizes}"`;
+    url = at(1200);
+  }
+  return `<img src="${esc(url)}"${srcset} alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${when(position, ` style="object-position:${position}"`)}>`;
+}
+
+export const hex = (value, fallback) => (/^#[0-9a-f]{6}$/i.test(value ?? '') ? value : fallback);
+function luminance(colour) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(colour.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// Dark or light text, whichever is easier to read on the chosen color.
+export const readableOn = (colour) => (luminance(colour) > 0.22 ? '#14191C' : '#FFFFFF');
+
+/* ---------- where each business lives ---------- */
+
+// brands.json holds the folder of every business and, once it has one, its own address.
+// BRAND=baby builds only that business, for a website of its own.
+export const places = json('brands.json');
+export const only = process.env.BRAND || '';
+if (only && !places[only]) throw new Error(`BRAND is "${only}". Choose one of: ${Object.keys(places).join(', ')}.`);
+const here = (process.env.URL ?? '').replace(/\/$/, '');
+const address = (id) => (places[id].address ?? '').replace(/\/$/, '');
+const alone = (id) => only === id || (!only && Boolean(address(id)));
+
+/** Links inside a business start with this: "/baby" for now, nothing once it has its own address. */
+export const root = (id) => (alone(id) ? '' : places[id].folder.replace(/\/$/, ''));
+/** The front page of one business, linked from another. */
+export function home(id, from = 'maayin') {
+  if (id === from) return `${root(id)}/`;
+  if (address(id)) return `${address(id)}/`;
+  const near = !only && (from === 'maayin' || !address(from));
+  return `${near ? '' : address('maayin') || here}${places[id].folder}`;
+}
+/** The full public address of a page, for search engines. Empty on your own computer. */
+export function publicUrl(id, path = '/') {
+  const base = address(id) || (only && only !== id ? address('maayin') : here);
+  return base ? `${base}${alone(id) ? '' : places[id].folder.replace(/\/$/, '')}${path}` : '';
+}
+export const absolute = (url) => (/^https?:/.test(url ?? '') ? url : url ? `${here}${url}` : '');
+
+/* ---------- writing pages ---------- */
+
+export const listed = []; // for sitemap.xml
+/** Saves a page of a business. The path starts at the front page of that business. */
+export function write(id, path, html) {
+  const folder = `dist${only === id ? '' : places[id].folder.replace(/\/$/, '')}${path}`;
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}index.html`, html);
+}
+
+/**
+ * The outside of every page: title, search and sharing details, styles.
+ * brand: { id, label, color, preload, css } from the folder of the business.
+ */
+export function document(brand, { title, description = '', path = '/', image = '', index = true, data = [], body, attrs = '', style = '', scripts = '' }) {
+  const url = publicUrl(brand.id, path);
+  if (index && url) listed.push(url);
+  const picture = absolute(image || settings.seo?.share_image);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+${when(description, `<meta name="description" content="${esc(description)}">`)}
+${index ? when(url, `<link rel="canonical" href="${esc(url)}">`) : '<meta name="robots" content="noindex">'}
+<meta property="og:site_name" content="${esc(brand.label)}">
+<meta property="og:title" content="${esc(title)}">
+${when(description, `<meta property="og:description" content="${esc(description)}">`)}
+<meta property="og:type" content="website">
+${when(url, `<meta property="og:url" content="${esc(url)}">`)}
+${when(picture, `<meta property="og:image" content="${esc(picture)}">\n<meta name="twitter:card" content="summary_large_image">`)}
+${when(index && data.length, data.map((d) => `<script type="application/ld+json">${inPage({ '@context': 'https://schema.org', ...d })}</script>`).join('\n'))}
+<meta name="theme-color" content="${brand.color}">
+<link rel="icon" href="${esc(settings.logo || '/favicon.svg')}">
+<link rel="preconnect" href="https://images.unsplash.com">
+${brand.preload.map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+<link rel="stylesheet" href="/core.css">
+<link rel="stylesheet" href="/${brand.id}.css">
+${when(style, `<style>${style}</style>`)}
+</head>
+<body class="${brand.id}"${attrs}>
+<a class="skip" href="#main">Skip to content</a>
+${body}
+${scripts}
+</body>
+</html>`;
+}
+
+/** What customers get while a website is under construction: its own look, how to reach us, and nothing to click through to. */
+export function closedPage(brand) {
+  return document(brand, {
+    title: `Under construction | ${brand.label}`,
+    index: false,
+    style: brand.style,
+    attrs: ' data-page="closed"',
+    body: `<main class="closed" id="main">${settings.logo ? `<img src="${esc(settings.logo)}" alt="${esc(company)}" width="147" height="118">` : ''}
+  ${brand.short === company ? '' : `<p class="closed-name">${esc(brand.short)}</p>`}<h1>Under construction</h1><p>{{message}}</p>
+  ${when(settings.phone || settings.email, `<p class="links">${contactLinks()}</p>`)}</main>`,
+  });
+}
+/** Where a website is, for the function that closes it. */
+export const placeOf = (id) => ({ folder: alone(id) ? '/' : places[id].folder, alone: only === id, host: !only && address(id) ? new URL(address(id)).host : '' });
+
+/* ---------- the thread that ties the businesses together ---------- */
+
+export const brands = {}; // filled in by build.mjs: every business that is on the website
+const policyTexts = read('policies');
+export const policies = ['refunds', 'delivery', 'privacy'].map((id) => ({ ...policyTexts[id], url: `/${id}/` })).filter((p) => p.title && p.sections?.length);
+export const policiesUpdated = policyTexts.updated;
+export const social = (settings.social ?? []).filter((x) => x.url && x.name);
+
+/** The Maayin logo leads to the main site; the name beside it leads to the front of this business. */
+export const lockup = (brand) => `<div class="lockup">
+    <a class="logo" href="${esc(home('maayin', brand.id))}" aria-label="${esc(company)} main site">${settings.logo ? `<img src="${esc(settings.logo)}" alt="" width="97" height="78">` : esc(company)}</a>
+    <a class="name" href="${root(brand.id)}/">${esc(brand.short)}</a>
+  </div>`;
+export const contactLinks = () => [settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('');
+export const policyLinks = () => policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('');
+export const socialLinks = () => social.map((x) => `<a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a>`).join('');
+/** Each business stands on its own. This one link, at the bottom of its pages, leads to the main site and the others. */
+export const mainSite = (brand) => `<a class="main-site" href="${esc(home('maayin', brand.id))}">Explore our other businesses</a>`;
+export const copyright = (brand) => `&copy; ${new Date().getFullYear()} ${esc(brand.label)}`;
+export const parentCompany = () => ({ '@type': 'Organization', name: company, url: publicUrl('maayin') || undefined });
+
+// Two colors of every business can be changed in /admin. The rest of its palette is in its own style.css.
+export function colours(content, names = { background: '--ground', accent: '--accent' }) {
+  const c = content.colours ?? {};
+  const rules = Object.entries(names).flatMap(([key, variable]) => (hex(c[key]) ? [`${variable}:${c[key]}`, `${variable.replace('--', '--on-')}:${readableOn(c[key])}`] : []));
+  return rules.length ? `:root{${rules.join(';')}}` : '';
+}

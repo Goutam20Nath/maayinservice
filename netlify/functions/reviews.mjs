@@ -4,6 +4,7 @@ import { notAllowed, signedOut, who } from '../lib/team.mjs';
 import { all, open, revise } from '../lib/blobs.mjs';
 import { ID, byKey, orders } from '../lib/orders.mjs';
 import { shops } from '../lib/shops.mjs';
+import { isClosed } from '../lib/closed.mjs';
 
 const reply = (status, body, cache = 'no-store') => Response.json(body, { status, headers: { 'Cache-Control': cache } });
 const text = (v, most) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
@@ -34,6 +35,7 @@ export default async (request) => {
     const body = await request.json().catch(() => null);
     const product = find(body?.shop, body?.product);
     if (!product) return reply(400, { message: 'This product could not be found.' });
+    if (await isClosed(body.shop)) return reply(503, { message: 'This shop is under construction. Please send your review later.' });
     if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) return reply(400, { message: 'Choose from 1 to 5 stars.' });
     const number = text(body.order, 20).toUpperCase();
     const order = body.key ? await byKey(body.key) : ID.test(number) ? await orders().get(number, { type: 'json' }) : null;

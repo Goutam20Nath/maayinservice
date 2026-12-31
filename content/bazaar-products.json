@@ -3,24 +3,24 @@
     {
       "name": "Women's clothing",
       "visible": true,
-      "text": "Blouses, dresses, knits and saris",
-      "photo": "https://images.unsplash.com/photo-1632754724733-a220cd51b7d2?auto=format&fit=crop&q=75",
+      "text": "Saris, tunics and ao dai",
+      "photo": "https://images.unsplash.com/photo-1675389017197-9ae63c2b2fe8?auto=format&fit=crop&q=75",
       "photo_description": "",
       "tax_type": "clothing",
       "products": [
         {
-          "name": "Embroidered blouse",
-          "sku": "embroidered-blouse",
+          "name": "Black ao dai",
+          "sku": "black-ao-dai",
           "visible": true,
           "in_stock": true,
           "featured": true,
-          "price": 54,
-          "photo": "https://images.unsplash.com/photo-1632754724733-a220cd51b7d2?auto=format&fit=crop&q=75",
-          "photo_description": "White blouse with red and orange flowers embroidered around the neck",
-          "summary": "White cotton with big flowers stitched around the neck.",
-          "details": "A loose blouse with embroidered flowers at the neck and cuffs, and small red tassels.",
-          "material": "Cotton",
-          "from": "Mexico",
+          "price": 88,
+          "photo": "https://images.unsplash.com/photo-1675389017197-9ae63c2b2fe8?auto=format&fit=crop&q=75",
+          "photo_description": "Woman in a long black ao dai with a conical hat and pearls",
+          "summary": "A long tunic, plain and elegant.",
+          "details": "A fitted tunic with long side slits, worn over loose pants. Pants included.",
+          "material": "Silk blend",
+          "from": "Vietnam",
           "options": [
             {
               "name": "Size",
@@ -34,79 +34,19 @@
           ]
         },
         {
-          "name": "Wax print top and wrap skirt",
-          "sku": "wax-print-top-and-wrap-skirt",
+          "name": "Leaf print sari",
+          "sku": "leaf-print-sari",
           "visible": true,
           "in_stock": true,
           "featured": true,
-          "price": 72,
-          "photo": "https://images.unsplash.com/photo-1628144029346-8a98676311b6?auto=format&fit=crop&q=75",
-          "photo_description": "Woman in a gold, black and red printed top and skirt in front of green leaves",
-          "summary": "A matching set in a bold gold and red print.",
-          "details": "A tie-front top with a wrap skirt, cut from the same printed cotton.",
+          "price": 62,
+          "photo": "https://images.unsplash.com/photo-1752469113412-cb988552e387?auto=format&fit=crop&q=75",
+          "photo_description": "Woman in a cream sari printed with large colorful leaves",
+          "summary": "Cream cotton with big leaves in pink, orange and green.",
+          "details": "A light cotton sari with a printed blouse piece.",
           "material": "Cotton",
-          "from": "Ghana",
-          "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "S",
-                "M",
-                "L",
-                "XL"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Folk pattern cardigan",
-          "sku": "folk-pattern-cardigan",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 98,
-          "photo": "https://images.unsplash.com/photo-1759056911301-59c6f138e397?auto=format&fit=crop&q=75",
-          "photo_description": "Wine red cardigan with a white patterned yoke, hanging on a wooden fence",
-          "summary": "Wine red wool with a white pattern around the shoulders.",
-          "details": "A warm buttoned cardigan with a round patterned yoke.",
-          "material": "Wool",
-          "from": "Norway",
-          "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "S",
-                "M",
-                "L",
-                "XL"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Cherry blossom yukata",
-          "sku": "cherry-blossom-yukata",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 86,
-          "photo": "https://images.unsplash.com/photo-1570503929936-544ba0b1c8f7?auto=format&fit=crop&q=75",
-          "photo_description": "Close view of robes printed with pink and white cherry blossoms",
-          "summary": "A light summer robe printed with blossoms.",
-          "details": "A cotton robe with wide sleeves. Wear it with a belt or a sash.",
-          "material": "Cotton",
-          "from": "Japan",
-          "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "S",
-                "M",
-                "L",
-                "XL"
-              ]
-            }
-          ]
+          "from": "Bangladesh",
+          "options": []
         },
         {
           "name": "Brocade sari",
@@ -131,30 +71,55 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Tasseled kurti",
+          "sku": "tasseled-kurti",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 38,
+          "photo": "https://images.unsplash.com/photo-1760287363699-a08d553fb8a9?auto=format&fit=crop&q=75",
+          "photo_description": "Navy tunic with an embroidered yoke and small tassels",
+          "summary": "A short tunic with an embroidered yoke and tiny tassels.",
+          "details": "Wear it over leggings, jeans or loose pants.",
+          "material": "Cotton",
+          "from": "Bangladesh",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "name": "Men's clothing",
       "visible": true,
-      "text": "Shirts, sweaters and punjabis",
-      "photo": "https://images.unsplash.com/photo-1611911813383-67769b37a149?auto=format&fit=crop&q=75",
+      "text": "Punjabis, tunics and shirts",
+      "photo": "https://images.unsplash.com/photo-1705049316557-60cf23c139ca?auto=format&fit=crop&q=75",
       "photo_description": "",
       "tax_type": "clothing",
       "products": [
         {
-          "name": "Patterned wool sweater",
-          "sku": "patterned-wool-sweater",
+          "name": "Silver-gray ao dai",
+          "sku": "silver-gray-ao-dai",
           "visible": true,
           "in_stock": true,
           "featured": false,
-          "price": 92,
-          "photo": "https://images.unsplash.com/photo-1611911813383-67769b37a149?auto=format&fit=crop&q=75",
-          "photo_description": "Sleeve of a knitted sweater with bands of blue, gray and cream",
-          "summary": "Bands of blue, gray and cream with a ribbed brown edge.",
-          "details": "A thick sweater knitted in rows of small patterns.",
-          "material": "Wool",
-          "from": "Norway",
+          "price": 84,
+          "photo": "https://images.unsplash.com/photo-1705049316557-60cf23c139ca?auto=format&fit=crop&q=75",
+          "photo_description": "Man in a silver-gray tunic holding a painted fan",
+          "summary": "A long tunic with a round collar, for weddings and holidays.",
+          "details": "A straight tunic with side slits, in a soft shimmering weave.",
+          "material": "Silk blend",
+          "from": "Vietnam",
           "options": [
             {
               "name": "Size",
@@ -168,18 +133,18 @@
           ]
         },
         {
-          "name": "White cotton punjabi",
-          "sku": "white-cotton-punjabi",
+          "name": "Punjabi and pants set",
+          "sku": "punjabi-and-pants-set",
           "visible": true,
           "in_stock": true,
-          "featured": false,
-          "price": 42,
-          "photo": "https://images.unsplash.com/photo-1734418038940-2e5ee6a1b478?auto=format&fit=crop&q=75&rect=0.15,0.36,0.75,0.6",
-          "photo_description": "White punjabi with a band collar",
-          "summary": "Plain white with a band collar, for every occasion.",
-          "details": "Long sleeves, buttoned cuffs and a relaxed fit.",
-          "material": "Cotton",
-          "from": "India",
+          "featured": true,
+          "price": 58,
+          "photo": "https://images.unsplash.com/photo-1770359993283-a2c2f386584e?auto=format&fit=crop&q=75&rect=0.12,0.16,0.76,0.66",
+          "photo_description": "Blue embroidered punjabi with matching pants",
+          "summary": "A long blue punjabi with matching pants.",
+          "details": "Tone-on-tone embroidery around the buttons, and side slits.",
+          "material": "Cotton blend",
+          "from": "Bangladesh",
           "options": [
             {
               "name": "Size",
@@ -220,70 +185,33 @@
       ]
     },
     {
-      "name": "Shoes",
+      "name": "Shoes and hats",
       "visible": true,
-      "text": "Slippers and slip-ons",
-      "photo": "https://images.unsplash.com/photo-1761416182630-9a5a974e3fca?auto=format&fit=crop&q=75",
+      "text": "Embroidered flats and painted hats",
+      "photo": "https://images.unsplash.com/photo-1793630387556-d5d64fb38a0a?auto=format&fit=crop&q=75",
       "photo_description": "",
       "tax_type": "clothing",
       "products": [
         {
-          "name": "Leather babouches",
-          "sku": "leather-babouches",
+          "name": "Lotus conical hat",
+          "sku": "lotus-conical-hat",
           "visible": true,
           "in_stock": true,
           "featured": true,
-          "price": 48,
-          "photo": "https://images.unsplash.com/photo-1761416182630-9a5a974e3fca?auto=format&fit=crop&q=75",
-          "photo_description": "Shelves of leather slippers in blue, orange, yellow and pink",
-          "summary": "Soft leather slippers in the color you like best.",
-          "details": "Flat slippers with a pointed toe and a stitched seam.",
-          "material": "Leather",
-          "from": "Morocco",
+          "price": 26,
+          "photo": "https://images.unsplash.com/photo-1793630387556-d5d64fb38a0a?auto=format&fit=crop&q=75",
+          "photo_description": "Stack of conical hats in green, pink and silver, painted with lotus flowers",
+          "summary": "The classic leaf hat, covered in silk and painted with lotus flowers.",
+          "details": "Light and shady, with a ribbon for the chin. Every painting is a little different.",
+          "material": "Palm leaf, bamboo and silk",
+          "from": "Vietnam",
           "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "6",
-                "7",
-                "8",
-                "9",
-                "10"
-              ]
-            },
             {
               "name": "Color",
               "choices": [
-                "Turquoise",
-                "Orange",
-                "Yellow",
-                "Pink"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Suede espadrilles",
-          "sku": "suede-espadrilles",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 52,
-          "photo": "https://images.unsplash.com/photo-1565953198075-db265882ee68?auto=format&fit=crop&q=75",
-          "photo_description": "Hand holding golden espadrilles next to a straw hat",
-          "summary": "Golden suede on a rope sole, for warm days.",
-          "details": "Easy slip-ons with a woven toe cap.",
-          "material": "Suede, jute sole",
-          "from": "Spain",
-          "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "6",
-                "7",
-                "8",
-                "9",
-                "10"
+                "Green",
+                "Pink",
+                "Silver"
               ]
             }
           ]
@@ -316,28 +244,13 @@
       ]
     },
     {
-      "name": "Jewelry",
+      "name": "Jewelry and scarves",
       "visible": true,
-      "text": "Necklaces, earrings and bangles",
-      "photo": "https://images.unsplash.com/photo-1790859095985-0577cbb49326?auto=format&fit=crop&q=75",
+      "text": "Earrings, bangles and block prints",
+      "photo": "https://images.unsplash.com/photo-1762342345465-d021b8491309?auto=format&fit=crop&q=75",
       "photo_description": "",
       "tax_type": "jewelry",
       "products": [
-        {
-          "name": "Beaded collar necklace",
-          "sku": "beaded-collar-necklace",
-          "visible": true,
-          "in_stock": true,
-          "featured": true,
-          "price": 36,
-          "photo": "https://images.unsplash.com/photo-1790859095985-0577cbb49326?auto=format&fit=crop&q=75",
-          "photo_description": "Hand laying out bright beaded collar necklaces on a table",
-          "summary": "Small glass beads woven into a bright collar.",
-          "details": "A wide beaded collar. Every one has its own pattern.",
-          "material": "Glass beads",
-          "from": "Eswatini",
-          "options": []
-        },
         {
           "name": "Pearl-drop jhumkas",
           "sku": "pearl-drop-jhumkas",
@@ -358,7 +271,7 @@
           "sku": "painted-wooden-bangles-set-of-3",
           "visible": true,
           "in_stock": true,
-          "featured": false,
+          "featured": true,
           "price": 18,
           "photo": "https://images.unsplash.com/photo-1762342345465-d021b8491309?auto=format&fit=crop&q=75",
           "photo_description": "Yellow and orange wooden bangles painted with flowers",
@@ -376,76 +289,6 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "Bags and scarves",
-      "visible": true,
-      "text": "Totes, shoulder bags and scarves",
-      "photo": "https://images.unsplash.com/photo-1534413340928-7bd74b65196f?auto=format&fit=crop&q=75",
-      "photo_description": "",
-      "tax_type": "bags",
-      "products": [
-        {
-          "name": "Crocheted shoulder bag",
-          "sku": "crocheted-shoulder-bag",
-          "visible": true,
-          "in_stock": true,
-          "featured": true,
-          "price": 58,
-          "photo": "https://images.unsplash.com/photo-1534413340928-7bd74b65196f?auto=format&fit=crop&q=75",
-          "photo_description": "Rows of round crocheted bags with bright geometric patterns",
-          "summary": "A round bag with a bold pattern that goes all the way around.",
-          "details": "A sturdy crocheted bag with a drawstring and a wide strap. Patterns vary.",
-          "material": "Cotton",
-          "from": "Colombia",
-          "options": []
-        },
-        {
-          "name": "Pom-pom woven tote",
-          "sku": "pom-pom-woven-tote",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 46,
-          "photo": "https://images.unsplash.com/photo-1703020037289-466d75bc1bba?auto=format&fit=crop&q=75",
-          "photo_description": "Woven striped bag edged with colorful yarn pom-poms",
-          "summary": "Bright stripes with a thick fringe of pom-poms.",
-          "details": "A woven bag edged with yarn pom-poms.",
-          "material": "Wool and cotton",
-          "from": "Peru",
-          "options": []
-        },
-        {
-          "name": "Elephant straw tote",
-          "sku": "elephant-straw-tote",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 48,
-          "photo": "https://images.unsplash.com/photo-1494578151111-d35ec4c84e2b?auto=format&fit=crop&q=75",
-          "photo_description": "White woven tote with a red embroidered elephant",
-          "summary": "A roomy woven tote with a stitched red elephant.",
-          "details": "Wooden rings and beads on the handles.",
-          "material": "Woven straw",
-          "from": "Thailand",
-          "options": []
-        },
-        {
-          "name": "Round rattan bag",
-          "sku": "round-rattan-bag",
-          "visible": true,
-          "in_stock": true,
-          "featured": false,
-          "price": 42,
-          "photo": "https://images.unsplash.com/photo-1527385352018-3c26dd6c3916?auto=format&fit=crop&q=75",
-          "photo_description": "Round white rattan bag painted with pink flowers",
-          "summary": "A round shoulder bag painted with flowers.",
-          "details": "Woven case with a long strap and a clasp.",
-          "material": "Rattan",
-          "from": "Indonesia",
-          "options": []
         },
         {
           "name": "Block print scarf",
@@ -466,53 +309,100 @@
       ]
     },
     {
-      "name": "Rugs and blankets",
+      "name": "Bags and baskets",
       "visible": true,
-      "text": "Kilims, throws and round rugs",
-      "photo": "https://images.unsplash.com/photo-1782304986577-86b80f0187e4?auto=format&fit=crop&q=75",
+      "text": "Totes, shoulder bags and baskets",
+      "photo": "https://images.unsplash.com/photo-1608154256399-75f43f0f3dfb?auto=format&fit=crop&q=75",
       "photo_description": "",
-      "tax_type": "bedding",
+      "tax_type": "bags",
       "products": [
         {
-          "name": "Kilim rug",
-          "sku": "kilim-rug",
+          "name": "Round woven shoulder bag",
+          "sku": "round-woven-shoulder-bag",
           "visible": true,
           "in_stock": true,
           "featured": true,
-          "price": 240,
-          "photo": "https://images.unsplash.com/photo-1782304986577-86b80f0187e4?auto=format&fit=crop&q=75",
-          "photo_description": "Kilim rugs with diamonds and stars in red, blue and cream",
-          "summary": "A flat-woven rug with stepped diamonds.",
-          "details": "Hard-wearing and light enough to hang on a wall. Patterns vary.",
-          "material": "Wool",
-          "from": "Turkey",
-          "options": [
-            {
-              "name": "Size",
-              "choices": [
-                "3 x 5 ft",
-                "4 x 6 ft",
-                "5 x 8 ft"
-              ]
-            }
-          ],
-          "tax_type": "general"
+          "price": 46,
+          "photo": "https://images.unsplash.com/photo-1527383214149-cb7be04ae387?auto=format&fit=crop&q=75",
+          "photo_description": "Hand holding a dark round woven bag with a leather strap",
+          "summary": "Dark woven rattan with a star pattern and a leather strap.",
+          "details": "A firm round bag that closes with a small woven loop.",
+          "material": "Rattan, leather strap",
+          "from": "Thailand",
+          "options": []
         },
         {
-          "name": "Woven wool blanket",
-          "sku": "woven-wool-blanket",
+          "name": "Elephant straw tote",
+          "sku": "elephant-straw-tote",
           "visible": true,
           "in_stock": true,
           "featured": false,
-          "price": 110,
-          "photo": "https://images.unsplash.com/photo-1774215915657-851d8ee7d7bd?auto=format&fit=crop&q=75",
-          "photo_description": "Stack of woven blankets with stripes and stepped patterns",
-          "summary": "Stripes and small diamonds in warm colors.",
-          "details": "A heavy woven blanket for the sofa or the bed.",
-          "material": "Wool",
-          "from": "Peru",
+          "price": 48,
+          "photo": "https://images.unsplash.com/photo-1494578151111-d35ec4c84e2b?auto=format&fit=crop&q=75",
+          "photo_description": "White woven tote with a red embroidered elephant",
+          "summary": "A roomy woven tote with a stitched red elephant.",
+          "details": "Wooden rings and beads on the handles.",
+          "material": "Woven straw",
+          "from": "Thailand",
           "options": []
         },
+        {
+          "name": "Jute shopping bag",
+          "sku": "jute-shopping-bag",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1645192035494-7cc2558ad377?auto=format&fit=crop&q=75",
+          "photo_description": "Plain jute bag with white rope handles",
+          "summary": "A strong everyday bag with soft rope handles.",
+          "details": "Stands up by itself while you pack it.",
+          "material": "Jute",
+          "from": "Bangladesh",
+          "options": []
+        },
+        {
+          "name": "Handled market basket",
+          "sku": "handled-market-basket",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 32,
+          "photo": "https://images.unsplash.com/photo-1758487424832-a53ae6cdefdb?auto=format&fit=crop&q=75",
+          "photo_description": "Rows of woven baskets with braided handles",
+          "summary": "A woven basket for the market, the beach or the hallway.",
+          "details": "Braided handles and a flat base.",
+          "material": "Woven grass",
+          "from": "Bangladesh",
+          "options": [],
+          "tax_type": "general"
+        },
+        {
+          "name": "Rattan hand basket",
+          "sku": "rattan-hand-basket",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 34,
+          "photo": "https://images.unsplash.com/photo-1743485754062-b6ad79fd3278?auto=format&fit=crop&q=75",
+          "photo_description": "Stack of conical hats next to honey-colored rattan baskets",
+          "summary": "A small honey-colored basket with an arched handle.",
+          "details": "Woven by hand for fruit, flowers or picnics.",
+          "material": "Rattan",
+          "from": "Vietnam",
+          "options": [],
+          "tax_type": "general"
+        }
+      ]
+    },
+    {
+      "name": "For the home",
+      "visible": true,
+      "text": "Lanterns, bowls, rugs and cushions",
+      "photo": "https://images.unsplash.com/photo-1691927644490-e1a24b366a5e?auto=format&fit=crop&q=75",
+      "photo_description": "",
+      "tax_type": "general",
+      "products": [
         {
           "name": "Scalloped jute rug",
           "sku": "scalloped-jute-rug",
@@ -528,75 +418,74 @@
           "from": "Bangladesh",
           "options": [],
           "tax_type": "general"
-        }
-      ]
-    },
-    {
-      "name": "For the table and home",
-      "visible": true,
-      "text": "Ceramics, lamps and baskets",
-      "photo": "https://images.unsplash.com/photo-1601158582515-b06582f67d16?auto=format&fit=crop&q=75",
-      "photo_description": "",
-      "tax_type": "general",
-      "products": [
+        },
         {
-          "name": "Sunflower plate",
-          "sku": "sunflower-plate",
+          "name": "Silk lantern",
+          "sku": "silk-lantern",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 29,
+          "photo": "https://images.unsplash.com/photo-1691927644490-e1a24b366a5e?auto=format&fit=crop&q=75",
+          "photo_description": "Many glowing silk lanterns in red, orange, yellow and green",
+          "summary": "A folding lantern in glowing silk.",
+          "details": "Opens like an umbrella over a bamboo frame. Bulb and cord not included.",
+          "material": "Silk and bamboo",
+          "from": "Vietnam",
+          "options": [
+            {
+              "name": "Color",
+              "choices": [
+                "Red",
+                "Yellow",
+                "Green"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lotus rice bowls, set of 2",
+          "sku": "lotus-rice-bowls-set-of-2",
           "visible": true,
           "in_stock": true,
           "featured": false,
-          "price": 28,
-          "photo": "https://images.unsplash.com/photo-1601158582515-b06582f67d16?auto=format&fit=crop&q=75",
-          "photo_description": "Ceramic plates and cups painted with sunflowers and blue leaves",
-          "summary": "Hand-painted sunflowers with an orange rim.",
-          "details": "A glazed plate for serving or for the wall.",
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1711333928866-0cae0c667581?auto=format&fit=crop&q=75",
+          "photo_description": "Two white bowls painted with gray-blue lotus flowers",
+          "summary": "White bowls with a brushed blue-gray lotus.",
+          "details": "For rice, soup or morning cereal.",
           "material": "Glazed ceramic",
-          "from": "Mexico",
+          "from": "Vietnam",
           "options": []
         },
         {
-          "name": "Tea bowl",
-          "sku": "tea-bowl",
-          "visible": true,
-          "in_stock": true,
-          "featured": true,
-          "price": 34,
-          "photo": "https://images.unsplash.com/photo-1752724411364-77c30c7ac1b0?auto=format&fit=crop&q=75",
-          "photo_description": "Ceramic bowl of green tea on a straw mat",
-          "summary": "A wide bowl with one dark brush stroke.",
-          "details": "Made for matcha, just as good for soup or berries.",
-          "material": "Stoneware",
-          "from": "Japan",
-          "options": []
-        },
-        {
-          "name": "Mosaic glass lamp",
-          "sku": "mosaic-glass-lamp",
-          "visible": true,
-          "in_stock": true,
-          "featured": true,
-          "price": 64,
-          "photo": "https://images.unsplash.com/photo-1629212094410-e5bd12fe49c0?auto=format&fit=crop&q=75",
-          "photo_description": "Hanging lamps made of colored mosaic glass",
-          "summary": "Tiny pieces of colored glass that throw patterns on the wall.",
-          "details": "A hanging lamp with a metal frame. Bulb not included.",
-          "material": "Glass and metal",
-          "from": "Turkey",
-          "options": []
-        },
-        {
-          "name": "Coiled basket tray",
-          "sku": "coiled-basket-tray",
+          "name": "Phin coffee filter",
+          "sku": "phin-coffee-filter",
           "visible": true,
           "in_stock": true,
           "featured": false,
-          "price": 38,
-          "photo": "https://images.unsplash.com/photo-1596626417050-39c7f6ddd2c9?auto=format&fit=crop&q=75",
-          "photo_description": "Round coiled trays in red, green, blue and natural colors",
-          "summary": "A round tray for bread, fruit or the wall.",
-          "details": "Coiled and wrapped by hand in bright patterns. Patterns vary.",
-          "material": "Grass and fiber",
-          "from": "Uganda",
+          "price": 14,
+          "photo": "https://images.unsplash.com/photo-1745210358756-e7f7ff40e506?auto=format&fit=crop&q=75",
+          "photo_description": "Metal coffee filter dripping into a glass",
+          "summary": "The small metal filter for strong, slow coffee.",
+          "details": "Sits on top of your cup. No paper needed.",
+          "material": "Metal",
+          "from": "Vietnam",
+          "options": []
+        },
+        {
+          "name": "Embroidered lampshade",
+          "sku": "embroidered-lampshade",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 58,
+          "photo": "https://images.unsplash.com/photo-1786605544541-75f7322d6cf4?auto=format&fit=crop&q=75",
+          "photo_description": "Lampshades in red and yellow embroidered cloth",
+          "summary": "Bright stitched cloth that glows when the light is on.",
+          "details": "Patterned cloth over a round frame. Patterns vary.",
+          "material": "Cotton",
+          "from": "Thailand",
           "options": []
         },
         {
@@ -612,6 +501,85 @@
           "details": "They stack inside one another.",
           "material": "Woven palm",
           "from": "Thailand",
+          "options": []
+        },
+        {
+          "name": "Carved clay jar",
+          "sku": "carved-clay-jar",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 32,
+          "photo": "https://images.unsplash.com/photo-1629206095688-90fe13572c1b?auto=format&fit=crop&q=75",
+          "photo_description": "Shelves of glossy red clay jars and vases with carved patterns",
+          "summary": "Glossy red clay with a pattern cut by hand.",
+          "details": "A lidded jar for tea, spices or small things.",
+          "material": "Fired clay",
+          "from": "Bangladesh",
+          "options": []
+        },
+        {
+          "name": "Two birds cushion cover",
+          "sku": "two-birds-cushion-cover",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 26,
+          "photo": "https://images.unsplash.com/photo-1785064038559-10e0ad8036de?auto=format&fit=crop&q=75",
+          "photo_description": "White cushion with two red birds in a leafy tree",
+          "summary": "Two red birds in a tree, stitched from patterned cloth.",
+          "details": "Fits a 16-inch cushion. The filling is not included.",
+          "material": "Cotton",
+          "from": "India",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Toys and gifts",
+      "visible": true,
+      "text": "Wooden trains and painted animals",
+      "photo": "https://images.unsplash.com/photo-1705088857727-27f8f9e39bec?auto=format&fit=crop&q=75",
+      "photo_description": "",
+      "tax_type": "general",
+      "products": [
+        {
+          "name": "Wooden toy train",
+          "sku": "wooden-toy-train",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 22,
+          "photo": "https://images.unsplash.com/photo-1705088857727-27f8f9e39bec?auto=format&fit=crop&q=75",
+          "photo_description": "Rows of red and orange wooden toy trains",
+          "summary": "A little engine in bright, glossy colors.",
+          "details": "Turned and painted by hand, with wheels that roll.",
+          "material": "Painted wood",
+          "from": "India",
+          "options": [
+            {
+              "name": "Color",
+              "choices": [
+                "Red",
+                "Orange",
+                "Green"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Painted elephant",
+          "sku": "painted-elephant",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 16,
+          "photo": "https://images.unsplash.com/photo-1550583074-288b9c016df5?auto=format&fit=crop&q=75",
+          "photo_description": "Red wooden elephants painted with yellow and green patterns",
+          "summary": "A small wooden elephant in red, yellow and green.",
+          "details": "About 4 inches tall. For display, not a toy.",
+          "material": "Painted wood",
+          "from": "India",
           "options": []
         }
       ]

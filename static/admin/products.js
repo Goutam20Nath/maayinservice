@@ -5,7 +5,7 @@ import { TAX_TYPES } from '/catalogue.js';
 import { AREAS, addPicture, edit, picture, show, typing } from './admin.js';
 
 const EXTRA = {
-  bazaar: { key: 'from', label: 'Made in' },
+  bazaar: { key: 'from', label: 'Made in (never shown on the website)' },
   pets: { key: 'pet', label: 'For', options: ['Dogs', 'Cats', 'Dogs and cats'] },
 };
 const open = new Set(); // products whose details are open

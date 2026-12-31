@@ -177,6 +177,14 @@ if (form) {
     }
     const buttonText = button.textContent;
     button.disabled = true;
+    // The page may have been open since before the website was closed.
+    const paused = await fetch('/api/closed', { cache: 'no-store' }).then((r) => r.json()).then((a) => a.closed.includes(document.body.className)).catch(() => false);
+    if (paused) {
+      formError.textContent = 'This website is under construction, so nothing was sent. Please try again later.';
+      formError.hidden = false;
+      button.disabled = false;
+      return;
+    }
     // Send the ticked services as one readable line, such as "Kitchen, Painting".
     const data = new FormData(form);
     data.set('services', data.getAll('services[]').join(', '));

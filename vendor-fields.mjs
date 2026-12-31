@@ -45,7 +45,7 @@ export const FIELDS = [
   { part: 'offer', key: 'deliver', for: ['supplier'], label: 'Do you deliver?', type: 'choice', options: YESNO, need: true },
   { part: 'offer', key: 'area', for: ['supplier'], when: delivers, label: 'Where do you deliver?', max: 300, need: true },
   { part: 'offer', key: 'role', for: ['seller'], label: 'You are the', type: 'choice', options: { maker: 'Maker', brand: 'Brand owner', importer: 'Importer', wholesaler: 'Wholesaler', reseller: 'Reseller' }, need: true },
-  { part: 'offer', key: 'made', for: ['seller'], label: 'Where are your products made?', max: 200, need: true, example: 'India and Bangladesh' },
+  { part: 'offer', key: 'made', for: ['seller'], label: 'Where are your products made?', max: 200, need: true, example: 'The town and country of the workshop' },
   { part: 'offer', key: 'count', for: ['seller'], label: 'About how many different products?', type: 'number', max: 1000000 },
   { part: 'offer', key: 'prices', for: ['seller'], label: 'Wholesale prices', max: 200, example: '$8 to $25 a piece' },
   { part: 'offer', key: 'ships', for: ['seller'], label: 'Who sends orders to customers?', type: 'choice', options: { vendor: 'We can send them', us: 'You keep our stock', either: 'Either way' }, need: true },

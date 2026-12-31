@@ -1,7 +1,7 @@
 // The online shops: product filters, the bag and the order form.
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-const { id: shopId, products: shop, delivery } = JSON.parse($('#shop-data').textContent);
+const { id: shopId, root, products: shop, delivery } = JSON.parse($('#shop-data').textContent);
 const money = (n) => `$${n.toFixed(2)}`;
 const MOST = 20; // of one item
 
@@ -30,7 +30,7 @@ function toast(text) {
   const t = $('[data-toast]');
   t.textContent = text;
   const link = document.createElement('a');
-  link.href = `/${shopId}/bag/`;
+  link.href = `${root}/bag/`;
   link.textContent = 'See bag';
   t.append(link);
   t.hidden = false;
@@ -285,13 +285,13 @@ if ($('[data-who]') || $('[data-who-sent]')) {
       if (!me && !answer?.email) return;
       const here = $('[data-who]');
       if (here) {
-        if (me) here.append(`Signed in as ${me.name}. This order is saved in `, link('/account/', 'your account'), '.');
+        if (me) here.append(`Signed in as ${me.name}. This order is saved in `, link(`/account/?from=${shopId}`, 'your account'), '.');
         else here.append(link(`/account/?back=/${shopId}/bag/`, 'Sign in or create an account'), ' to keep this order and your address for next time. You can also order without one.');
         here.hidden = false;
       }
       const sent = $('[data-who-sent]');
-      if (me) sent.append('Follow it under ', link('/account/', 'your orders'), '.');
-      else sent.append(link('/account/#join', 'Create an account'), ' with the same email address to follow this order.');
+      if (me) sent.append('Follow it under ', link(`/account/?from=${shopId}`, 'your orders'), '.');
+      else sent.append(link(`/account/?from=${shopId}#join`, 'Create an account'), ' with the same email address to follow this order.');
       sent.hidden = false;
       const fields = me && $('form.order:not([data-pay])');
       if (fields) {
@@ -356,6 +356,14 @@ if (form) {
     const failed = $('[data-form-error]');
     failed.hidden = true;
     button.disabled = true;
+    // The bag may have been open since before the shop was closed.
+    const paused = await fetch('/api/closed', { cache: 'no-store' }).then((r) => r.json()).then((a) => a.closed.includes(shopId)).catch(() => false);
+    if (paused) {
+      failed.textContent = 'This shop is under construction, so orders are paused. Please come back soon.';
+      failed.hidden = false;
+      button.disabled = false;
+      return;
+    }
     const order = new FormData(form);
     order.set(
       'order',

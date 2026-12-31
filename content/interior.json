@@ -3,6 +3,10 @@
   "menu_name": "Home interior",
   "seo_title": "Maayin Interior Services | Interior design and measurements",
   "seo_description": "Interior design, room measurements, layouts, colors, furniture and decorating. Your first 30 minutes online are free.",
+  "colours": {
+    "background": "#F7F5F6",
+    "accent": "#4A2438"
+  },
   "sections": [
     {
       "type": "hero",
@@ -16,8 +20,7 @@
       "visible": true,
       "menu_label": "Services",
       "heading": "What we help with",
-      "text": "Choose a service to see everything it includes.",
-      "layout": "plan"
+      "text": "Choose a service to see everything it includes."
     },
     {
       "type": "offers",

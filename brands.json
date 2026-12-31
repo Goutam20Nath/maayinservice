@@ -1,0 +1,8 @@
+{
+  "maayin": { "folder": "/", "address": "" },
+  "improvement": { "folder": "/home-improvement/", "address": "" },
+  "interior": { "folder": "/home-interior/", "address": "" },
+  "bazaar": { "folder": "/bazaar/", "address": "" },
+  "baby": { "folder": "/baby/", "address": "" },
+  "pets": { "folder": "/pets/", "address": "" }
+}

@@ -37,40 +37,53 @@
       "page": "improvement"
     },
     {
+      "photo": "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&q=75",
+      "photo_description": "Dining room with green velvet chairs and a round mirror",
+      "caption": "Green velvet dining",
+      "page": "interior",
+      "tone": "#CDD6C6"
+    },
+    {
       "photo": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=75",
       "photo_description": "Living room with a grey sofa, leather stools and a brass floor lamp",
       "caption": "Warm neutrals and leather",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#DDD2C0"
     },
     {
       "photo": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&q=75",
       "photo_description": "Dark-walled bedroom with a pale upholstered bed",
       "caption": "Dark walls in the bedroom",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#45454C"
     },
     {
       "photo": "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&q=75",
       "photo_description": "Living room with arched windows and exposed beams",
       "caption": "Exposed beams and arched windows",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#EFE7DC"
     },
     {
       "photo": "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&q=75",
       "photo_description": "Dark tiled bathroom with a freestanding tub",
       "caption": "Dark tile, freestanding tub",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#8F999E"
     },
     {
       "photo": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=75",
       "photo_description": "Bedroom with a tufted headboard and matching bench",
       "caption": "Soft neutrals in the bedroom",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#CFC3CD"
     },
     {
       "photo": "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&q=75",
       "photo_description": "White bathroom with hanging plants by the window",
       "caption": "White walls and greenery",
-      "page": "interior"
+      "page": "interior",
+      "tone": "#DCE5D7"
     }
   ]
 }

@@ -3,6 +3,7 @@ import { cleanEmail, fromUs, idOf, reply, signedOut, weak } from '../lib/account
 import * as vendors from '../lib/vendors.mjs';
 import { mailReady, mailVendorLink, mailVendorNew, mailVendorReceived } from '../lib/mail.mjs';
 import { mayMail } from '../lib/limit.mjs';
+import { isClosed } from '../lib/closed.mjs';
 
 const old = () => reply(404, { message: 'This link has been used or is too old. Contact us for a new one.' });
 export default async (request) => {
@@ -17,6 +18,7 @@ export default async (request) => {
   switch (body.action) {
     case 'register': {
       if (!vendors.taking()) return reply(403, { message: 'We are not taking new vendors at the moment.' });
+      if (await isClosed('maayin')) return reply(503, { message: 'Our website is under construction. Please register later.' });
       if (body.fax) return reply(200, { upload: '' }); // a field people do not see, filled in by robots
       const email = cleanEmail(body.email);
       const { p, problem, key } = vendors.profile(body);

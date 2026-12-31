@@ -1,7 +1,7 @@
 {
   "company_name": "Maayin",
   "logo": "/uploads/maayin-logo.svg",
-  "show_name": true,
+  "show_name": false,
   "phone": "+1-215-353-1227",
   "email": "maayin@maayinservice.com",
   "address": "",
@@ -11,15 +11,6 @@
   "social": [],
   "announcement": "",
   "header_button": "Send an enquiry",
-  "colours": {
-    "background_top": "#DBE8F1",
-    "background_middle": "#E2ECE1",
-    "background_bottom": "#F3EADC",
-    "background": "#FDFEFE",
-    "text": "#20272B",
-    "tape": "#76AEE8",
-    "button": "#174E96"
-  },
   "seo": {
     "share_image": ""
   },

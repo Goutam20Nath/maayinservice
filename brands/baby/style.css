@@ -1,0 +1,119 @@
+/* Maayin Baby. Rounded lettering, pebble shapes and a sky that goes from sunrise to night. Nothing sharp, nothing loud. */
+@font-face { font-family: "M PLUS Rounded 1c"; src: url("/fonts/m-plus-rounded-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "M PLUS Rounded 1c"; src: url("/fonts/m-plus-rounded-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --ground: #fffdfa; --ink: #34455a; --soft: #5b6b7e; --line: #dbe3e8; --panel: #edf4f7;
+  --accent: #3f6785; --on-accent: #fff; --photo: #edf1f1; --field-line: #7f909f;
+  --peach: #ffe9d2; --butter: #fdf2cf; --leaf: #e6f1dd; --water: #d9ecf3; --dusk: #cfd3ec; --rose: #fbe3df; --closed: linear-gradient(var(--water), var(--peach));
+  --body: "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; --display: var(--body); --display-weight: 700;
+  --radius: 1rem; --page: 82rem; --band: clamp(3.5rem, 7vw, 6.5rem);
+}
+h1 { font-size: clamp(2.2rem, 4.6vw, 4.1rem); line-height: 1.14; letter-spacing: -.025em; }
+h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); line-height: 1.2; letter-spacing: -.015em; }
+label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
+.choices label { font-weight: 400; }
+.button { padding: 1rem 1.9rem; border-radius: 999px; }
+.choices span, .chips button, .qty button { border-radius: 999px; }
+.notice { background: var(--water); color: var(--ink); }
+
+/* The header floats, like everything here */
+.float { position: sticky; top: .75rem; z-index: 8; width: min(100% - 1.5rem, 70rem); margin: .75rem auto 0; }
+.pill { display: flex; align-items: center; gap: 1.75rem; padding: .5rem 1.4rem .5rem 1.25rem; border-radius: 999px; background: #fff; box-shadow: 0 .5rem 1.75rem -.6rem rgb(52 69 90 / .28); }
+.lockup { margin-right: auto; }
+.logo img { height: 3rem; }
+.name { font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; }
+.pill nav { display: flex; gap: 1.6rem; }
+.pill nav a, .bag-link { padding-block: .5rem; font-weight: 700; text-decoration: none; }
+.pill a:hover, .pill [aria-current="page"] { color: var(--accent); }
+.pill nav a:hover, .pill nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+
+/* Morning */
+.wake { margin-top: -5rem; padding-top: 5rem; background: linear-gradient(var(--water), var(--peach) 85%); }
+.wake .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem); }
+.wake-text p { margin: 1.2rem 0 1.75rem; font-size: 1.2rem; }
+/* One pebble shape for every large picture */
+.cushion { overflow: hidden; aspect-ratio: 1; border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; background: var(--photo); }
+.cushion img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The day */
+.day { --soft: #42526a; background: var(--peach); transition: background-color 1.1s ease, color .8s ease; }
+.day[data-now="1"] { background: var(--butter); }
+.day[data-now="2"] { background: var(--leaf); }
+.day[data-now="3"] { background: var(--water); }
+.day[data-now="4"] { background: var(--dusk); }
+.day[data-now="5"] { background: var(--rose); }
+.day-grid { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); padding-block: var(--band); }
+.dial > div { position: sticky; top: 7rem; }
+.dial svg { width: 100%; max-width: 15rem; margin-bottom: 1.25rem; overflow: visible; }
+.path { fill: none; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 11; }
+.sun { transform-origin: 150px 150px; transition: rotate 1.1s ease; }
+.ball { fill: #f3a94f; transition: fill 1.1s ease; }
+.dusk .ball { fill: #fff; }
+.dial ol { margin: 1rem 0 0; padding: 0; list-style: none; }
+.dial li a { display: block; padding: .4rem 0; text-decoration: none; }
+.dial li a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.dial li a[aria-current] { font-weight: 700; }
+.moment { scroll-margin-top: 7rem; padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+.moment:last-child { padding-bottom: 0; }
+.moment > h3 { font-size: clamp(1.8rem, 3.4vw, 2.9rem); letter-spacing: -.02em; }
+.moment > p { margin: .5rem 0 0; font-size: 1.15rem; }
+.moment .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.moment.n1 .cards { grid-template-columns: minmax(0, 1fr); }
+.moment.n2 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moment.n1 .card > a { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 1.25rem; }
+.moment.n2 .card-photo { aspect-ratio: 5 / 4; }
+
+.card-photo { border-radius: 1.75rem; }
+.card-photo img { transition: scale .6s ease; }
+.card a:hover .card-photo img { scale: 1.04; }
+.card-text { padding-inline: .35rem; }
+
+.made { background: var(--leaf); }
+.made .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: var(--band); }
+.made p { margin: 1rem 0 0; font-size: 1.15rem; }
+.made ul { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.made li { display: grid; gap: .1rem; padding: 1.1rem 1.6rem; border-radius: 2rem; background: #fff; }
+.made li:first-child { padding: 1.6rem 2.2rem; font-size: 1.3rem; }
+.made li span { color: var(--soft); font-size: 1rem; }
+
+.listing h1, .bag h1 { font-size: clamp(2.2rem, 4vw, 3.3rem); }
+.listing, .bag { padding-top: clamp(2.5rem, 5vw, 4rem); }
+
+.product { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2rem, 4vw, 3.5rem) 0; }
+/* A product is shown whole, so its corners are only softened */
+.product .cushion { border-radius: 4.5rem 6rem 5rem 7rem; }
+.tell h1 { font-size: clamp(2rem, 3.6vw, 3.1rem); }
+.price { margin: .6rem 0 1rem; font-size: 1.4rem; font-weight: 700; }
+.know { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem clamp(2rem, 5vw, 4.5rem); align-items: start; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem); border-radius: 2.5rem; background: var(--panel); }
+.know p { margin: 0; }
+.know .facts { margin: 0; }
+.order { border-radius: 2rem; }
+.lines .thumb { border-radius: 1.25rem; }
+
+.night { background: var(--ink); color: #fff; }
+.night .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem 3rem; padding-block: 2.75rem; }
+.night p { margin: 0 0 .4rem; }
+.night :focus-visible { outline-color: #fff; }
+
+@media (max-width: 860px) {
+  .day-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .dial > div { position: static; }
+  .dial svg { max-width: 11rem; }
+  .dial ol { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dial li a { padding: .5rem 1rem; border-radius: 999px; background: #fff; }
+  .know { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .float { position: static; }
+  .pill { flex-wrap: wrap; gap: .1rem 1rem; padding: .6rem 1.1rem .4rem; border-radius: 1.75rem; }
+  .pill nav { order: 3; width: 100%; justify-content: space-between; gap: .75rem; border-top: 1px solid var(--line); }
+  .wake { margin-top: -8rem; padding-top: 8rem; }
+  .wake .wrap, .product, .made .wrap { grid-template-columns: minmax(0, 1fr); }
+  .cushion { width: min(100%, 23rem); margin-inline: auto; }
+  .moment .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moment.n3 .card:first-child { grid-column: 1 / -1; }
+  .moment.n3 .card:first-child .card-photo { aspect-ratio: 5 / 4; }
+  .moment.n1 .card > a { display: block; }
+  .card-photo { border-radius: 1.4rem; }
+}
+@media (max-width: 360px) { .pill nav { font-size: .97rem; } .name { font-size: 1.3rem; } }

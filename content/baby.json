@@ -4,15 +4,19 @@
   "brand_name": "Maayin Baby",
   "seo_title": "Maayin Baby | Organic clothes, toys and baby things",
   "seo_description": "Organic baby clothes, wooden toys, feeding sets, blankets, bath things and gift sets from Maayin.",
+  "colours": {
+    "background": "#FFFDFA",
+    "accent": "#3F6785"
+  },
   "heading": "Organic clothes, toys and everyday things for babies.",
   "text": "Soft, simple and made to be used every day.",
   "button_label": "Shop everything",
-  "photo": "https://images.unsplash.com/photo-1636905206149-bc3217e6a198?auto=format&fit=crop&q=75",
-  "photo_description": "Baby outfit, knitted hat and toy lion laid out in a basket",
+  "photo": "https://images.unsplash.com/photo-1569974641446-22542de88536?auto=format&fit=crop&q=75",
+  "photo_description": "Two printed baby bodysuits hanging on a white rail",
   "closed_message": "This is a preview of our shop. The products and prices are samples, and orders open soon.",
   "featured_heading": "Favorites",
-  "note_heading": "Organic from the start",
-  "note_text": "We choose organic materials for everything we sell. Each product page tells you what it is made from.",
+  "note_heading": "You can see what it is made from",
+  "note_text": "Every product page names its material, so you know what your baby wears, holds and chews.",
   "steps_heading": "How ordering works",
   "steps": [
     {

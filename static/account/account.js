@@ -9,6 +9,9 @@ const SHOPS = { baby: 'Baby', bazaar: 'Bazaar', pets: 'Pets' };
 const nice = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 // Only our own bag pages, so a link cannot send someone elsewhere after signing in.
 const back = /^\/(baby|bazaar|pets)\/bag\/$/.exec(new URLSearchParams(location.search).get('back') ?? '')?.[0] ?? '';
+// The shop this visit started from. The page only leads back there, or to the main page.
+const from = back.split('/')[1] || new URLSearchParams(location.search).get('from');
+const home = Object.hasOwn(SHOPS, from ?? '') ? { href: `/${from}/`, name: `Maayin ${SHOPS[from]}` } : { href: '/', name: 'the main page' };
 let me = null;
 let mailing = true;
 let help = '';
@@ -19,7 +22,7 @@ function frame(...body) {
   const go = (id, name) => h('a', { href: `#${id}`, 'aria-current': tab === id && 'page' }, name);
   app.replaceChildren(
     h('header', { class: 'top' }, h('a', { class: 'logo', href: '/' }, h('img', { src: '/uploads/maayin-logo.svg', alt: '' }), 'Maayin'), me ? h('nav', { 'aria-label': 'Your account' }, go('orders', 'Orders'), go('details', 'Your details')) : h('span', { style: 'margin-right:auto' }), me && h('p', {}, h('span', {}, me.name), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out'))),
-    h('nav', { class: 'shops', 'aria-label': 'Shops' }, Object.entries(SHOPS).map(([id, name]) => h('a', { href: `/${id}/` }, `Shop ${name}`))),
+    h('nav', { class: 'shops', 'aria-label': 'Back' }, h('a', { href: home.href }, `Back to ${home.name}`)),
     h('main', { class: 'wrap' }, ...body.filter(Boolean)),
   );
 }
@@ -53,7 +56,7 @@ const enter = async (customer) => {
 let typed = '';
 function outside(which = 'in') {
   const say2 = (...body) => {
-    frame(h('div', { class: 'enter' }, h('div', {}, h('h1', {}, 'Your orders, all in one place'), h('p', { class: 'why' }, 'One account for Maayin Baby, Maayin Bazaar and Maayin Pets. See what you ordered, follow it to your door and order it again.'), back && h('p', { style: 'margin-top:1rem' }, h('a', { href: back }, 'Back to your bag'))), ...body));
+    frame(h('div', { class: 'enter' }, h('div', {}, h('h1', {}, 'Your orders, all in one place'), h('p', { class: 'why' }, 'One account for everything you order from Maayin. See what you ordered, follow it to your door and order it again.'), back && h('p', { style: 'margin-top:1rem' }, h('a', { href: back }, 'Back to your bag'))), ...body));
     app.querySelector('form input:not([value])')?.focus();
   };
   const email = () => field('Email', input('email', { ...EMAIL, value: typed, oninput: (e) => (typed = e.target.value) }));
@@ -136,7 +139,7 @@ async function orders() {
   const group = (name, list) => list.length > 0 && h('section', { class: 'group' }, h('h2', {}, name), h('ul', { class: 'orders' }, list.map(card)));
   frame(
     h('div', { class: 'title' }, h('h1', {}, 'Orders')),
-    !answer.orders.length && h('section', { class: 'group form' }, h('h2', {}, 'No orders yet'), h('p', {}, 'Your orders from the three shops appear here.'), h('div', { class: 'row' }, Object.entries(SHOPS).map(([id, name]) => h('a', { class: 'button', href: `/${id}/` }, `Shop ${name}`)))),
+    !answer.orders.length && h('section', { class: 'group form' }, h('h2', {}, 'No orders yet'), h('p', {}, 'Your orders appear here.'), h('div', { class: 'row' }, h('a', { class: 'button', href: home.href }, `Go to ${home.name}`))),
     group('In progress', active),
     group('Sent and earlier', past),
     answer.requests.length > 0 && h('section', { class: 'group' }, h('h2', {}, 'Home service requests'), h('ul', { class: 'form asked', style: 'gap:0' }, answer.requests.map((r) => h('li', {}, h('div', {}, h('a', { href: `/track/#${r.key}` }, r.id), h('small', { style: 'display:block' }, [r.services, nice(r.createdAt)].filter(Boolean).join('. '))), h('span', { class: 'status sent' }, r.stage))))),

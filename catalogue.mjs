@@ -3,7 +3,8 @@ export const slug = (v) =>
   String(v ?? '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'item';
 
 export function shopCategories(catalogue, shopId) {
-  const used = new Set(['shop', 'bag']); // addresses the shop itself uses
+  // Addresses that other pages use, also when the shop has an address of its own.
+  const used = new Set(['shop', 'bag', 'account', 'admin', 'track', 'vendors', 'refunds', 'delivery', 'privacy', 'fonts', 'uploads', 'api']);
   // "ref" ties a product to its stock, sales and reviews. It is the saved sku, so it survives a new name.
   const skus = new Set((catalogue.categories ?? []).flatMap((c) => (c.products ?? []).map((p) => p.sku).filter(Boolean)));
   const refs = new Set();

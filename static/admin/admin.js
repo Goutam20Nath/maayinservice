@@ -4,6 +4,7 @@ import { Problem, api } from './api.js';
 import * as content from './content.js';
 import { signIn, signOut, welcome } from './sign-in.js';
 import { account, team } from './team.js';
+import { closed, closedBar } from './closed.js';
 import { settings } from './settings.js';
 import { vendors } from './vendors.js';
 import { products } from './products.js';
@@ -158,6 +159,7 @@ const PAGES = {
   reviews: { name: 'Reviews', draw: reviews, open: () => mine('orders').length },
   vendors: { name: 'Vendors', draw: vendors, open: () => me.user.owner },
   settings: { name: 'Settings', draw: settings, open: () => me.user.owner },
+  closed: { name: 'Open or closed', draw: closed, open: () => me.user.owner },
   team: { name: 'Team', draw: team, open: () => me.user.owner },
 };
 const money = () => mine('orders').length || mine('invoices').length;
@@ -181,6 +183,7 @@ export function show() {
       h('nav', { 'aria-label': 'Admin' }, money() && nav('#', 'Dashboard', !page), allowed.map((p) => nav(`#${p}`, PAGES[p].name, p === page))),
       h('p', {}, h('a', { href: '/' }, 'Website'), h('a', { href: '#account' }, me.user.name), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out')),
     ),
+    closedBar(),
     !state.ready && (page === 'products' || page === 'settings') && h('p', { class: 'warning wide' }, state.why),
     body].filter(Boolean),
   );

@@ -132,48 +132,6 @@
     ]
    },
    {
-    "name": "colours",
-    "label": "Colors",
-    "widget": "object",
-    "fields": [
-     {
-      "name": "background_top",
-      "label": "Page background (top)",
-      "widget": "color"
-     },
-     {
-      "name": "background_middle",
-      "label": "Page background (middle)",
-      "widget": "color"
-     },
-     {
-      "name": "background_bottom",
-      "label": "Page background (bottom)",
-      "widget": "color"
-     },
-     {
-      "name": "background",
-      "label": "Service tiles and pop-ups",
-      "widget": "color"
-     },
-     {
-      "name": "text",
-      "label": "Text and floor plan walls",
-      "widget": "color"
-     },
-     {
-      "name": "tape",
-      "label": "Room labels and form background",
-      "widget": "color"
-     },
-     {
-      "name": "button",
-      "label": "Buttons",
-      "widget": "color"
-     }
-    ]
-   },
-   {
     "name": "seo",
     "label": "Social sharing",
     "widget": "object",
@@ -357,6 +315,24 @@
     "widget": "text"
    },
    {
+    "name": "colours",
+    "label": "Colors",
+    "widget": "object",
+    "hint": "The two main colors of this business. The rest of its look belongs to its design.",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "accent",
+      "label": "Buttons and marks",
+      "widget": "color"
+     }
+    ]
+   },
+   {
     "name": "sections",
     "label": "Sections",
     "label_singular": "section",
@@ -440,22 +416,6 @@
         "label": "Text",
         "widget": "text",
         "required": false
-       },
-       {
-        "name": "layout",
-        "label": "Layout",
-        "widget": "select",
-        "default": "plan",
-        "options": [
-         {
-          "label": "Floor plan",
-          "value": "plan"
-         },
-         {
-          "label": "List",
-          "value": "list"
-         }
-        ]
        }
       ]
      },
@@ -1087,6 +1047,24 @@
     "widget": "text"
    },
    {
+    "name": "colours",
+    "label": "Colors",
+    "widget": "object",
+    "hint": "The two main colors of this business. The rest of its look belongs to its design.",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "accent",
+      "label": "Buttons and marks",
+      "widget": "color"
+     }
+    ]
+   },
+   {
     "name": "sections",
     "label": "Sections",
     "label_singular": "section",
@@ -1170,22 +1148,6 @@
         "label": "Text",
         "widget": "text",
         "required": false
-       },
-       {
-        "name": "layout",
-        "label": "Layout",
-        "widget": "select",
-        "default": "plan",
-        "options": [
-         {
-          "label": "Floor plan",
-          "value": "plan"
-         },
-         {
-          "label": "List",
-          "value": "list"
-         }
-        ]
        }
       ]
      },
@@ -3304,6 +3266,24 @@
     "widget": "text"
    },
    {
+    "name": "colours",
+    "label": "Colors",
+    "widget": "object",
+    "hint": "The two main colors of this business. The rest of its look belongs to its design.",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "accent",
+      "label": "Buttons and marks",
+      "widget": "color"
+     }
+    ]
+   },
+   {
     "name": "closed_message",
     "label": "Message while orders are off",
     "widget": "string",
@@ -3528,6 +3508,24 @@
     "widget": "text"
    },
    {
+    "name": "colours",
+    "label": "Colors",
+    "widget": "object",
+    "hint": "The two main colors of this business. The rest of its look belongs to its design.",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "accent",
+      "label": "Buttons and marks",
+      "widget": "color"
+     }
+    ]
+   },
+   {
     "name": "closed_message",
     "label": "Message while orders are off",
     "widget": "string",
@@ -3568,13 +3566,13 @@
    },
    {
     "name": "note_heading",
-    "label": "Origin note heading",
+    "label": "Extra note heading",
     "widget": "string",
     "required": false
    },
    {
     "name": "note_text",
-    "label": "Origin note text",
+    "label": "Extra note text",
     "widget": "text",
     "required": false
    },
@@ -3750,6 +3748,24 @@
     "name": "seo_description",
     "label": "Description in Google",
     "widget": "text"
+   },
+   {
+    "name": "colours",
+    "label": "Colors",
+    "widget": "object",
+    "hint": "The two main colors of this business. The rest of its look belongs to its design.",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "accent",
+      "label": "Buttons and marks",
+      "widget": "color"
+     }
+    ]
    },
    {
     "name": "closed_message",
@@ -4041,7 +4057,7 @@
      },
      {
       "name": "size",
-      "label": "Size in the floor plan",
+      "label": "Frame on the Home Interior page",
       "widget": "select",
       "default": "medium",
       "options": [
@@ -4166,6 +4182,13 @@
       "widget": "string",
       "required": false,
       "hint": "Read aloud to blind visitors."
+     },
+     {
+      "name": "tone",
+      "label": "Wall color",
+      "widget": "color",
+      "required": false,
+      "hint": "For Home Interior: the first five photos with a wall color can be tried on at the top of the page."
      }
     ]
    }

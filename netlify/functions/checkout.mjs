@@ -6,6 +6,8 @@ import { short } from '../lib/stock.mjs';
 import { remember } from '../lib/orders.mjs';
 import { mailTax } from '../lib/mail.mjs';
 import { payer, who } from '../lib/customers.mjs';
+import { who as staff } from '../lib/team.mjs';
+import { isClosed } from '../lib/closed.mjs';
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const wrong = (message) => reply(400, { message });
@@ -20,6 +22,8 @@ export default async (request) => {
   }
   const id = order?.shop;
   if (!shops.has(id)) return wrong('We could not read your bag. Reload the page and try again.');
+  // Also for a bag that was open before. The team can still try a payment.
+  if ((await isClosed(id)) && !(await staff(request))) return reply(503, { message: 'This shop is under construction, so orders are paused. Please come back soon.' });
   const { shop } = shops.get(id);
   const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (!canPay(shop, key)) return reply(503, { message: 'Online payment is not open yet.' });
