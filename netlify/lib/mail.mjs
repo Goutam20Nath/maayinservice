@@ -130,6 +130,20 @@ export const mailOrderUpdate = (o, message, reviews) =>
     key: `${o.id}-${o.rev}`,
   });
 
+/** Tells the company that an order came in, so nobody has to keep looking at the admin page. */
+export const mailNewOrder = (o) =>
+  settings.email
+    ? send({
+        to: settings.email,
+        from: brandOf(o.shop),
+        subject: `${o.test ? 'Practice order' : 'New order'} ${o.id}: ${usd(o.total)}`,
+        lines: [`${o.customer.name || 'A customer'} placed an order.`, items(o), o.test ? 'Paid in Stripe test mode. No real money was paid.' : o.paidAt ? `Paid online: ${usd(o.total)}` : 'Not paid yet. Contact the customer to arrange payment.', o.note && `Their note: ${o.note}`].filter(Boolean),
+        link: `${base()}/admin/#orders/${o.id}`,
+        button: 'Open the order',
+        key: `${o.id}-company`,
+      })
+    : 'off';
+
 export const mailLow = (shopId, low) =>
   settings.email
     ? send({

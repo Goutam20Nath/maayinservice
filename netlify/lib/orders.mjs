@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { open } from './blobs.mjs';
 import { move } from './stock.mjs';
-import { mailOrder } from './mail.mjs';
+import { mailNewOrder, mailOrder } from './mail.mjs';
 import { mayMail } from './limit.mjs';
 
 export const orders = () => open('orders');
@@ -60,6 +60,7 @@ export async function noteMail(id, mail) {
 export async function confirm(order) {
   const mail = (await mayMail(order.customer.email)) ? await mailOrder(order) : 'failed';
   await noteMail(order.id, mail);
+  if (order.source !== 'manual') await mailNewOrder(order);
   return mail;
 }
 
@@ -112,8 +113,9 @@ export async function settle(session) {
   return order.id;
 }
 /** Catches customers who paid but closed the page before coming back. */
-export async function settleAll(most = 40) {
+export async function settleAll(most = 300) {
   if (!process.env.STRIPE_SECRET_KEY) return;
   const { blobs } = await pending().list();
-  for (const b of blobs.slice(0, most)) await settle(b.key).catch((e) => console.error('Payment check:', e.message));
+  // Ten at a time, so many unfinished payments cannot hold up a paid one.
+  for (let n = 0; n < Math.min(blobs.length, most); n += 10) await Promise.all(blobs.slice(n, Math.min(n + 10, most)).map((b) => settle(b.key).catch((e) => console.error('Payment check:', e.message))));
 }

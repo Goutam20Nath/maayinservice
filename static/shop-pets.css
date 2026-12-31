@@ -49,5 +49,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
   .hero-photo img { object-position: 50% 60%; -webkit-mask: linear-gradient(#0000, #000 22%); mask: linear-gradient(#0000, #000 22%); }
   .sizes .wrap { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 380px) { .sizes table { font-size: .88rem; } .sizes th, .sizes td { padding-right: .5rem; } .sizes td:not(:last-child) { white-space: normal; } }
 @media (max-width: 700px) { .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem .9rem; } }
 @media (prefers-reduced-motion: reduce) { .tags a:hover .tile { animation: none; } }

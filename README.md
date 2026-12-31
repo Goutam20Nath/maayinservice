@@ -108,14 +108,14 @@ The trades, supplies, products and texts on the registration page are under **Se
 
 The first page after you sign in. Choose a period, a business and one of its categories, and everything on the page follows: sales, money received, money still to come, sales over time, best sellers and low stock. **Reports** saves the same figures as spreadsheets, or the page as a PDF.
 
-- **Sales** are orders and sent or paid invoices, before tax and delivery. Cancelled orders, draft invoices and practice orders are left out.
+- **Sales** are orders and sent or paid invoices, before tax and delivery. Cancelled orders, draft invoices and practice orders are left out. To see the dashboard working before you take real payments, select **Try with practice orders**.
 - **Money received** is what was paid, with tax and delivery.
 - An invoice made from an order is counted once.
 - Jobs for home improvement and interior count as soon as their invoice is marked **Sent**. Pick the service from the list on the invoice, so it lands in the right category.
 
 ### Orders
 
-Every order from the three shops appears here, paid online or not. Add sales made in person or by phone with **Add a sale**. Mark an order **Sent** and the customer gets an email with links to rate what they bought. Cancelling puts the products back in stock. Refund the payment itself in Stripe.
+Every order from the three shops appears here, paid online or not. Once emails are set up, you also get an email for each new order. Add sales made in person or by phone with **Add a sale**. Mark an order **Sent** and the customer gets an email with links to rate what they bought. Cancelling puts the products back in stock. Refund the payment itself in Stripe.
 
 ### Inventory
 
@@ -191,7 +191,7 @@ Without online payment, orders arrive as a Netlify form called `baby-order`, `ba
 1. In Stripe, open a sandbox (test mode) and copy the **secret key** that starts with `sk_test_`.
 2. In Netlify, open **Project configuration**, **Environment variables**, and add `STRIPE_SECRET_KEY` with that key. Mark it as secret.
 3. Deploy again. The bag now has a **Pay now** button, even while **Accept orders** is off, and every shop page says it is in test mode.
-4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox, and as a practice order under **Orders** on the admin page. Practice orders do not touch stock or reports.
+4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox, and under **Orders** on the admin page, marked **Practice**. Practice orders do not touch stock or reports.
 5. To go live, change `STRIPE_SECRET_KEY` to a live key, turn on **Accept orders** and deploy again.
 
 Never put a secret key in GitHub. Sales tax is not added yet. Refunds are made in Stripe.

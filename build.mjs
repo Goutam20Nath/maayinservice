@@ -487,6 +487,15 @@ writeFileSync(
   }),
 );
 
+// Netlify shows this page for any address that does not exist.
+writeFileSync(
+  'dist/404.html',
+  page({
+    title: `Page not found | ${name}`,
+    body: '<section class="wrap hero"><h1>This page does not exist</h1><div class="hero-side"><p>The address may be mistyped, or the page was moved.</p><a class="button" href="/">Go to the main page</a></div></section>',
+  }),
+);
+
 writeFileSync(
   'dist/favicon.svg',
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="${colours.button}"/><text x="16" y="23" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="${readableOn(colours.button)}">${esc([...name][0] ?? '')}</text></svg>`,
