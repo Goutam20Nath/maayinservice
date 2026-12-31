@@ -14,6 +14,7 @@ import { dashboard } from './dashboard.js';
 import { orders } from './orders.js';
 import { inventory } from './inventory.js';
 import { reviews } from './reviews.js';
+import { buying } from './buying.js';
 import { AREAS, me, mine } from './areas.js';
 import { keepRefs } from '/catalogue.js';
 import { site as own } from '/words.js';
@@ -157,6 +158,7 @@ const PAGES = {
   tickets: { name: 'Tickets', draw: tickets, open: () => mine('tickets').length },
   invoices: { name: 'Invoices', draw: invoices, open: () => mine('invoices').length },
   inventory: { name: 'Inventory', draw: inventory, open: () => mine('orders').length },
+  buying: { name: 'Buying', draw: buying, open: () => me.user.owner },
   products: { name: 'Products', draw: products, open: () => mine('products').length },
   reviews: { name: 'Reviews', draw: reviews, open: () => mine('orders').length },
   vendors: { name: 'Vendors', draw: vendors, open: () => me.user.owner },

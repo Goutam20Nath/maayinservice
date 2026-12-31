@@ -97,6 +97,14 @@ Under **Open or closed**, the owner can put the main page or any of the five bus
 
 This is done by `netlify/edge-functions/closed.js`, which stands in front of every page. If it cannot find out whether a website is closed, visitors get the normal page.
 
+### Is a bulk order worth it?
+
+**Buying** works out what one unit of a bulk order costs with everything included, what to sell it for, and what is left. It covers orders inside the United States and from other countries: freight, duty, tariffs, customs fees, damaged units, packaging, card fees and returns. Set the price by profit margin, by markup, or enter your own. **Copy to compare** starts from a saved calculation, to try another supplier or quantity.
+
+Only owners can open it. The numbers are kept in private storage, never on GitHub. **Set this price** puts the sell price on a product; it goes live when you select **Publish**.
+
+Duty and tariff rates are not filled in, because they depend on the product and the country and change often. The customs processing fee uses the amounts for October 2026 to September 2027. They are at the top of `static/admin/costs.js` and change every October.
+
 ### Change any text or picture
 
 | What | Where |
