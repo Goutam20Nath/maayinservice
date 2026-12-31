@@ -340,3 +340,16 @@ input[readonly] { background: var(--back); }
 .send-list li { padding: .65rem 0; border-top: 1px solid var(--line); }
 .send-list:not(:empty) { border-bottom: 1px solid var(--line); }
 .tick small.bad { color: var(--red); font-weight: 600; }
+
+/* Words: every small text of the website */
+.words { display: grid; gap: 0; }
+.words li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: .4rem 1.5rem; align-items: start; padding-block: .8rem; border-top: 1px solid var(--line); }
+.words li:first-child { border-top: 0; }
+.words textarea { width: 100%; field-sizing: content; min-height: 2.6rem; resize: vertical; }
+.words p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.words .own { grid-column: 2; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: baseline; }
+.words .error { grid-column: 2; }
+.words .new textarea { border-color: var(--blue); border-width: 2px; }
+@media (max-width: 700px) { .words li { grid-template-columns: minmax(0, 1fr); } .words .own, .words .error { grid-column: 1; } }
+.find-text { margin-block: 1.25rem; }
+.word-groups { display: grid; gap: 1.25rem; margin-top: 1rem; }

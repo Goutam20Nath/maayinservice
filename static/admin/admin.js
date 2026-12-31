@@ -16,6 +16,8 @@ import { inventory } from './inventory.js';
 import { reviews } from './reviews.js';
 import { AREAS, me, mine } from './areas.js';
 import { keepRefs } from '/catalogue.js';
+import { site as own } from '/words.js';
+import { wording } from './wording.js';
 
 export { AREAS };
 
@@ -144,7 +146,7 @@ export function picture(src) {
 }
 export function addPicture(blob, name) {
   const base = (name || 'picture').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'picture';
-  const path = `/uploads/${base}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`;
+  const path = `/uploads/${base}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
   state.pictures.set(path, { blob, url: URL.createObjectURL(blob) });
   return path;
 }
@@ -159,6 +161,7 @@ const PAGES = {
   reviews: { name: 'Reviews', draw: reviews, open: () => mine('orders').length },
   vendors: { name: 'Vendors', draw: vendors, open: () => me.user.owner },
   settings: { name: 'Settings', draw: settings, open: () => me.user.owner },
+  words: { name: 'Words', draw: wording, open: () => me.user.owner },
   closed: { name: 'Open or closed', draw: closed, open: () => me.user.owner },
   team: { name: 'Team', draw: team, open: () => me.user.owner },
 };
@@ -179,12 +182,12 @@ export function show() {
     ...[h(
       'header',
       { class: 'top' },
-      h('a', { class: 'logo', href: '#' }, h('img', { src: '/uploads/maayin-logo.svg', alt: '' }), 'Admin'),
+      h('a', { class: 'logo', href: '#' }, own.logo && h('img', { src: own.logo, alt: '' }), 'Admin'),
       h('nav', { 'aria-label': 'Admin' }, money() && nav('#', 'Dashboard', !page), allowed.map((p) => nav(`#${p}`, PAGES[p].name, p === page))),
       h('p', {}, h('a', { href: '/' }, 'Website'), h('a', { href: '#account' }, me.user.name), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out')),
     ),
     closedBar(),
-    !state.ready && (page === 'products' || page === 'settings') && h('p', { class: 'warning wide' }, state.why),
+    !state.ready && (page === 'products' || page === 'settings' || page === 'words') && h('p', { class: 'warning wide' }, state.why),
     body].filter(Boolean),
   );
   bar();

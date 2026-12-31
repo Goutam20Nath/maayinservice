@@ -46,7 +46,7 @@ const parts = [
 ];
 
 /** Returns the drawing and, for every part, the service it stands for. */
-export function house(services, { esc, opener }) {
+export function house(services, { esc, tx, opener }) {
   const taken = new Set();
   const zones = parts.map((part) => {
     const service = services.find((s) => part.words.test(s.name) && !taken.has(s));
@@ -55,7 +55,7 @@ export function house(services, { esc, opener }) {
     return `<a class="zone" ${opener(service)} data-zone="${service.id}" aria-label="${esc(service.name)}">${part.draw}</a>`;
   });
   const order = [5, 0, 1, 2, 3, 4, 6]; // what stands behind comes first
-  return `<svg class="house" viewBox="20 40 880 516" role="group" aria-label="A house cut open. Choose a part to see the service.">
+  return `<svg class="house" viewBox="20 40 880 516" role="group" aria-label="${tx('A house cut open. Choose a part to see the service.')}">
   <path class="earth" d="M20 440h232v112h396V440h30M888 440h12M20 440v0"/>
   ${order.map((n) => zones[n]).join('\n  ')}
   <path class="wall" d="M252 440v106h396V440M252 446h396M252 316h396M252 190h396M450 190v126M522 446v100"/>

@@ -1,5 +1,5 @@
 // Home Interior: a room you can repaint. The page takes the wall color of the room you choose.
-import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, hex, readableOn, root } from '../../core/site.mjs';
+import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, hex, readableOn, root, tx } from '../../core/site.mjs';
 import { serviceBrand, buildService } from '../../core/service.mjs';
 import { intro, opener, priceLine, enlarge, companyDetails, enquiryForm, offerButtons, offerPrices } from '../../core/enquiry.mjs';
 
@@ -8,15 +8,15 @@ export const brand = serviceBrand('interior', { form: 'interior-enquiry', color:
 const wall = (p) => `--wall:${p.tone};--on-wall:${readableOn(p.tone)}`;
 
 const frame = (page, body) => {
-  const links = page.parent ? [[`${root(brand.id)}/`, `Back to ${brand.menu.toLowerCase()}`]] : page.menu.map((s) => [`#${s.id}`, s.menu_label]);
+  const links = page.parent ? [[`${root(brand.id)}/`, tx.raw('Back to {page}', { page: brand.menu.toLowerCase() })]] : page.menu.map((s) => [`#${s.id}`, s.menu_label]);
   return `
 <header class="lintel"><div class="wrap">
-  <button class="menu-button" type="button" popovertarget="rooms">Menu</button>
+  <button class="menu-button" type="button" popovertarget="rooms">${tx('Menu')}</button>
   ${lockup(brand)}
-  ${page.contactId && settings.header_button ? `<a class="ask" href="#${page.contactId}">${esc(page.parent ? 'Apply' : settings.header_button)}</a>` : '<span></span>'}
+  ${page.contactId && settings.header_button ? `<a class="ask" href="#${page.contactId}">${esc(page.parent ? tx.raw('Apply') : settings.header_button)}</a>` : '<span></span>'}
 </div></header>
-<nav class="rooms" id="rooms" popover aria-label="Main">
-  <button class="close" type="button" popovertarget="rooms" popovertargetaction="hide" aria-label="Close menu">&times;</button>
+<nav class="rooms" id="rooms" popover aria-label="${tx('Main')}">
+  <button class="close" type="button" popovertarget="rooms" popovertargetaction="hide" aria-label="${tx('Close menu')}">&times;</button>
   <ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}${when(page.jobs, `<li><a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a></li>`)}</ul>
   <p class="links">${contactLinks()}</p>
 </nav>
@@ -24,7 +24,7 @@ const frame = (page, body) => {
 <footer class="skirting"><div class="wrap">
   <p>${copyright(brand)}</p>
   <p class="links">${contactLinks()}</p>
-  <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">Become a vendor</a>${policyLinks()}${socialLinks()}</p>
+  <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">${tx('Become a vendor')}</a>${policyLinks()}${socialLinks()}</p>
   <p>${mainSite(brand)}</p>
 </div></footer>`;
 };
@@ -41,7 +41,7 @@ const sections = {
   <div class="say">${paragraphs(s.text)}${when(s.button_label && page.contactId, `<a class="button" href="#${page.contactId}">${esc(s.button_label)}</a>`)}</div>
   ${when(
     !s.photo && rooms.length > 1,
-    `<fieldset class="cards-of-paint"><legend>Try a room</legend><div>${rooms.map((p, i) => `<label style="${wall(p)}"><input type="radio" name="room"${when(i === 0, ' checked')} data-wall="${p.tone}" data-on="${readableOn(p.tone)}"><span class="chip"></span><span class="tag">${esc(p.caption)}</span></label>`).join('')}</div></fieldset>`,
+    `<fieldset class="cards-of-paint"><legend>${tx('Try a room')}</legend><div>${rooms.map((p, i) => `<label style="${wall(p)}"><input type="radio" name="room"${when(i === 0, ' checked')} data-wall="${p.tone}" data-on="${readableOn(p.tone)}"><span class="chip"></span><span class="tag">${esc(p.caption)}</span></label>`).join('')}</div></fieldset>`,
   )}
 </div></section>`;
   },

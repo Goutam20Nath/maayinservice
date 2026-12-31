@@ -12,12 +12,12 @@ const open = new Set(); // products whose details are open
 let focusNew = false;
 
 /** A picture that is changed with one click, or by dropping a file on it. */
-export function photo(item, name, key = 'photo', put) {
+export function photo(item, name, key = 'photo', put, clear = false) {
   put ??= (path) => edit(() => (item[key] = path));
   const set = async (file) => {
     if (!file) return;
     box.classList.add('busy');
-    const blob = await shrink(file);
+    const blob = await shrink(file, clear);
     box.classList.remove('busy');
     if (!blob) return say(`${file.name} could not be opened. Use a JPG, PNG or WebP picture.`, true);
     put(addPicture(blob, name() || file.name.replace(/\.\w+$/, '')));

@@ -4,6 +4,9 @@ import { AREAS, failed, show } from './admin.js';
 import { Problem, api } from './api.js';
 import { can, me, mine } from './areas.js';
 import { totals } from './totals.js';
+import { words } from '/words.js';
+
+const tx = words('invoices'); // what customers read
 
 const STATUS = { draft: 'Draft', sent: 'Sent', paid: 'Paid', void: 'Void' };
 const day = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -159,17 +162,17 @@ function editor(context, original) {
       h(
         'article',
         { class: 'sheet' },
-        h('header', {}, h('img', { src: settings.logo || '/uploads/maayin-logo.svg', alt: '' }), h('div', {}, h('h2', {}, brand), h('p', {}, lines([settings.address, settings.phone, settings.email].filter(Boolean).join('\n'))), v.business === 'improvement' && settings.registration && h('p', {}, `Pennsylvania Home Improvement Contractor registration: ${settings.registration}`))),
-        h('div', { class: 'facts' }, h('div', {}, h('h3', {}, 'Bill to'), h('p', {}, h('strong', {}, v.customer.name || 'Customer name'), v.customer.address && [h('br'), ...lines(v.customer.address)], v.customer.phone && [h('br'), v.customer.phone], v.customer.email && [h('br'), v.customer.email])), h('dl', {}, h('dt', {}, 'Invoice'), h('dd', {}, v.id ?? 'Not saved yet'), h('dt', {}, 'Date'), h('dd', {}, nice(v.date)), v.due && [h('dt', {}, 'Due'), h('dd', {}, nice(v.due))])),
-        v.status === 'void' && h('p', { class: 'voided' }, 'This invoice is void'),
+        h('header', {}, settings.logo && h('img', { src: settings.logo, alt: '' }), h('div', {}, h('h2', {}, brand), h('p', {}, lines([settings.address, settings.phone, settings.email].filter(Boolean).join('\n'))), v.business === 'improvement' && settings.registration && h('p', {}, tx('Pennsylvania Home Improvement Contractor registration: {number}', { number: settings.registration })))),
+        h('div', { class: 'facts' }, h('div', {}, h('h3', {}, tx('Bill to')), h('p', {}, h('strong', {}, v.customer.name || 'Customer name'), v.customer.address && [h('br'), ...lines(v.customer.address)], v.customer.phone && [h('br'), v.customer.phone], v.customer.email && [h('br'), v.customer.email])), h('dl', {}, h('dt', {}, tx('Invoice')), h('dd', {}, v.id ?? tx('Not saved yet')), h('dt', {}, tx('Date')), h('dd', {}, nice(v.date)), v.due && [h('dt', {}, tx('Due')), h('dd', {}, nice(v.due))])),
+        v.status === 'void' && h('p', { class: 'voided' }, tx('This invoice is void')),
         h(
           'table',
           {},
-          h('thead', {}, h('tr', {}, ['Description', 'Quantity', 'Price', 'Amount'].map((x) => h('th', { scope: 'col' }, x)))),
+          h('thead', {}, h('tr', {}, [tx('Description'), tx('Quantity'), tx('Price'), tx('Amount')].map((x) => h('th', { scope: 'col' }, x)))),
           h('tbody', {}, v.lines.map((l, n) => h('tr', {}, h('td', {}, lines(l.description)), h('td', {}, String(Number(l.quantity) || 0)), h('td', {}, money(l.price)), h('td', {}, money(t.lines[n]))))),
-          h('tfoot', {}, (t.discount > 0 || t.tax > 0) && row('Subtotal', money(t.subtotal)), t.discount > 0 && row('Discount', `-${money(t.discount)}`), t.tax > 0 && row(`Sales tax (${Number(v.taxRate)}%)`, money(t.tax)), row('Total', money(t.total), t.paid > 0 ? '' : 'big'), t.paid > 0 && row('Paid', `-${money(t.paid)}`), t.paid > 0 && row('Still to pay', money(t.due), 'big')),
+          h('tfoot', {}, (t.discount > 0 || t.tax > 0) && row(tx('Subtotal'), money(t.subtotal)), t.discount > 0 && row(tx('Discount'), `-${money(t.discount)}`), t.tax > 0 && row(tx('Sales tax ({rate}%)', { rate: Number(v.taxRate) }), money(t.tax)), row(tx('Total'), money(t.total), t.paid > 0 ? '' : 'big'), t.paid > 0 && row(tx('Paid'), `-${money(t.paid)}`), t.paid > 0 && row(tx('Still to pay'), money(t.due), 'big')),
         ),
-        /^https:\/\/\S+$/.test(v.payLink) && t.due > 0 && h('p', {}, 'Pay online: ', h('a', { href: v.payLink }, v.payLink)),
+        /^https:\/\/\S+$/.test(v.payLink) && t.due > 0 && h('p', {}, tx('Pay online: '), h('a', { href: v.payLink }, v.payLink)),
         v.notes && h('p', {}, lines(v.notes)),
       ),
     );
@@ -225,8 +228,8 @@ function editor(context, original) {
     if (!(await save())) return;
     const t = totals(v);
     const brand = docs[`content/${v.business}.json`]?.brand_name || 'Maayin';
-    const body = [`Hello ${v.customer.name},`, `Your invoice ${v.id} from ${brand} is attached. The amount to pay is ${money(t.due)}${v.due ? `, due ${nice(v.due)}` : ''}.`, v.payLink && `Pay online: ${v.payLink}`, `Thank you,\n${brand}${settings.phone ? `\n${settings.phone}` : ''}`].filter(Boolean).join('\n\n');
-    location.href = `mailto:${encodeURIComponent(v.customer.email)}?subject=${encodeURIComponent(`Invoice ${v.id} from ${brand}`)}&body=${encodeURIComponent(body)}`;
+    const body = [tx('Hello {name},', { name: v.customer.name }), v.due ? tx('Your invoice {id} from {company} is attached. The amount to pay is {amount}, due {date}.', { id: v.id, company: brand, amount: money(t.due), date: nice(v.due) }) : tx('Your invoice {id} from {company} is attached. The amount to pay is {amount}.', { id: v.id, company: brand, amount: money(t.due) }), v.payLink && `${tx('Pay online: ')}${v.payLink}`, `${tx('Thank you,')}\n${brand}${settings.phone ? `\n${settings.phone}` : ''}`].filter(Boolean).join('\n\n');
+    location.href = `mailto:${encodeURIComponent(v.customer.email)}?subject=${encodeURIComponent(tx('Invoice {id} from {company}', { id: v.id, company: brand }))}&body=${encodeURIComponent(body)}`;
     say('Your email app opens. Attach the PDF before you send it.');
   }
   async function drop() {

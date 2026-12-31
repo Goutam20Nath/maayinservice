@@ -1,6 +1,6 @@
 // The parts of a service business: its sections, services, pop-ups and the enquiry form.
 // The form's field names are what the admin area, the emails and the tracking page read, so keep them.
-import { read, settings, esc, when, paragraphs, link, telHref, img, root } from './site.mjs';
+import { read, settings, esc, when, paragraphs, link, telHref, img, root, tx } from './site.mjs';
 import { slug } from '../catalogue.mjs';
 
 const allServices = (read('services').services ?? []).filter((s) => s.name && s.visible !== false);
@@ -56,12 +56,12 @@ export function offerButtons(x, page) {
   const service = page.services.find((v) => v.name === x.form_choice);
   const href = x.button_link ? link(x.button_link) : `#${page.contactId ?? ''}`;
   return `${when(x.button_label, `<a class="button" href="${esc(href)}"${when(page.contactId && !x.button_link && x.form_choice, service ? ` data-pick="${service.id}"` : ` data-answer="${esc(x.form_choice)}"`)}>${esc(x.button_label)}</a>`)}
-      ${when(/^https:\/\//.test(x.pay_link ?? ''), `<a class="button pay" href="${esc(x.pay_link)}">${esc(x.pay_label || 'Pay online')}</a>`)}`;
+      ${when(/^https:\/\//.test(x.pay_link ?? ''), `<a class="button pay" href="${esc(x.pay_link)}">${esc(x.pay_label || tx.raw('Pay online'))}</a>`)}`;
 }
 export const offerPrices = (x) => when(x.prices?.length, `<dl>${(x.prices ?? []).map((p) => `<div><dt>${esc(p.label)}</dt><dd>${esc(p.price)}</dd></div>`).join('')}</dl>`);
 
 /** A gallery photo that opens large. */
-export const enlarge = (p, sizes) => `<figure><button type="button" data-photo="${esc(p.photo)}" aria-label="Enlarge photo: ${esc(p.photo_description || p.caption || 'gallery photo')}">${img(p.photo, p.photo_description, { sizes })}</button>${when(p.caption, `<figcaption>${esc(p.caption)}</figcaption>`)}</figure>`;
+export const enlarge = (p, sizes) => `<figure><button type="button" data-photo="${esc(p.photo)}" aria-label="${tx('Enlarge photo: {photo}', { photo: p.photo_description || p.caption || tx.raw('gallery photo') })}">${img(p.photo, p.photo_description, { sizes })}</button>${when(p.caption, `<figcaption>${esc(p.caption)}</figcaption>`)}</figure>`;
 
 /* ---------- sections most businesses draw the same way ---------- */
 
@@ -87,7 +87,7 @@ export const plain = {
     when(
       page.jobs,
       `
-<section class="wrap band join" id="${s.id}"><div>${when(s.heading, `<h2>${esc(s.heading)}</h2>`)}${paragraphs(s.text)}</div><a class="button quiet" href="${page.jobsUrl}">${esc(s.button_label || 'Work with us')}</a></section>`,
+<section class="wrap band join" id="${s.id}"><div>${when(s.heading, `<h2>${esc(s.heading)}</h2>`)}${paragraphs(s.text)}</div><a class="button quiet" href="${page.jobsUrl}">${esc(s.button_label || tx.raw('Work with us'))}</a></section>`,
     ),
 
   hero: (s) => `
@@ -100,12 +100,12 @@ export const plain = {
 export function companyDetails() {
   const lines = (v) => esc(v).replace(/\n/g, '<br>');
   const details = [
-    settings.phone && ['Phone', `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`],
-    settings.email && ['Email', `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`],
-    settings.address && ['Address', lines(settings.address)],
-    settings.service_area && ['Areas covered', lines(settings.service_area)],
-    settings.registration && ['PA contractor registration', esc(settings.registration)],
-    settings.hours && ['Hours', lines(settings.hours)],
+    settings.phone && [tx('Phone'), `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`],
+    settings.email && [tx('Email'), `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`],
+    settings.address && [tx('Address'), lines(settings.address)],
+    settings.service_area && [tx('Areas covered'), lines(settings.service_area)],
+    settings.registration && [tx('PA contractor registration'), esc(settings.registration)],
+    settings.hours && [tx('Hours'), lines(settings.hours)],
   ].filter(Boolean);
   return when(details.length, `<dl>${details.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`);
 }
@@ -120,15 +120,15 @@ export function enquiryForm(s, page) {
       q.kind === 'long'
         ? `<textarea ${attrs} rows="4"></textarea>`
         : q.kind === 'choice'
-          ? `<select ${attrs}><option value="">Choose one</option>${(q.choices ?? []).map((c) => `<option>${esc(c)}</option>`).join('')}</select>`
+          ? `<select ${attrs}><option value="">${tx('Choose one')}</option>${(q.choices ?? []).map((c) => `<option>${esc(c)}</option>`).join('')}</select>`
           : `<input ${attrs} type="${q.kind === 'date' ? 'date' : 'text'}">`;
-    return `<div class="field"><label for="${id}">${esc(q.label)}${q.required ? '' : ' (optional)'}</label>${field}</div>`;
+    return `<div class="field"><label for="${id}">${esc(q.label)}${q.required ? '' : ` ${tx('(optional)')}`}</label>${field}</div>`;
   };
   const uploads = (s.uploads ?? []).filter((u) => u.label);
   const upload = (u, i) => {
     const types = u.kind === 'document' ? '.pdf,.doc,.docx,.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png,.webp,.heic';
-    return `<div class="field upload"><label for="upload-${i}">${esc(u.label)}${u.required ? '' : ' (optional)'}</label>
-          <div><input id="upload-${i}" name="${esc(u.label)}" type="file" accept="${types}"${u.required ? ' required' : ''} aria-describedby="uploads-note uploads-error"><button type="button" class="remove" aria-label="Remove ${esc(u.label)}" hidden>Remove</button></div></div>`;
+    return `<div class="field upload"><label for="upload-${i}">${esc(u.label)}${u.required ? '' : ` ${tx('(optional)')}`}</label>
+          <div><input id="upload-${i}" name="${esc(u.label)}" type="file" accept="${types}"${u.required ? ' required' : ''} aria-describedby="uploads-note uploads-error"><button type="button" class="remove" aria-label="${tx('Remove {name}', { name: u.label })}" hidden>${tx('Remove')}</button></div></div>`;
   };
   return `
       <form name="${page.form}" class="enquiry-form" method="POST"${when(uploads.length, ' enctype="multipart/form-data"')} action="/thanks.html" data-netlify="true" netlify-honeypot="company-website">
@@ -136,41 +136,41 @@ export function enquiryForm(s, page) {
         <input type="hidden" name="subject" value="${esc(s.email_subject || 'New website enquiry')}">
         <input type="hidden" name="services">
         ${when(!page.parent, '<input type="hidden" name="tracking">')}
-        <p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
-        <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error"><p class="error" id="name-error" hidden></p></div>
+        <p hidden><label>${tx('Leave this empty')} <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+        <div class="field"><label for="name">${tx('Name')}</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error"><p class="error" id="name-error" hidden></p></div>
         <div class="pair">
-          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(215) 555-0123" required aria-describedby="phone-error" pattern="[0-9+\\(\\).\\-\\s]{10,20}" title="A 10-digit US phone number"><p class="error" id="phone-error" hidden></p></div>
-          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="email-error" pattern="[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}" title="An email address such as name@example.com"><p class="error" id="email-error" hidden></p></div>
+          <div class="field"><label for="phone">${tx('Phone')}</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="${tx('(215) 555-0123')}" required aria-describedby="phone-error" pattern="[0-9+\\(\\).\\-\\s]{10,20}" title="${tx('A 10-digit US phone number')}"><p class="error" id="phone-error" hidden></p></div>
+          <div class="field"><label for="email">${tx('Email')}</label><input id="email" name="email" type="email" autocomplete="email" placeholder="${tx('name@example.com')}" required aria-describedby="email-error" pattern="[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}" title="${tx('An email address such as name@example.com')}"><p class="error" id="email-error" hidden></p></div>
         </div>
         <fieldset aria-describedby="services-error">
-          <legend>${esc(s.services_label || 'Services required')}</legend>
+          <legend>${esc(s.services_label || tx.raw('Services required'))}</legend>
           <div class="choices">${page.services.map((x) => `<label><input type="checkbox" name="services[]" value="${esc(x.name)}" data-for="${x.id}"><span>${esc(x.name)}</span></label>`).join('')}</div>
-          <p class="error" id="services-error" hidden>${esc(s.services_error || 'Choose at least one service.')}</p>
+          <p class="error" id="services-error" hidden>${esc(s.services_error || tx.raw('Choose at least one service.'))}</p>
         </fieldset>
         ${when(
           s.message_label,
-          `<div class="field"><label for="message">${esc(s.message_label)} (optional)</label><textarea id="message" name="message" rows="5" maxlength="${limit}" aria-describedby="message-count"></textarea><p class="count" id="message-count">Up to ${limit} characters</p></div>`,
+          `<div class="field"><label for="message">${esc(s.message_label)} ${tx('(optional)')}</label><textarea id="message" name="message" rows="5" maxlength="${limit}" aria-describedby="message-count"></textarea><p class="count" id="message-count">${tx('Up to {limit} characters', { limit })}</p></div>`,
         )}
         ${(s.extra_questions ?? []).map(extra).join('')}
         ${when(
           uploads.length,
           `<div class="uploads">${uploads.map(upload).join('')}
-          <p class="count" id="uploads-note">PDF, Word or photos, one file per box, up to 7 MB altogether. Large photos are made smaller for you.</p>
+          <p class="count" id="uploads-note">${tx('PDF, Word or photos, one file per box, up to 7 MB altogether. Large photos are made smaller for you.')}</p>
           <p class="error" id="uploads-error" role="alert" hidden></p></div>`,
         )}
-        <button class="button" type="submit">${esc(s.button_label || 'Send enquiry')}</button>
-        <p class="error" id="form-error" role="alert" hidden>Your details were not sent. Check your connection and try again${settings.phone ? `, or call ${esc(settings.phone)}` : ''}.</p>
+        <button class="button" type="submit">${esc(s.button_label || tx.raw('Send enquiry'))}</button>
+        <p class="error" id="form-error" role="alert" hidden>${settings.phone ? tx('Your details were not sent. Check your connection and try again, or call {phone}.', { phone: settings.phone }) : tx('Your details were not sent. Check your connection and try again.')}</p>
       </form>
       <div class="sent" tabindex="-1" hidden>
-        <h3>${esc(s.success_heading || 'Enquiry sent')}</h3>
+        <h3>${esc(s.success_heading || tx.raw('Enquiry sent'))}</h3>
         ${paragraphs(s.success_text)}
-        ${when(!page.parent, `<div data-track hidden><p>${process.env.RESEND_API_KEY ? 'We are also emailing you a confirmation. ' : ''}You can follow the progress of your request on your own page. Save the link, because it is only for you.</p><a class="button" href="/track/">See my request</a></div>`)}
+        ${when(!page.parent, `<div data-track hidden><p>${process.env.RESEND_API_KEY ? `${tx('We are also emailing you a confirmation.')} ` : ''}${tx('You can follow the progress of your request on your own page. Save the link, because it is only for you.')}</p><a class="button" href="/track/">${tx('See my request')}</a></div>`)}
       </div>`;
 }
 
 /** The pop-up of every service, and the one that shows a photo large. */
 export const dialogs = (page) => `${page.sections.some((s) => s.type === 'services') ? page.offered.map((x) => dialog(x, page)).join('') : ''}
-<dialog class="photo-dialog" aria-label="Photo"><img alt=""><button class="close" type="button" data-close aria-label="Close">&times;</button></dialog>
+<dialog class="photo-dialog" aria-label="${tx('Photo')}"><img alt=""><button class="close" type="button" data-close aria-label="${tx('Close')}">&times;</button></dialog>
 <script src="/script.js" defer></script>`;
 const dialog = (x, page) => `
 <dialog class="service-dialog" id="${x.id}" aria-labelledby="${x.id}-title">
@@ -180,7 +180,7 @@ const dialog = (x, page) => `
     ${when(x.price, `<p><strong>${esc(x.price)}</strong></p>`)}
     ${paragraphs(x.details || x.summary)}
     ${when(x.includes?.length, `<ul${x.includes?.length > 6 ? ' class="long"' : ''}>${(x.includes ?? []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`)}
-    ${when(page.contactId, `<a class="button" href="#${page.contactId}" data-pick="${x.id}">Add to enquiry</a>`)}
+    ${when(page.contactId, `<a class="button" href="#${page.contactId}" data-pick="${x.id}">${tx('Add to enquiry')}</a>`)}
   </div>
-  <button class="close" type="button" data-close aria-label="Close">&times;</button>
+  <button class="close" type="button" data-close aria-label="${tx('Close')}">&times;</button>
 </dialog>`;

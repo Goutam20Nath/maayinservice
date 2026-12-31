@@ -15,7 +15,8 @@
     "label": "Logo",
     "widget": "image",
     "required": false,
-    "hint": "Shown beside the company name."
+    "hint": "Used on every page, for customer accounts, the vendor area, invoices and the browser tab. A PNG with a clear background looks best.",
+    "clear": true
    },
    {
     "name": "show_name",
@@ -380,6 +381,20 @@
        {
         "name": "photo_description",
         "label": "Photo description",
+        "widget": "string",
+        "required": false
+       },
+       {
+        "name": "plan_photo",
+        "label": "Picture instead of the house drawing",
+        "widget": "image",
+        "required": false,
+        "hint": "The drawing comes back when you delete the picture.",
+        "clear": true
+       },
+       {
+        "name": "plan_photo_description",
+        "label": "Description of that picture",
         "widget": "string",
         "required": false
        }
@@ -3913,6 +3928,20 @@
         "required": false
        }
       ]
+     },
+     {
+      "name": "photo",
+      "label": "Picture instead of the dog drawing",
+      "widget": "image",
+      "required": false,
+      "hint": "The drawing comes back when you delete the picture.",
+      "clear": true
+     },
+     {
+      "name": "photo_description",
+      "label": "Description of that picture",
+      "widget": "string",
+      "required": false
      }
     ]
    },

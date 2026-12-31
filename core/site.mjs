@@ -1,11 +1,30 @@
 // What every Maayin business shares: reading content, safe HTML, photos, addresses and the head of a page.
 // Nothing here decides how a page looks. That is up to the folder of each business in /brands.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 export const read = (name) => json(`content/${name}.json`);
 export const settings = read('settings');
 export const company = settings.company_name || 'Maayin';
+
+/* ---------- the small texts ---------- */
+
+// words-data.js is written before anything reads it: see words.js.
+export const changes = existsSync(new URL('../content/words.json', import.meta.url)) ? read('words') : {};
+const names = Object.fromEntries(['improvement', 'interior', 'baby', 'bazaar', 'pets'].map((id) => [id, read(id).brand_name || company]));
+writeFileSync(new URL('../words-data.js', import.meta.url), `export default ${JSON.stringify({ changes, site: { company, logo: settings.logo || '', names } })};\n`);
+const { words } = await import('../words.js');
+/** tx('Add to bag') gives the owner's wording, safe to put in HTML. tx.raw gives it as plain text. */
+function speak(part) {
+  const raw = words(part);
+  return Object.assign((text, values) => esc(raw(text, values)), { raw });
+}
+/** For the folder of one business. */
+export const textsOf = speak;
+// The shared templates speak for the business that is being built.
+let now = speak('maayin');
+export const speakFor = (id) => (now = speak(id));
+export const tx = Object.assign((text, values) => now(text, values), { raw: (text, values) => now.raw(text, values) });
 
 /* ---------- text ---------- */
 
@@ -121,22 +140,24 @@ ${brand.preload.map((f) => `<link rel="preload" href="/fonts/${f}" as="font" typ
 ${when(style, `<style>${style}</style>`)}
 </head>
 <body class="${brand.id}"${attrs}>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">${tx('Skip to content')}</a>
 ${body}
-${scripts}
+${when(changes[brand.id], `<script type="application/json" id="words">${inPage(changes[brand.id] ?? {})}</script>`)}
+${when(scripts, `<script src="/texts.js" defer></script>\n${scripts}`)}
 </body>
 </html>`;
 }
 
 /** What customers get while a website is under construction: its own look, how to reach us, and nothing to click through to. */
 export function closedPage(brand) {
+  speakFor(brand.id);
   return document(brand, {
-    title: `Under construction | ${brand.label}`,
+    title: `${tx.raw('Under construction')} | ${brand.label}`,
     index: false,
     style: brand.style,
     attrs: ' data-page="closed"',
     body: `<main class="closed" id="main">${settings.logo ? `<img src="${esc(settings.logo)}" alt="${esc(company)}" width="147" height="118">` : ''}
-  ${brand.short === company ? '' : `<p class="closed-name">${esc(brand.short)}</p>`}<h1>Under construction</h1><p>{{message}}</p>
+  ${brand.short === company ? '' : `<p class="closed-name">${esc(brand.short)}</p>`}<h1>${tx('Under construction')}</h1><p>{{message}}</p>
   ${when(settings.phone || settings.email, `<p class="links">${contactLinks()}</p>`)}</main>`,
   });
 }
@@ -153,14 +174,14 @@ export const social = (settings.social ?? []).filter((x) => x.url && x.name);
 
 /** The Maayin logo leads to the main site; the name beside it leads to the front of this business. */
 export const lockup = (brand) => `<div class="lockup">
-    <a class="logo" href="${esc(home('maayin', brand.id))}" aria-label="${esc(company)} main site">${settings.logo ? `<img src="${esc(settings.logo)}" alt="" width="97" height="78">` : esc(company)}</a>
+    <a class="logo" href="${esc(home('maayin', brand.id))}" aria-label="${tx('{company} main site', { company })}">${settings.logo ? `<img src="${esc(settings.logo)}" alt="" width="97" height="78">` : esc(company)}</a>
     <a class="name" href="${root(brand.id)}/">${esc(brand.short)}</a>
   </div>`;
 export const contactLinks = () => [settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('');
 export const policyLinks = () => policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('');
 export const socialLinks = () => social.map((x) => `<a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a>`).join('');
 /** Each business stands on its own. This one link, at the bottom of its pages, leads to the main site and the others. */
-export const mainSite = (brand) => `<a class="main-site" href="${esc(home('maayin', brand.id))}">Explore our other businesses</a>`;
+export const mainSite = (brand) => `<a class="main-site" href="${esc(home('maayin', brand.id))}">${tx('Explore our other businesses')}</a>`;
 export const copyright = (brand) => `&copy; ${new Date().getFullYear()} ${esc(brand.label)}`;
 export const parentCompany = () => ({ '@type': 'Organization', name: company, url: publicUrl('maayin') || undefined });
 

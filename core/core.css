@@ -43,6 +43,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- under construction ---------- */
 .closed { display: grid; justify-items: center; align-content: center; min-height: 100vh; min-height: 100dvh; padding: 3rem var(--gutter); background: var(--closed, var(--ground)); color: var(--on-closed, var(--ink)); text-align: center; }
+.logo img, .mark img, .closed img { max-width: 14rem; object-fit: contain; }
 .closed img { width: auto; height: 7rem; }
 .closed-name { margin: 1rem 0 0; font: var(--display-weight) 1.6rem/1.2 var(--display); }
 .closed h1 { margin: 2rem 0 1.25rem; }

@@ -64,7 +64,7 @@ if (form) {
   const count = document.getElementById('message-count');
   message?.addEventListener('input', () => {
     const left = message.maxLength - message.value.length;
-    count.textContent = `${left} ${left === 1 ? 'character' : 'characters'} left`;
+    count.textContent = left === 1 ? tx('{n} character left', { n: 1 }) : tx('{n} characters left', { n: left });
   });
 
   // Phone: a real US number has 10 digits, and neither the area code nor the
@@ -78,9 +78,9 @@ if (form) {
     value.length <= 254 &&
     /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/i.test(value);
   const checks = {
-    name: (v) => (v ? '' : 'Enter your name.'),
-    phone: (v) => (!v ? 'Enter your phone number.' : usDigits(v) ? '' : 'Enter a valid 10-digit US phone number, such as (215) 555-0123.'),
-    email: (v) => (!v ? 'Enter your email address.' : validEmail(v) ? '' : 'Enter a valid email address, such as name@example.com.'),
+    name: (v) => (v ? '' : tx('Enter your name.')),
+    phone: (v) => (!v ? tx('Enter your phone number.') : usDigits(v) ? '' : tx('Enter a valid 10-digit US phone number, such as (215) 555-0123.')),
+    email: (v) => (!v ? tx('Enter your email address.') : validEmail(v) ? '' : tx('Enter a valid email address, such as name@example.com.')),
   };
   const check = (id) => {
     const input = document.getElementById(id);
@@ -119,7 +119,7 @@ if (form) {
     const file = input.files[0];
     return file && !input.accept.split(',').includes(`.${file.name.split('.').pop().toLowerCase()}`);
   };
-  const typeError = (input) => `${input.files[0].name} cannot be used here. Choose one of these: ${input.accept.replaceAll('.', '').replaceAll(',', ', ')}.`;
+  const typeError = (input) => tx('{name} cannot be used here. Choose one of these: {types}.', { name: input.files[0].name, types: input.accept.replaceAll('.', '').replaceAll(',', ', ') });
   files.forEach((input) => {
     const remove = input.parentElement.querySelector('.remove');
     input.addEventListener('change', () => {
@@ -180,7 +180,7 @@ if (form) {
     // The page may have been open since before the website was closed.
     const paused = await fetch('/api/closed', { cache: 'no-store' }).then((r) => r.json()).then((a) => a.closed.includes(document.body.className)).catch(() => false);
     if (paused) {
-      formError.textContent = 'This website is under construction, so nothing was sent. Please try again later.';
+      formError.textContent = tx('This website is under construction, so nothing was sent. Please try again later.');
       formError.hidden = false;
       button.disabled = false;
       return;
@@ -202,13 +202,13 @@ if (form) {
           data.delete(input.name);
           continue;
         }
-        button.textContent = 'Sending your files…';
+        button.textContent = tx('Sending your files…');
         const file = await smaller(input.files[0]);
         total += file.size;
         data.set(input.name, file, file.name);
       }
       if (total > MAX_TOTAL) {
-        showUploadError(`Your files add up to ${(total / 1048576).toFixed(1)} MB. The limit is 7 MB, so remove one or choose smaller files.`);
+        showUploadError(tx('Your files add up to {size} MB. The limit is 7 MB, so remove one or choose smaller files.', { size: (total / 1048576).toFixed(1) }));
         return;
       }
       const response = await fetch('/', {

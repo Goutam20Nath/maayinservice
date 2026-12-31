@@ -97,6 +97,19 @@ Under **Open or closed**, the owner can put the main page or any of the five bus
 
 This is done by `netlify/edge-functions/closed.js`, which stands in front of every page. If it cannot find out whether a website is closed, visitors get the normal page.
 
+### Change any text or picture
+
+| What | Where |
+| --- | --- |
+| Headings, descriptions, questions, prices of consultations, colors and pictures of a page | **Settings**, then the page |
+| The logo, phone, email and address | **Settings**, **Company details** |
+| Products, services, their prices and photos | **Products** |
+| Labels, buttons, messages, emails, invoices and vendor questions | **Words** |
+
+Under **Words**, type a few words from the website in **Find a text** and change the box beside it. Empty a box to get the standard text back. Keep parts in braces, such as `{name}`: the website fills them in. Then select **Publish**. Only owners see this page, and publishing needs `PUBLISH_TOKEN`.
+
+The house on Home Improvement and the dog on Pets are drawings. Add a picture under **Settings** to show that instead. The credit to Stripe under two of the policies has to stay, because their license asks for it.
+
 ### Vendors
 
 General contractors, contractors, subcontractors, material suppliers and product sellers register at `/vendors/`. Each gets their own questions about licenses, insurance and safety. The link **Become a vendor** is at the bottom of the main page and the two service pages. Only owners can open **Vendors** in the admin.
@@ -250,6 +263,7 @@ The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file
 | --- | --- |
 | `brands/{business}/` | Everything that makes one business look and feel like itself: `brand.mjs` (its pages, header and footer), `style.css`, `fonts/` and, if needed, `script.js`. Changing one folder never changes another business. |
 | `core/` | What they share and nobody sees: safe HTML, addresses and search details (`site.mjs`), services and the enquiry form (`service.mjs`, `enquiry.mjs`), products, bag and reviews (`shop.mjs`), and the working parts of the styles (`core.css`). |
+| `words.js` | Puts the wording from **Words** in place of the standard texts. In the code, every small text is written as `tx('…')`; the build lists them for the admin area by itself. |
 | `content/` | All texts, products and settings. The admin area saves here. |
 | `static/` | The admin area, customer accounts, vendor area, tracking page and the scripts for forms and shops. |
 | `netlify/` | The functions: orders, payment, accounts, emails, tickets, invoices. |

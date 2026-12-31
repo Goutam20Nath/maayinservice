@@ -1,5 +1,5 @@
 // Home Improvement: built like a set of drawings. White paper, steel ink, one bright marker, everything on a grid.
-import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, root } from '../../core/site.mjs';
+import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, root, tx } from '../../core/site.mjs';
 import { serviceBrand, buildService } from '../../core/service.mjs';
 import { intro, opener, priceLine, enlarge, companyDetails, enquiryForm } from '../../core/enquiry.mjs';
 import { house } from './house.mjs';
@@ -7,14 +7,14 @@ import { house } from './house.mjs';
 export const brand = serviceBrand('improvement', { form: 'enquiry', color: '#F4F6F7', preload: ['archivo.woff2'], script: 'improvement.js' });
 
 const frame = (page, body) => {
-  const ask = page.contactId && settings.header_button ? `<a class="button ask" href="#${page.contactId}">${esc(page.parent ? 'Apply' : settings.header_button)}</a>` : '';
-  const links = page.parent ? `<a href="${root(brand.id)}/">Back to ${esc(brand.menu.toLowerCase())}</a>` : page.menu.map((s) => `<a href="#${s.id}">${esc(s.menu_label)}</a>`).join('');
+  const ask = page.contactId && settings.header_button ? `<a class="button ask" href="#${page.contactId}">${esc(page.parent ? tx.raw('Apply') : settings.header_button)}</a>` : '';
+  const links = page.parent ? `<a href="${root(brand.id)}/">${tx('Back to {page}', { page: brand.menu.toLowerCase() })}</a>` : page.menu.map((s) => `<a href="#${s.id}">${esc(s.menu_label)}</a>`).join('');
   return `
-<header class="bar"><div class="wrap">${lockup(brand)}<nav aria-label="Main">${links}${when(page.jobs, `<a class="wide" href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}</nav>${ask}</div></header>
+<header class="bar"><div class="wrap">${lockup(brand)}<nav aria-label="${tx('Main')}">${links}${when(page.jobs, `<a class="wide" href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}</nav>${ask}</div></header>
 <main id="main">${body}</main>
 <footer class="base"><div class="wrap">
-  <div><p>${copyright(brand)}</p>${when(settings.registration, `<p>Pennsylvania Home Improvement Contractor registration: ${esc(settings.registration)}</p>`)}<p class="links">${contactLinks()}</p></div>
-  <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">Become a vendor</a>${policyLinks()}${socialLinks()}</p>
+  <div><p>${copyright(brand)}</p>${when(settings.registration, `<p>${tx('Pennsylvania Home Improvement Contractor registration: {number}', { number: settings.registration })}</p>`)}<p class="links">${contactLinks()}</p></div>
+  <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">${tx('Become a vendor')}</a>${policyLinks()}${socialLinks()}</p>
   <p>${mainSite(brand)}</p>
 </div></footer>`;
 };
@@ -28,7 +28,7 @@ const sections = {
   <div class="say"><h1>${esc(s.heading)}</h1>${paragraphs(s.text)}${when(s.button_label && page.contactId, `<a class="button" href="#${page.contactId}">${esc(s.button_label)}</a>`)}</div>
   ${when(
     page.offered.length,
-    `<div class="plan" data-plan>${house(page.offered, { esc, opener: (x) => opener(x, page) })}
+    `<div class="plan" data-plan>${s.plan_photo ? `<div class="plan-photo">${img(s.plan_photo, s.plan_photo_description, { eager: true, sizes: '(max-width: 900px) 100vw, 55vw' })}</div>` : house(page.offered, { esc, tx, opener: (x) => opener(x, page) })}
     <ul>${page.offered.map((x) => `<li><a ${opener(x, page)} data-zone="${x.id}">${esc(x.name)}</a></li>`).join('')}</ul></div>`,
   )}
   ${when(s.photo, `<div class="opening-photo">${img(s.photo, s.photo_description, { eager: true })}</div>`)}

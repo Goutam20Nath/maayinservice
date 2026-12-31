@@ -76,7 +76,7 @@ export default async (request) => {
 
     if (request.method === 'POST') {
       const picture = Buffer.from(await request.arrayBuffer());
-      if (picture.length > 5e6 || picture.length < 100 || picture.readUInt16BE(0) !== 0xffd8) return reply(400, { message: 'A picture could not be used. Add it again.' });
+      if (picture.length > 5e6 || picture.length < 100 || !(picture.readUInt16BE(0) === 0xffd8 || picture.readUInt32BE(0) === 0x89504e47)) return reply(400, { message: 'A picture could not be used. Add it again.' });
       return reply(200, { sha: (await repo('/git/blobs', { content: picture.toString('base64'), encoding: 'base64' })).sha });
     }
     if (request.method !== 'PUT') return reply(405, { message: 'Not supported.' });
@@ -86,7 +86,7 @@ export default async (request) => {
     const pictures = Object.entries(body.pictures ?? {});
     const remove = Array.isArray(body.remove) ? body.remove.filter((p) => PICTURE.test(p)) : [];
     if (!docs.length || docs.length > 40 || pictures.length > 100 || remove.length > 200) return reply(400, { message: 'There is nothing to publish.' });
-    if (!docs.every(([p, d]) => DOC.test(p) && d && typeof d === 'object' && !Array.isArray(d)) || !pictures.every(([p, sha]) => /^static\/uploads\/[\w-][\w.-]*\.jpg$/.test(p) && /^[0-9a-f]{40}$/.test(sha))) return reply(400, { message: 'These changes could not be read. Reload the page and try again.' });
+    if (!docs.every(([p, d]) => DOC.test(p) && d && typeof d === 'object' && !Array.isArray(d)) || !pictures.every(([p, sha]) => /^static\/uploads\/[\w-][\w.-]*\.(jpg|png)$/.test(p) && /^[0-9a-f]{40}$/.test(sha))) return reply(400, { message: 'These changes could not be read. Reload the page and try again.' });
 
     const now = await head();
     if (docs.some(([p]) => !now.files.has(p) || now.files.get(p) !== body.shas?.[p])) return reply(409, { message: 'Someone else published changes to the same page after you opened it. Reload this page to get their version, then make your changes again.' });

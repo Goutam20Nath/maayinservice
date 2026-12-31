@@ -4,6 +4,9 @@ import { randomBytes } from 'node:crypto';
 import { DOCS, FIELDS, clean, goesTo, upgrade } from '../../vendor-fields.mjs';
 import { accounts, hash, text } from './accounts.mjs';
 import { all, open, revise } from './blobs.mjs';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 export const { get, everyone, insert, change, drop, newLink, byLink, setPassword, check, begin, end, who: account } = accounts('vendors', '__Host-vendor');
 export const taking = () => page.accept !== false;
@@ -125,7 +128,7 @@ export async function changeJob(id, make) {
   let found = false;
   const j = await revise(bids(), `job/${id}`, null, (x) => {
     found = !!x;
-    problem = x ? make(x) || '' : 'This job no longer exists.';
+    problem = x ? make(x) || '' : tx('This job no longer exists.');
     if (problem) return false;
     x.rev++;
     x.updatedAt = new Date().toISOString();
@@ -176,7 +179,7 @@ export function cleanQuote(v, goods) {
     file: FILE.test(v?.file ?? '') ? v.file : '',
   };
   q.total = Math.round((q.labor + q.materials) * 100) / 100;
-  return { q, problem: !(q.total > 0) ? 'Enter your price.' : !includes ? 'Tell us whether materials are included.' : !q.days ? (goods ? 'Enter how many days until delivery.' : 'Enter how many days the work takes.') : !q.start && !goods ? 'Choose the first day you can start.' : '' };
+  return { q, problem: !(q.total > 0) ? tx('Enter your price.') : !includes ? tx('Tell us whether materials are included.') : !q.days ? (goods ? tx('Enter how many days until delivery.') : tx('Enter how many days the work takes.')) : !q.start && !goods ? tx('Choose the first day you can start.') : '' };
 }
 export async function saveQuote(j, v, q) {
   const now = new Date().toISOString();

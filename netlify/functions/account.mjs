@@ -9,6 +9,9 @@ import { shops } from '../lib/shops.mjs';
 import { store as tickets } from '../lib/tickets.mjs';
 import settings from '../../content/settings.json' with { type: 'json' };
 import { stageOf } from '../../static/stages.js';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 /** An order as its buyer may see it. Our private notes stay out. */
 function order(o) {
@@ -28,7 +31,7 @@ async function claim(customer) {
     for (const x of await all(store, start)) if (x.customer.email.trim().toLowerCase() === customer.email) await customers.mark(store, customer.email, x.id);
   }
 }
-const wrongCode = () => reply(400, { message: 'That code is not right, or it is too old. Check the email, or ask for a new code.' });
+const wrongCode = () => reply(400, { message: tx('That code is not right, or it is too old. Check the email, or ask for a new code.') });
 const slow = (work) => Promise.all([work, new Promise((done) => setTimeout(done, 900))]).then(([x]) => x);
 
 export default async (req) => {
@@ -39,7 +42,7 @@ export default async (req) => {
     const [mine, asked] = await Promise.all([customers.marked(orders(), me), customers.marked(tickets(), me)]);
     return reply(200, { orders: mine.map(order), requests: asked.map(request) });
   }
-  if (req.method !== 'POST' || !fromUs(req)) return reply(405, { message: 'Open our website to do this.' });
+  if (req.method !== 'POST' || !fromUs(req)) return reply(405, { message: tx('Open our website to do this.') });
   const body = (await req.json().catch(() => null)) ?? {};
   const inside = async (c) => reply(200, { customer: customers.own(c) }, { 'Set-Cookie': await customers.begin(c) });
   const email = cleanEmail(body.email);
@@ -47,10 +50,10 @@ export default async (req) => {
   switch (body.action) {
     // The answer is the same for an address that is known, so nobody can find out who our customers are.
     case 'join': {
-      if (!mailReady()) return reply(503, { message: 'Accounts are not open yet. You can order without one.' });
+      if (!mailReady()) return reply(503, { message: tx('Accounts are not open yet. You can order without one.') });
       const name = text(body.name, 120);
-      if (!name) return reply(400, { message: 'Add your name.' });
-      if (!email) return reply(400, { message: 'Add your full email address.' });
+      if (!name) return reply(400, { message: tx('Add your name.') });
+      if (!email) return reply(400, { message: tx('Add your full email address.') });
       const bad = weak(body.password, email);
       if (bad) return reply(400, { message: bad });
       const ticket = customers.newTicket();
@@ -69,19 +72,19 @@ export default async (req) => {
       const w = await customers.useCode(body.ticket, body.code, 'join');
       if (!w) return wrongCode();
       const made = await customers.insert(w.email, { name: w.name, password: w.password, phone: '', address: null, stripe: {} });
-      if (!made) return reply(409, { message: 'You already have an account. Sign in instead.' });
+      if (!made) return reply(409, { message: tx('You already have an account. Sign in instead.') });
       await claim(made);
       return inside(made);
     }
     case 'in': {
       const c = await customers.check(email, body.password);
-      return c ? inside(c) : reply(403, { message: 'The email or password is not right. After several wrong tries, wait 15 minutes.' });
+      return c ? inside(c) : reply(403, { message: tx('The email or password is not right. After several wrong tries, wait 15 minutes.') });
     }
     case 'out':
       return reply(200, {}, { 'Set-Cookie': await customers.end(req) });
     case 'forgot': {
-      if (!mailReady()) return reply(503, { message: 'We cannot send emails at the moment. Contact us for help.' });
-      if (!email) return reply(400, { message: 'Add your full email address.' });
+      if (!mailReady()) return reply(503, { message: tx('We cannot send emails at the moment. Contact us for help.') });
+      if (!email) return reply(400, { message: tx('Add your full email address.') });
       const ticket = customers.newTicket();
       await slow(
         (async () => {
@@ -108,7 +111,7 @@ export default async (req) => {
     return reply(200, { customer: customers.own(await customers.change(me.id, (c) => void Object.assign(c, d))) });
   }
   if (body.action === 'password' || body.action === 'delete') {
-    if (!(await customers.check(me.email, body.old))) return reply(403, { message: 'Your current password is not right.' });
+    if (!(await customers.check(me.email, body.old))) return reply(403, { message: tx('Your current password is not right.') });
     if (body.action === 'delete') {
       const cookie = await customers.end(req);
       await customers.drop(me.id);
@@ -118,6 +121,6 @@ export default async (req) => {
     if (bad) return reply(400, { message: bad });
     return inside(await customers.setPassword(me.id, body.password));
   }
-  return reply(400, { message: 'Not supported.' });
+  return reply(400, { message: tx('Not supported.') });
 };
 export const config = { path: '/api/account', rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

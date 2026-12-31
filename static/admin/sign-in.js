@@ -1,9 +1,12 @@
 // The screens before the admin page: sign in, choose a password, and the first setup.
 import { h, field } from './dom.js';
 import { Problem, api } from './ask.js';
+import { site, words } from '/words.js';
+
+const tx = words('messages');
 
 const call = (body) => api('', 'POST', body, '/api/sign-in');
-export const password = (label, name, isNew) => field(label, h('input', { type: 'password', name, required: true, autocomplete: isNew ? 'new-password' : 'current-password', maxlength: 200 }), isNew && 'At least 10 characters. Four random words are easy to remember and hard to guess.');
+export const password = (label, name, isNew) => field(label, h('input', { type: 'password', name, required: true, autocomplete: isNew ? 'new-password' : 'current-password', maxlength: 200 }), isNew && tx('At least 10 characters. Four random words are easy to remember and hard to guess.'));
 export const link = (text, onclick) => h('button', { class: 'plain', type: 'button', onclick }, text);
 
 export function screen(place, { title, intro, fields, action, submit, note = '', below = [] }) {
@@ -19,15 +22,15 @@ export function screen(place, { title, intro, fields, action, submit, note = '',
         const data = Object.fromEntries(new FormData(form));
         const missing = [...form.elements].find((x) => x.required && !x.value.trim());
         if (missing) {
-          message.textContent = 'Fill in every field.';
+          message.textContent = tx('Fill in every field.');
           return missing.focus();
         }
-        if ('again' in data && data.again !== data.password) return (message.textContent = 'The two passwords are not the same.');
+        if ('again' in data && data.again !== data.password) return (message.textContent = tx('The two passwords are not the same.'));
         button.disabled = true;
         try {
           await submit(data, message);
         } catch (error) {
-          message.textContent = error instanceof Problem ? error.message : 'Something went wrong. Try again.';
+          message.textContent = error instanceof Problem ? error.message : tx('Something went wrong. Try again.');
           if (!(error instanceof Problem)) console.error(error);
         }
         button.disabled = false;
@@ -37,7 +40,7 @@ export function screen(place, { title, intro, fields, action, submit, note = '',
     message,
     button,
   );
-  place.replaceChildren(h('main', { class: 'welcome' }, h('img', { src: '/uploads/maayin-logo.svg', alt: 'Maayin' }), h('h1', {}, title), intro && h('p', {}, intro), form, below, h('p', { class: 'small' }, h('a', { href: '/' }, 'Back to the website'))));
+  place.replaceChildren(h('main', { class: 'welcome' }, site.logo && h('img', { src: site.logo, alt: site.company }), h('h1', {}, title), intro && h('p', {}, intro), form, below, h('p', { class: 'small' }, h('a', { href: '/' }, tx('Back to the website')))));
   form.querySelector('input:not([readonly])')?.focus();
 }
 
@@ -47,7 +50,7 @@ export function signIn(place, { email, code, fresh }, done, note) {
   const finish = async (answer) => done((await answer).user);
   if (fresh && code) return setup(place, done);
   if (fresh) {
-    return place.replaceChildren(h('main', { class: 'welcome' }, h('img', { src: '/uploads/maayin-logo.svg', alt: 'Maayin' }), h('h1', {}, 'Set up the admin page'), h('p', {}, 'This page has no owner yet. In Netlify, add an environment variable named ADMIN_SETUP_CODE. Its value is a code you make up, at least 12 characters long. Deploy the website again, then come back here.'), h('p', { class: 'small' }, h('a', { href: '/' }, 'Back to the website'))));
+    return place.replaceChildren(h('main', { class: 'welcome' }, site.logo && h('img', { src: site.logo, alt: site.company }), h('h1', {}, 'Set up the admin page'), h('p', {}, 'This page has no owner yet. In Netlify, add an environment variable named ADMIN_SETUP_CODE. Its value is a code you make up, at least 12 characters long. Deploy the website again, then come back here.'), h('p', { class: 'small' }, h('a', { href: '/' }, 'Back to the website'))));
   }
   screen(place, {
     title: 'Admin',

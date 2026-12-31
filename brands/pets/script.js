@@ -13,9 +13,9 @@ if (picks) {
       if (fits) left -= 1;
       c.classList.toggle('in', fits);
     });
-    title.textContent = pet ? `For ${name.toLowerCase()}` : title.dataset.any;
+    title.textContent = pet ? tx('For {name}', { name: name.toLowerCase() }) : title.dataset.any;
     all.href = pet ? `${before.href}#for-${pet}` : before.href;
-    all.textContent = pet ? `See everything for ${name.toLowerCase()}` : before.text;
+    all.textContent = pet ? tx('See everything for {name}', { name: name.toLowerCase() }) : before.text;
   };
   picks.classList.add('live');
   show();
@@ -44,10 +44,10 @@ if (finder) {
     const n = Number(range.value);
     const g = guide.find((x) => n <= x.to) ?? guide.at(-1);
     const share = (n - range.min) / (range.max - range.min);
-    body.style.scale = 0.42 + share * 0.58;
-    finder.querySelector('[data-inches]').textContent = `${n} inches`;
-    finder.querySelector('[data-size]').textContent = `Size ${g.size}`;
-    finder.querySelector('[data-like]').textContent = `Back ${g.back}, such as a ${g.like}`;
+    if (body) body.style.scale = 0.42 + share * 0.58; // not when the owner chose a picture instead of the dog
+    finder.querySelector('[data-inches]').textContent = tx('{n} inches', { n });
+    finder.querySelector('[data-size]').textContent = tx('Size {size}', { size: g.size });
+    finder.querySelector('[data-like]').textContent = tx('Back {back}, such as a {like}', { back: g.back, like: g.like });
   };
   range.addEventListener('input', draw);
   finder.hidden = false;

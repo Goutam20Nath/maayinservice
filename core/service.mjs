@@ -1,5 +1,5 @@
 // Builds a service business: its front page and, if it takes applications, its "Work with us" page.
-import { read, settings, esc, when, document, write, publicUrl, parentCompany, colours, link, social, hex } from './site.mjs';
+import { read, settings, esc, when, document, write, publicUrl, parentCompany, colours, link, social, hex, tx, speakFor } from './site.mjs';
 import { openPage, drawSections, dialogs } from './enquiry.mjs';
 
 /** What a service business is, read from its content. look: { color, preload } */
@@ -24,6 +24,7 @@ export function serviceBrand(id, look) {
 /** templates: { frame(page, body, brand), sections: { hero, services, … }, jobs: { … } }, all written by the business. */
 export function buildService(brand, templates, type) {
   const { id, content, jobs } = brand;
+  speakFor(id);
   const make = (page, path, drawings, more) => {
     const body = drawSections(page, drawings);
     write(
@@ -34,7 +35,7 @@ export function buildService(brand, templates, type) {
         description: page.content.seo_description,
         path,
         style: brand.style,
-        body: `${when(settings.announcement, `<aside class="notice" aria-label="Notice"><p>${esc(settings.announcement)}</p></aside>`)}${templates.frame(page, body, brand)}`,
+        body: `${when(settings.announcement, `<aside class="notice" aria-label="${tx('Notice')}"><p>${esc(settings.announcement)}</p></aside>`)}${templates.frame(page, body, brand)}`,
         scripts: `${dialogs(page)}${when(brand.script && !page.parent, `\n<script src="/${brand.script}" defer></script>`)}`,
         ...more,
       }),

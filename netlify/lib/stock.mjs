@@ -3,6 +3,9 @@ import { LOW, variantsOf } from '../../catalogue.mjs';
 import { open, revise } from './blobs.mjs';
 import { shops } from './shops.mjs';
 import { mailLow } from './mail.mjs';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 const store = () => open('stock');
 export const readStock = async (shopId) => (await store().get(shopId, { type: 'json' }))?.items ?? {};
@@ -65,7 +68,7 @@ export async function short(shopId, lines) {
     const key = `${l.ref}\n${l.variant}`;
     need.set(key, (need.get(key) ?? 0) + l.qty);
     const left = Math.max(0, items[l.ref].counts[l.variant] ?? 0);
-    if (need.get(key) > left) return left ? `Only ${left} left of ${l.name}${l.chosen ? ` (${l.chosen})` : ''}. Change the number in your bag.` : `${l.name}${l.chosen ? ` (${l.chosen})` : ''} has just sold out. Remove it from your bag.`;
+    if (need.get(key) > left) return left ? tx('Only {n} left of {name}. Change the number in your bag.', { n: left, name: `${l.name}${l.chosen ? ` (${l.chosen})` : ''}` }) : tx('{name} has just sold out. Remove it from your bag.', { name: `${l.name}${l.chosen ? ` (${l.chosen})` : ''}` });
   }
   return '';
 }

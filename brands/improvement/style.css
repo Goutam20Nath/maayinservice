@@ -102,3 +102,6 @@ dialog { border: 2px solid var(--ink); }
   .toast { bottom: 4.6rem; }
 }
 @media (max-width: 380px) { .name { font-size: .95rem; } .logo img { height: 2.8rem; } .lockup { gap: .6rem; } .bar .ask { padding-inline: .75rem; } }
+
+/* A picture in place of the drawing, chosen in the admin area. */
+.plan-photo img { width: 100%; max-height: 34rem; object-fit: contain; }

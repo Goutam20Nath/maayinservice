@@ -3,6 +3,9 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { STATES, stripeMode } from '../../catalogue.mjs';
 import { accounts, hash, idOf, text } from './accounts.mjs';
 import { open, revise } from './blobs.mjs';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 export const { get, insert, change, drop, setPassword, check, begin, end, who } = accounts('customers', '__Host-customer', 30);
 
@@ -13,10 +16,10 @@ export function details(body) {
   const a = body?.address ?? {};
   const address = { line1: text(a.line1, 120), line2: text(a.line2, 120), city: text(a.city, 80), state: Object.hasOwn(STATES, a.state ?? '') ? a.state : '', zip: text(a.zip, 10) };
   const d = { name: text(body?.name, 120), phone: text(body?.phone, 40), address };
-  if (!d.name) return { problem: 'Add your name.' };
-  if (d.phone && !/^\+?1?\d{10}$/.test(d.phone.replace(/[^\d+]/g, ''))) return { problem: 'Enter a 10-digit US phone number.' };
+  if (!d.name) return { problem: tx('Add your name.') };
+  if (d.phone && !/^\+?1?\d{10}$/.test(d.phone.replace(/[^\d+]/g, ''))) return { problem: tx('Enter a 10-digit US phone number.') };
   if (address.line1 || address.city || address.zip || address.state || address.line2) {
-    if (!address.line1 || !address.city || !address.state || !/^\d{5}(-\d{4})?$/.test(address.zip)) return { problem: 'Fill in your street address, city, state and 5-digit ZIP code, or leave them all empty.' };
+    if (!address.line1 || !address.city || !address.state || !/^\d{5}(-\d{4})?$/.test(address.zip)) return { problem: tx('Fill in your street address, city, state and 5-digit ZIP code, or leave them all empty.') };
   }
   return { d };
 }

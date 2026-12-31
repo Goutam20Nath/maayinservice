@@ -3,7 +3,7 @@ import { h, field } from './dom.js';
 import { edit, show, typing } from './admin.js';
 import { photo } from './products.js';
 
-const schema = fetch('/admin/schema.json').then((r) => r.json());
+export const schema = fetch('/admin/schema.json').then((r) => r.json());
 const open = new Set();
 const initial = (fields) => Object.fromEntries(fields.filter((f) => 'default' in f || f.widget === 'list').map((f) => [f.name, f.default ?? []]));
 
@@ -29,7 +29,7 @@ function draw(node, fields) {
       case 'select':
         return field(label, h('select', { onchange: (e) => set(e.target.value) }, f.options.map((o) => h('option', { value: o.value ?? o, selected: (o.value ?? o) === (now ?? f.default) }, o.label ?? o))), f.hint);
       case 'image':
-        return h('div', { class: 'field one-photo' }, h('span', {}, label), photo(value ?? {}, () => value?.name || value?.title || f.label, f.name, set), f.hint && h('small', {}, f.hint));
+        return h('div', { class: 'field one-photo' }, h('span', {}, label), photo(value ?? {}, () => value?.name || value?.title || f.label, f.name, set, f.clear), f.hint && h('small', {}, f.hint));
       case 'object': {
         const child = { value: now ?? {}, change: (make) => change((at) => make((at[f.name] ??= {}))) };
         return h('fieldset', { class: 'inner' }, h('legend', {}, f.label), f.hint && h('small', {}, f.hint), draw(child, f.fields));

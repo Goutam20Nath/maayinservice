@@ -1,8 +1,9 @@
 // Maayin Pets: loud lettering, big portraits. You say who you are shopping for, and the page is about them.
-import { read, esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, colours, hex, root, inPage } from '../../core/site.mjs';
+import { read, esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, colours, hex, root, inPage, textsOf } from '../../core/site.mjs';
 import { buildShop, card, bagLink, catalogue, addForm, facts, rated, reviews, others, orderSteps, sizeTable, money } from '../../core/shop.mjs';
 
 const content = read('pets');
+const tx = textsOf('pets');
 const label = content.brand_name || 'Maayin Pets';
 export const brand = {
   id: 'pets',
@@ -15,12 +16,12 @@ export const brand = {
   preload: ['gabarito.woff2'],
   style: colours(content, { background: '--field', accent: '--accent' }),
   script: 'pets.js',
-  facet: { field: 'pet', label: 'For', any: 'Dogs and cats', hash: 'for', several: true },
+  facet: { field: 'pet', label: tx.raw('For'), any: tx.raw('Dogs and cats'), hash: 'for', several: true },
 };
 
 const frame = (m, body, current) => `
 <header class="lead"><div class="wrap">${lockup(brand)}
-  <nav aria-label="Main">${m.groups.map((g) => `<a href="${m.toGroup(g)}">${esc(g.name)}</a>`).join('')}<a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>Shop all</a>${when(m.guide.length, `<a href="${root(brand.id)}/#sizes">Sizes</a>`)}<a href="/account/?from=${brand.id}">Account</a></nav>
+  <nav aria-label="${tx('Main')}">${m.groups.map((g) => `<a href="${m.toGroup(g)}">${esc(g.name)}</a>`).join('')}<a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a>${when(m.guide.length, `<a href="${root(brand.id)}/#sizes">${tx('Sizes')}</a>`)}<a href="/account/?from=${brand.id}">${tx('Account')}</a></nav>
   ${bagLink(m, current)}
 </div></header>
 <main id="main">${body}</main>
@@ -61,20 +62,20 @@ function fit(m) {
   if (!guide.length) return '';
   const chest = guide.map((g) => (String(g.chest).match(/[\d.]+/g) ?? []).map(Number)).filter((r) => r.length === 2);
   const live = chest.length === guide.length;
-  const coat = m.categories.find((c) => /dog/i.test(c.name) && /cloth/i.test(c.name)) ?? m.categories[0] ?? { id: '', name: 'the shop' };
+  const coat = m.categories.find((c) => /dog/i.test(c.name) && /cloth/i.test(c.name)) ?? m.categories[0] ?? { id: '', name: tx.raw('the shop') };
   return `
 <section class="fit" id="sizes"><div class="wrap">
   <div class="fit-text"><h2>${esc(shop.size_guide?.heading)}</h2>${paragraphs(shop.size_guide?.text)}</div>
   ${when(
     live,
-    `<div class="finder" data-finder hidden>${dog}
-    <label for="chest">Chest: <output for="chest" data-inches></output></label>
+    `<div class="finder" data-finder hidden>${shop.size_guide?.photo ? `<div class="fit-photo">${img(shop.size_guide.photo, shop.size_guide.photo_description, { sizes: '(max-width: 760px) 100vw, 45vw' })}</div>` : dog}
+    <label for="chest">${tx('Chest:')} <output for="chest" data-inches></output></label>
     <input id="chest" type="range" min="${chest[0]?.[0]}" max="${chest.at(-1)?.[1]}" step="1" value="${chest[2] ? chest[2][0] : chest[0]?.[0]}">
     <p class="result" role="status"><strong data-size></strong><span data-like></span></p>
-    <a class="button" href="${m.toCategory(coat)}">See ${esc(coat.name.toLowerCase())}</a>
+    <a class="button" href="${m.toCategory(coat)}">${tx('See {category}', { category: coat.name.toLowerCase() })}</a>
     <script type="application/json" data-guide>${inPage(guide.map((g, i) => ({ size: g.size, from: chest[i]?.[0], to: chest[i]?.[1], back: g.back, like: g.example })))}</script></div>`,
   )}
-  <details${when(!live, ' open')}><summary>See the size table</summary>${sizeTable(m)}</details>
+  <details${when(!live, ' open')}><summary>${tx('See the size table')}</summary>${sizeTable(m)}</details>
 </div></section>`;
 }
 
@@ -84,21 +85,21 @@ function front(m) {
 <section class="hello"><div class="wrap">
   <h1>${esc(shop.heading)}</h1>
   <div class="hello-text">${paragraphs(shop.text)}</div>
-  <fieldset class="doors"><legend>Who are you shopping for?</legend>${groups.length > 1 ? doors(m).join('') : `<div class="door"><span class="portrait">${img(shop.photo, shop.photo_description, { eager: true })}</span></div>`}</fieldset>
+  <fieldset class="doors"><legend>${tx('Who are you shopping for?')}</legend>${groups.length > 1 ? doors(m).join('') : `<div class="door"><span class="portrait">${img(shop.photo, shop.photo_description, { eager: true })}</span></div>`}</fieldset>
 </div></section>
 ${when(
   featured.length,
-  `<section class="wrap band" data-picks><div class="row"><h2 data-picks-title data-any="${esc(shop.featured_heading || 'Favorites')}">${esc(shop.featured_heading || 'Favorites')}</h2><a href="${m.all}" data-picks-all>See all ${m.products.length} products</a></div><ul class="cards">${[...featured, ...m.products.filter((p) => !p.featured)].map((p) => card(m, p, { cls: p.featured ? '' : 'extra' })).join('')}</ul></section>`,
+  `<section class="wrap band" data-picks><div class="row"><h2 data-picks-title data-any="${esc(shop.featured_heading || tx.raw('Favorites'))}">${esc(shop.featured_heading || tx.raw('Favorites'))}</h2><a href="${m.all}" data-picks-all>${tx('See all {n} products', { n: m.products.length })}</a></div><ul class="cards">${[...featured, ...m.products.filter((p) => !p.featured)].map((p) => card(m, p, { cls: p.featured ? '' : 'extra' })).join('')}</ul></section>`,
 )}
 ${fit(m)}
-<section class="wrap band" id="categories"><h2>Shop by category</h2>
+<section class="wrap band" id="categories"><h2>${tx('Shop by category')}</h2>
   <ul class="shelf">${categories.map((c) => `<li><a href="${m.toCategory(c)}"><span class="tile">${img(c.photo, '', { sizes: '(max-width: 700px) 50vw, 25vw' })}</span><strong>${esc(c.name)}</strong></a></li>`).join('')}</ul>
 </section>
 ${when(shop.note_heading, `<section class="wrap band"><h2>${esc(shop.note_heading)}</h2>${paragraphs(shop.note_text)}</section>`)}
 ${when(m.steps.length, `<section class="ordering"><div class="wrap band"><h2>${esc(shop.steps_heading)}</h2>${orderSteps(m)}</div></section>`)}`;
 }
 
-const listing = (m) => `<section class="wrap band listing"><h1>Shop all</h1>${catalogue(m)}</section>`;
+const listing = (m) => `<section class="wrap band listing"><h1>${tx('Shop all')}</h1>${catalogue(m)}</section>`;
 
 const product = (m, p) => `
 <section class="product">
@@ -113,7 +114,7 @@ const product = (m, p) => `
   </div>
 </section>
 ${reviews(p)}
-${when(others(m, p).length, `<section class="wrap band"><h2>You might also like</h2><ul class="cards">${others(m, p).map((x) => card(m, x)).join('')}</ul></section>`)}`;
+${when(others(m, p).length, `<section class="wrap band"><h2>${tx('You might also like')}</h2><ul class="cards">${others(m, p).map((x) => card(m, x)).join('')}</ul></section>`)}`;
 
 brand.templates = { frame, front, listing, product };
 export const build = () => buildShop(brand);

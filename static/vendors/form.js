@@ -1,6 +1,9 @@
 // Draws the vendor questions. Used by the registration page and by the vendor's own details.
 import { h } from '/admin/dom.js';
 import { DOCS, PARTS, docsFor, fieldsFor, kindOf, listFor, shown } from './fields.js';
+import { words } from '/words.js';
+
+const tx = words('vendors');
 
 let n = 0;
 /** chips: choices as buttons, as on the website. Otherwise as tick boxes. */
@@ -46,8 +49,8 @@ export function papers(v, { chips, add, drop }) {
   const draw = () =>
     place.replaceChildren(
       ...[...new Set([...docsFor(v).map(([type]) => type), ...v.docs.map((d) => d.type)])].map((type) => {
-        const input = h('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png', 'aria-label': `Add: ${DOCS[type].label}`, onchange: () => input.files[0] && add(type, input.files[0], input) });
-        return h('div', { class: 'paper' }, h('div', {}, h('strong', {}, DOCS[type].label), v.docs.filter((d) => d.type === type).map((d) => h('p', {}, h('span', {}, d.name), ' ', h('button', { class: chips ? 'text-button' : 'plain danger', type: 'button', 'aria-label': `Remove ${d.name}`, onclick: () => drop(d) }, 'Remove')))), h('label', { class: chips ? 'button small-button' : 'button' }, 'Add file', input));
+        const input = h('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png', 'aria-label': tx('Add: {label}', { label: DOCS[type].label }), onchange: () => input.files[0] && add(type, input.files[0], input) });
+        return h('div', { class: 'paper' }, h('div', {}, h('strong', {}, DOCS[type].label), v.docs.filter((d) => d.type === type).map((d) => h('p', {}, h('span', {}, d.name), ' ', h('button', { class: chips ? 'text-button' : 'plain danger', type: 'button', 'aria-label': tx('Remove {name}', { name: d.name }), onclick: () => drop(d) }, tx('Remove'))))), h('label', { class: chips ? 'button small-button' : 'button' }, tx('Add file'), input));
       }),
     );
   draw();

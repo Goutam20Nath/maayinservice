@@ -4,7 +4,8 @@
 //   BRAND=baby node build.mjs   builds one business as a website of its own
 import { readFileSync, readdirSync, writeFileSync, cpSync, rmSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { brands, places, only, listed, settings, company, esc, hex, readableOn, publicUrl, closedPage, placeOf } from './core/site.mjs';
+import { brands, places, only, listed, settings, company, esc, hex, readableOn, publicUrl, closedPage, placeOf, textsOf } from './core/site.mjs';
+import { wording } from './core/wording.mjs';
 
 const ids = Object.keys(places);
 const modules = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await import(`./brands/${id}/brand.mjs`)])));
@@ -14,6 +15,10 @@ for (const id of ids) if (modules[id].brand.visible !== false) brands[id] = modu
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('static', 'dist', { recursive: true });
+cpSync('words.js', 'dist/words.js');
+cpSync('words-data.js', 'dist/words-data.js');
+writeFileSync('dist/vendors/words.js', "export * from '/words.js';\n");
+writeFileSync('dist/admin/words.json', JSON.stringify(wording())); // what the page Words lists
 cpSync('vendor-fields.mjs', 'dist/vendors/fields.js');
 cpSync('catalogue.mjs', 'dist/catalogue.js'); // the admin page reads products the same way
 cpSync('core/core.css', 'dist/core.css');
@@ -28,6 +33,15 @@ modules.maayin.buildShared((path, html) => {
   mkdirSync(dirname(`dist/${path}`), { recursive: true });
   writeFileSync(`dist/${path}`, html);
 });
+
+// Pages that are not written by a business: their title, icon and the note for browsers without JavaScript.
+for (const [file, part, title, note] of [['account', 'account', 'Your account', 'Your account needs JavaScript.'], ['vendors/area', 'vendors', 'Vendor area', 'The vendor area needs JavaScript.'], ['admin']]) {
+  const path = `dist/${file}/index.html`;
+  const tx = part && textsOf(part);
+  let page = readFileSync(path, 'utf8').replaceAll('%logo%', () => esc(settings.logo || '/favicon.svg'));
+  if (tx) page = page.replaceAll('%title%', () => `${tx(title)} | ${esc(company)}`).replaceAll('%note%', () => tx(note));
+  writeFileSync(path, page);
+}
 
 const ink = hex(settings.icon_colour, '#222816');
 writeFileSync(
@@ -62,7 +76,7 @@ writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n${front ? `Sitemap: $
 /* ---------- for the functions ---------- */
 
 // The notices for websites that are under construction. See netlify/edge-functions/closed.js.
-writeFileSync('netlify/closed.json', JSON.stringify({ words: 'We are working on this website and will be back soon.', sites: Object.fromEntries(ids.filter((id) => brands[id] && (!only || only === id)).map((id) => [id, { ...placeOf(id), html: closedPage(brands[id]) }])) }));
+writeFileSync('netlify/closed.json', JSON.stringify({ words: textsOf('maayin').raw('We are working on this website and will be back soon.'), sites: Object.fromEntries(ids.filter((id) => brands[id] && (!only || only === id)).map((id) => [id, { ...placeOf(id), html: closedPage(brands[id]) }])) }));
 
 // Tells the admin functions which GitHub repository Netlify is building from.
 const repo =

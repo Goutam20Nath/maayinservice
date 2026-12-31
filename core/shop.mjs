@@ -1,7 +1,7 @@
 // What the three online shops share: reading products, the bag, filters, reviews and paying.
 // How a shop looks and where everything stands on its pages is decided in /brands/{shop}/brand.mjs.
 // The data-… names are what static/shop.js works with, so every shop must keep them.
-import { read, settings, esc, when, paragraphs, img, inPage, root, write, document, policies, publicUrl, parentCompany, absolute } from './site.mjs';
+import { read, settings, esc, when, paragraphs, img, inPage, root, write, document, policies, publicUrl, parentCompany, absolute, tx, speakFor } from './site.mjs';
 import { shopCategories, stripeMode, canPay, cents, taxOn, slug } from '../catalogue.mjs';
 
 export const money = (n) => `$${Number(n || 0).toFixed(2)}`;
@@ -9,6 +9,7 @@ export const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 /** Everything a shop's templates need to know. */
 export function openShop(brand) {
   const { id, label, facet } = brand;
+  speakFor(id);
   const shop = brand.content;
   const open = shop.accept_orders === true;
   // Online payment turns on when STRIPE_SECRET_KEY is saved in Netlify. The key itself never goes into a page.
@@ -48,7 +49,7 @@ export function openShop(brand) {
     facetText,
     guide: (shop.size_guide?.sizes ?? []).filter((s) => s.size),
     steps: (pay && payment.steps?.length ? payment.steps : shop.steps) ?? [],
-    notice: [!open && shop.closed_message, test && 'Test mode: no real payments are taken.'].filter(Boolean).join(' '),
+    notice: [!open && shop.closed_message, test && tx.raw('Test mode: no real payments are taken.')].filter(Boolean).join(' '),
     url: (p) => at(p.url),
     all: `${root(id)}/shop/`,
     bagUrl: `${root(id)}/bag/`,
@@ -72,28 +73,28 @@ export const card = (m, p, { sizes = '(max-width: 700px) 50vw, 25vw', detail = m
   <a href="${m.url(p)}">
     <span class="card-photo">${img(p.photo, '', { sizes })}</span>
     <span class="card-text"><span class="card-name">${esc(p.name)}</span>${when(detail, `<span class="card-detail">${esc(detail)}</span>`)}
-    <span class="card-price">${money(p.price)}${when(!p.stock, ' <em>Sold out</em>')}</span>
+    <span class="card-price">${money(p.price)}${when(!p.stock, ` <em>${tx('Sold out')}</em>`)}</span>
     <span class="card-stars" data-stars hidden></span></span>
   </a>
 </li>`;
 
-export const bagLink = (m, current, text = 'Bag') => `<a class="bag-link" href="${m.bagUrl}"${when(current === 'bag', ' aria-current="page"')}>${text} <span class="bag-count" data-bag-count>0</span></a>`;
+export const bagLink = (m, current, text = tx('Bag')) => `<a class="bag-link" href="${m.bagUrl}"${when(current === 'bag', ' aria-current="page"')}>${text} <span class="bag-count" data-bag-count>0</span></a>`;
 
 /** The list of all products with its filters. */
 export const catalogue = (m, { cardOptions = {} } = {}) => {
   const { categories, groups, facet } = m;
   return `
   <div class="filters" data-filters hidden>
-    <div class="chips" role="group" aria-label="Category"><button type="button" data-show="" aria-pressed="true">Everything</button>${categories.map((c) => `<button type="button" data-show="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="${tx('Category')}"><button type="button" data-show="" aria-pressed="true">${tx('Everything')}</button>${categories.map((c) => `<button type="button" data-show="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
     <div class="tools">
-      <label>Search <input type="search" data-search></label>
+      <label>${tx('Search')} <input type="search" data-search></label>
       ${when(groups.length > 1, `<label>${esc(facet?.label)} <select data-facet="${facet?.hash}"><option value="">${esc(facet?.any)}</option>${groups.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`)}
-      <label>Sort by <select data-sort><option value="">Our order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+      <label>${tx('Sort by')} <select data-sort><option value="">${tx('Our order')}</option><option value="low">${tx('Price, low to high')}</option><option value="high">${tx('Price, high to low')}</option></select></label>
     </div>
   </div>
-  <p class="count" data-count role="status">${m.products.length} products</p>
+  <p class="count" data-count role="status">${tx('{n} products', { n: m.products.length })}</p>
   <ul class="cards" data-cards>${m.products.map((p) => card(m, p, cardOptions)).join('')}</ul>
-  <p class="empty" data-empty hidden>Nothing matches. Try another word or category.</p>`;
+  <p class="empty" data-empty hidden>${tx('Nothing matches. Try another word or category.')}</p>`;
 };
 
 /** Choices, what is left and the button. */
@@ -105,11 +106,11 @@ export const addForm = (m, p) => {
         .map(
           (o, i) => `<fieldset><legend>${esc(o.name)}</legend><div class="choices">${o.choices
             .map((c) => `<label><input type="radio" name="option-${i}" value="${esc(c)}" required${o.choices.length === 1 ? ' checked' : ''}><span>${esc(c)}</span></label>`)
-            .join('')}</div><p class="error" hidden>Choose a ${esc(o.name.toLowerCase())}.</p>${when(guide.length && p.size_guide !== false && /size/i.test(o.name), `<p class="small"><a href="${root(id)}/#sizes">How to measure</a></p>`)}</fieldset>`,
+            .join('')}</div><p class="error" hidden>${tx('Choose a {choice}.', { choice: o.name.toLowerCase() })}</p>${when(guide.length && p.size_guide !== false && /size/i.test(o.name), `<p class="small"><a href="${root(id)}/#sizes">${tx('How to measure')}</a></p>`)}</fieldset>`,
         )
         .join('')}
       <p class="left" data-left role="status"></p>
-      ${p.stock ? '<button class="button" type="submit">Add to bag</button>' : '<p class="sold">Sold out for now</p>'}
+      ${p.stock ? `<button class="button" type="submit">${tx('Add to bag')}</button>` : `<p class="sold">${tx('Sold out for now')}</p>`}
     </form>
 `;
 };
@@ -117,82 +118,82 @@ export const addForm = (m, p) => {
 export const facts = (m, p) =>
   when(
     p.material || m.facetText(p),
-    `<dl class="facts">${when(p.material, `<div><dt>Made from</dt><dd>${esc(p.material)}</dd></div>`)}${when(m.facetText(p), `<div><dt>${esc(m.facet?.label)}</dt><dd>${esc(m.facetText(p))}</dd></div>`)}</dl>`,
+    `<dl class="facts">${when(p.material, `<div><dt>${tx('Made from')}</dt><dd>${esc(p.material)}</dd></div>`)}${when(m.facetText(p), `<div><dt>${esc(m.facet?.label)}</dt><dd>${esc(m.facetText(p))}</dd></div>`)}</dl>`,
   );
 
 export const rated = '<p class="rated" data-rated hidden><a href="#reviews"></a></p>';
 
 export const reviews = (p) => `
 <section class="wrap band reviews" id="reviews" data-reviews="${esc(p.ref)}">
-  <h2>Reviews</h2>
+  <h2>${tx('Reviews')}</h2>
   <p class="score" data-score hidden></p>
-  <p data-no-reviews>No reviews yet.</p>
+  <p data-no-reviews>${tx('No reviews yet.')}</p>
   <ul data-review-list></ul>
-  <button class="button quiet" type="button" data-write>Write a review</button>
+  <button class="button quiet" type="button" data-write>${tx('Write a review')}</button>
   <form class="review-form" data-review hidden novalidate>
-    <h3>Rate ${esc(p.name)}</h3>
-    <p class="small" data-buyers>Reviews are for customers who bought this from us. Your order number is in your order email.</p>
-    <fieldset class="stars-in"><legend>Your rating</legend>${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}"><span aria-hidden="true">&#9733;</span><span class="hide">${n} ${n === 1 ? 'star' : 'stars'}</span></label>`).join('')}</fieldset>
-    <div class="pair" data-proof><div class="field"><label for="r-order">Order number</label><input id="r-order" name="order" placeholder="O-2027-001" autocomplete="off"></div><div class="field"><label for="r-email">Email you ordered with</label><input id="r-email" name="email" type="email" autocomplete="email"></div></div>
-    <div class="field"><label for="r-text">Your review (optional)</label><textarea id="r-text" name="text" rows="4" maxlength="1500"></textarea></div>
-    <div class="field"><label for="r-name">Name to show</label><input id="r-name" name="name" maxlength="40" autocomplete="given-name"></div>
-    <button class="button" type="submit">Post review</button>
+    <h3>${tx('Rate {product}', { product: p.name })}</h3>
+    <p class="small" data-buyers>${tx('Reviews are for customers who bought this from us. Your order number is in your order email.')}</p>
+    <fieldset class="stars-in"><legend>${tx('Your rating')}</legend>${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}"><span aria-hidden="true">&#9733;</span><span class="hide">${n === 1 ? tx('{n} star', { n }) : tx('{n} stars', { n })}</span></label>`).join('')}</fieldset>
+    <div class="pair" data-proof><div class="field"><label for="r-order">${tx('Order number')}</label><input id="r-order" name="order" placeholder="O-2027-001" autocomplete="off"></div><div class="field"><label for="r-email">${tx('Email you ordered with')}</label><input id="r-email" name="email" type="email" autocomplete="email"></div></div>
+    <div class="field"><label for="r-text">${tx('Your review')} ${tx('(optional)')}</label><textarea id="r-text" name="text" rows="4" maxlength="1500"></textarea></div>
+    <div class="field"><label for="r-name">${tx('Name to show')}</label><input id="r-name" name="name" maxlength="40" autocomplete="given-name"></div>
+    <button class="button" type="submit">${tx('Post review')}</button>
     <p class="error" data-review-error role="alert" hidden></p>
   </form>
-  <p class="thanks" data-review-thanks role="status" tabindex="-1" hidden>Thank you. Your review is now on this page.</p>
+  <p class="thanks" data-review-thanks role="status" tabindex="-1" hidden>${tx('Thank you. Your review is now on this page.')}</p>
 </section>`;
 
 /** Up to four more products: the same category first, then the favorites. */
 export const others = (m, p) => [...m.categories.find((c) => c.id === p.categoryId).products.filter((x) => x !== p), ...m.products.filter((x) => x.categoryId !== p.categoryId && x.featured)].slice(0, 4);
 
-export const sizeTable = (m) => `<table><thead><tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Back</th><th scope="col">Such as</th></tr></thead><tbody>${m.guide.map((g) => `<tr><th scope="row">${esc(g.size)}</th><td>${esc(g.chest)}</td><td>${esc(g.back)}</td><td>${esc(g.example)}</td></tr>`).join('')}</tbody></table>`;
+export const sizeTable = (m) => `<table><thead><tr><th scope="col">${tx('Size')}</th><th scope="col">${tx('Chest')}</th><th scope="col">${tx('Back')}</th><th scope="col">${tx('Such as')}</th></tr></thead><tbody>${m.guide.map((g) => `<tr><th scope="row">${esc(g.size)}</th><td>${esc(g.chest)}</td><td>${esc(g.back)}</td><td>${esc(g.example)}</td></tr>`).join('')}</tbody></table>`;
 
 export const orderSteps = (m) => when(m.steps.length, `<ol class="steps">${m.steps.map((s) => `<li><h3>${esc(s.title)}</h3>${paragraphs(s.text)}</li>`).join('')}</ol>`);
 
 function bag(m) {
   const { id, label: brand, shop, pay, open, test, payment } = m;
-  const policyLine = when(policies.length, `<p class="small">Please read our ${policies.map((p, n) => `${n ? (n === policies.length - 1 ? ' and ' : ', ') : ''}<a href="${p.url}">${esc(p.title.toLowerCase())}</a>`).join('')}.</p>`);
+  const policyLine = when(policies.length, `<p class="small">${tx('Please read our')} ${policies.map((p, n) => `${n ? (n === policies.length - 1 ? ` ${tx('and')} ` : ', ') : ''}<a href="${p.url}">${esc(p.title.toLowerCase())}</a>`).join('')}.</p>`);
   const field = (name, label, attrs = '', optional = false) =>
-    `<div class="field"><label for="${name}">${label}${optional ? ' (optional)' : ''}</label><input id="${name}" name="${name}" ${attrs}${optional ? '' : ` required aria-describedby="${name}-error"`}>${optional ? '' : `<p class="error" id="${name}-error" hidden></p>`}</div>`;
+    `<div class="field"><label for="${name}">${label}${optional ? ` ${tx('(optional)')}` : ''}</label><input id="${name}" name="${name}" ${attrs}${optional ? '' : ` required aria-describedby="${name}-error"`}>${optional ? '' : `<p class="error" id="${name}-error" hidden></p>`}</div>`;
   return `
 <section class="wrap band bag">
-  <h1 data-bag-title>Your bag</h1>
-  <noscript><p>The bag needs JavaScript. Please turn it on in your browser, or contact us to order.</p></noscript>
-  <div data-bag-empty hidden><p>Your bag is empty.</p><a class="button" href="${root(id)}/shop/">Shop everything</a></div>
+  <h1 data-bag-title>${tx('Your bag')}</h1>
+  <noscript><p>${tx('The bag needs JavaScript. Please turn it on in your browser, or contact us to order.')}</p></noscript>
+  <div data-bag-empty hidden><p>${tx('Your bag is empty.')}</p><a class="button" href="${root(id)}/shop/">${tx('Shop everything')}</a></div>
   <div class="bag-grid" data-bag-full hidden>
-    <div><ul class="lines" data-lines></ul><p class="subtotal">Subtotal <strong data-subtotal></strong></p>${when(pay, `<p class="extra">Delivery <span data-delivery></span></p>${taxOn(shop) ? '<p class="extra">Sales tax <span>Added on the next page</span></p>' : ''}<p class="subtotal total">${taxOn(shop) ? 'Total before tax' : 'Total'} <strong data-total></strong></p>`)}<p class="small">${esc(pay ? payment.note : shop.checkout_note)}</p></div>
+    <div><ul class="lines" data-lines></ul><p class="subtotal">${tx('Subtotal')} <strong data-subtotal></strong></p>${when(pay, `<p class="extra">${tx('Delivery')} <span data-delivery></span></p>${taxOn(shop) ? `<p class="extra">${tx('Sales tax')} <span>${tx('Added on the next page')}</span></p>` : ''}<p class="subtotal total">${taxOn(shop) ? tx('Total before tax') : tx('Total')} <strong data-total></strong></p>`)}<p class="small">${esc(pay ? payment.note : shop.checkout_note)}</p></div>
     ${
       pay
         ? `<form class="order" data-pay>
-      <h2>Pay for your order</h2>
+      <h2>${tx('Pay for your order')}</h2>
       <p data-who hidden></p>
-      <p>You enter your address and card on Stripe's secure payment page.</p>
-      <div class="field"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="490"></textarea></div>
+      <p>${tx("You enter your address and card on Stripe's secure payment page.")}</p>
+      <div class="field"><label for="notes">${tx('Anything we should know?')} ${tx('(optional)')}</label><textarea id="notes" name="notes" rows="3" maxlength="490"></textarea></div>
       ${policyLine}
-      <button class="button" type="submit">Pay now</button>
+      <button class="button" type="submit">${tx('Pay now')}</button>
       <p class="error" data-form-error role="alert" hidden></p>
-      ${when(test, '<p class="small">To try it, use card number 4242 4242 4242 4242, any future date and any 3-digit code.</p>')}
+      ${when(test, `<p class="small">${tx('To try it, use card number 4242 4242 4242 4242, any future date and any 3-digit code.')}</p>`)}
     </form>`
         : open
         ? `<form class="order" name="${id}-order" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="company-website">
-      <h2>Send your order</h2>
+      <h2>${tx('Send your order')}</h2>
       <p data-who hidden></p>
       <input type="hidden" name="form-name" value="${id}-order"><input type="hidden" name="subject" value="New ${esc(brand)} order"><input type="hidden" name="order"><input type="hidden" name="lines"><input type="hidden" name="subtotal">
-      <p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
-      ${field('name', 'Name', 'autocomplete="name"')}
-      <div class="pair">${field('phone', 'Phone', 'type="tel" autocomplete="tel"')}${field('email', 'Email', 'type="email" autocomplete="email"')}</div>
-      ${field('address', 'Street address', 'autocomplete="address-line1"')}
-      ${field('apartment', 'Apartment or unit', 'autocomplete="address-line2"', true)}
-      <div class="trio">${field('city', 'City', 'autocomplete="address-level2"')}${field('state', 'State', 'autocomplete="address-level1" maxlength="20"')}${field('zip', 'ZIP code', 'autocomplete="postal-code" inputmode="numeric" maxlength="10"')}</div>
-      <div class="field"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="500"></textarea></div>
+      <p hidden><label>${tx('Leave this empty')} <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+      ${field('name', tx('Name'), 'autocomplete="name"')}
+      <div class="pair">${field('phone', tx('Phone'), 'type="tel" autocomplete="tel"')}${field('email', tx('Email'), 'type="email" autocomplete="email"')}</div>
+      ${field('address', tx('Street address'), 'autocomplete="address-line1"')}
+      ${field('apartment', tx('Apartment or unit'), 'autocomplete="address-line2"', true)}
+      <div class="trio">${field('city', tx('City'), 'autocomplete="address-level2"')}${field('state', tx('State'), 'autocomplete="address-level1" maxlength="20"')}${field('zip', tx('ZIP code'), 'autocomplete="postal-code" inputmode="numeric" maxlength="10"')}</div>
+      <div class="field"><label for="notes">${tx('Anything we should know?')} ${tx('(optional)')}</label><textarea id="notes" name="notes" rows="3" maxlength="500"></textarea></div>
       ${policyLine}
-      <button class="button" type="submit">Send order</button>
-      <p class="error" data-form-error role="alert" hidden>Your order was not sent. Check your connection and try again${settings.phone ? `, or call ${esc(settings.phone)}` : ''}.</p>
+      <button class="button" type="submit">${tx('Send order')}</button>
+      <p class="error" data-form-error role="alert" hidden>${settings.phone ? tx('Your order was not sent. Check your connection and try again, or call {phone}.', { phone: settings.phone }) : tx('Your order was not sent. Check your connection and try again.')}</p>
     </form>`
-        : `<div class="order closed"><h2>Orders open soon</h2>${paragraphs(shop.closed_message)}${when(settings.email, `<p>Questions? Write to <a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>.</p>`)}</div>`
+        : `<div class="order closed"><h2>${tx('Orders open soon')}</h2>${paragraphs(shop.closed_message)}${when(settings.email, `<p>${tx('Questions? Write to')} <a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>.</p>`)}</div>`
     }
   </div>
-  <div class="sent" data-sent tabindex="-1" hidden><h1>${esc((pay ? payment.success_heading : shop.success_heading) || 'Order sent')}</h1>${paragraphs(pay ? payment.success_text : shop.success_text)}<p data-who-sent hidden></p><a class="button" href="${root(id)}/">Back to the shop</a></div>
+  <div class="sent" data-sent tabindex="-1" hidden><h1>${esc((pay ? payment.success_heading : shop.success_heading) || tx.raw('Order sent'))}</h1>${paragraphs(pay ? payment.success_text : shop.success_text)}<p data-who-sent hidden></p><a class="button" href="${root(id)}/">${tx('Back to the shop')}</a></div>
 </section>`;
 }
 
@@ -220,7 +221,7 @@ export function buildShop(brand) {
         style: brand.style,
         attrs: ` data-page="${current}"`,
         ...more,
-        body: `${when(m.notice, `<aside class="notice" aria-label="Notice"><p>${esc(m.notice)}</p></aside>`)}${frame(m, body, current)}<p class="toast" role="status" data-toast hidden></p>`,
+        body: `${when(m.notice, `<aside class="notice" aria-label="${tx('Notice')}"><p>${esc(m.notice)}</p></aside>`)}${frame(m, body, current)}<p class="toast" role="status" data-toast hidden></p>`,
         scripts: `<script type="application/json" id="shop-data">${m.data}</script>\n<script src="/shop.js" defer></script>${when(brand.script && (brand.scriptEverywhere || current === 'front'), `\n<script src="/${brand.script}" defer></script>`)}`,
       }),
     );
@@ -228,8 +229,8 @@ export function buildShop(brand) {
   save('/', 'front', shop.seo_title || label, front(m), {
     data: [{ '@type': 'OnlineStore', name: label, description: shop.seo_description, url: publicUrl(brand.id) || undefined, email: settings.email || undefined, telephone: settings.phone || undefined, parentOrganization: parentCompany() }],
   });
-  save('/shop/', 'shop', `Shop all | ${label}`, listing(m));
-  save('/bag/', 'bag', `Your bag | ${label}`, bag(m), { index: false });
+  save('/shop/', 'shop', `${tx.raw('Shop all')} | ${label}`, listing(m));
+  save('/bag/', 'bag', `${tx.raw('Your bag')} | ${label}`, bag(m), { index: false });
   for (const p of m.products) {
     const path = m.url(p).slice(root(brand.id).length);
     save(path, 'product', `${p.name} | ${label}`, product(m, p), {

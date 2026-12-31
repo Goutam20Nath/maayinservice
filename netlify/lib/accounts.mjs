@@ -2,6 +2,9 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { all, open, revise } from './blobs.mjs';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 const DAY = 864e5;
 const LINK = 7 * DAY;
@@ -32,9 +35,9 @@ async function matches(password, saved) {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 export const weak = (password, email = '') => {
-  if (typeof password !== 'string' || password.length < 10) return 'Use at least 10 characters for the password.';
-  if (password.length > 200) return 'Use a shorter password.';
-  if (new Set(password.toLowerCase()).size < 5 || /^(password|maayin|qwerty|12345)/i.test(password) || (email && password.toLowerCase().includes(email.split('@')[0]) && password.length < 16)) return 'That password is easy to guess. Choose another one, for example four random words.';
+  if (typeof password !== 'string' || password.length < 10) return tx('Use at least 10 characters for the password.');
+  if (password.length > 200) return tx('Use a shorter password.');
+  if (new Set(password.toLowerCase()).size < 5 || /^(password|maayin|qwerty|12345)/i.test(password) || (email && password.toLowerCase().includes(email.split('@')[0]) && password.length < 16)) return tx('That password is easy to guess. Choose another one, for example four random words.');
   return '';
 };
 
@@ -47,7 +50,7 @@ export const fromUs = (request) => {
   }
 };
 export const reply = (status, body, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
-export const signedOut = () => reply(401, { message: 'You are signed out. Sign in again.' });
+export const signedOut = () => reply(401, { message: tx('You are signed out. Sign in again.') });
 
 export function accounts(name, COOKIE, stayDays = 7) {
   const STAY = stayDays * DAY;

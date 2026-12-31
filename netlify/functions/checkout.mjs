@@ -8,25 +8,28 @@ import { mailTax } from '../lib/mail.mjs';
 import { payer, who } from '../lib/customers.mjs';
 import { who as staff } from '../lib/team.mjs';
 import { isClosed } from '../lib/closed.mjs';
+import { words } from '../../words.js';
+
+const tx = words('messages');
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const wrong = (message) => reply(400, { message });
 
 export default async (request) => {
-  if (request.method !== 'POST') return reply(405, { message: 'Use the Pay now button.' });
+  if (request.method !== 'POST') return reply(405, { message: tx('Use the Pay now button.') });
   let order;
   try {
     order = await request.json();
   } catch {
-    return wrong('We could not read your bag. Reload the page and try again.');
+    return wrong(tx('We could not read your bag. Reload the page and try again.'));
   }
   const id = order?.shop;
-  if (!shops.has(id)) return wrong('We could not read your bag. Reload the page and try again.');
+  if (!shops.has(id)) return wrong(tx('We could not read your bag. Reload the page and try again.'));
   // Also for a bag that was open before. The team can still try a payment.
-  if ((await isClosed(id)) && !(await staff(request))) return reply(503, { message: 'This shop is under construction, so orders are paused. Please come back soon.' });
+  if ((await isClosed(id)) && !(await staff(request))) return reply(503, { message: tx('This shop is under construction, so orders are paused. Please come back soon.') });
   const { shop } = shops.get(id);
   const key = process.env.STRIPE_SECRET_KEY?.trim();
-  if (!canPay(shop, key)) return reply(503, { message: 'Online payment is not open yet.' });
+  if (!canPay(shop, key)) return reply(503, { message: tx('Online payment is not open yet.') });
 
   const { lines, subtotal, problem } = price(id, order.lines);
   if (problem) return wrong(problem);
@@ -61,8 +64,8 @@ export default async (request) => {
   }
 
   const delivery = deliveryCents(shop, subtotal);
-  const ways = [[delivery ? 'Delivery' : 'Free delivery', delivery]];
-  if (shop.payment?.pickup === true) ways.push([shop.payment.pickup_label || 'Pickup', 0]);
+  const ways = [[delivery ? tx('Delivery') : tx('Free delivery'), delivery]];
+  if (shop.payment?.pickup === true) ways.push([shop.payment.pickup_label || tx('Pickup'), 0]);
   ways.forEach(([name, amount], n) => {
     const way = `shipping_options[${n}][shipping_rate_data]`;
     form.set(`${way}[type]`, 'fixed_amount');
@@ -118,7 +121,7 @@ export default async (request) => {
   } catch (error) {
     console.error('Stripe could not be reached:', error.message);
   }
-  return reply(502, { message: 'The payment page did not open. Try again in a minute.' });
+  return reply(502, { message: tx('The payment page did not open. Try again in a minute.') });
 };
 
 export const config = { path: '/api/checkout' };

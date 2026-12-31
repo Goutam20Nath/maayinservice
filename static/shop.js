@@ -31,7 +31,7 @@ function toast(text) {
   t.textContent = text;
   const link = document.createElement('a');
   link.href = `${root}/bag/`;
-  link.textContent = 'See bag';
+  link.textContent = tx('See bag');
   t.append(link);
   t.hidden = false;
   clearTimeout(toastTimer);
@@ -50,11 +50,11 @@ const stars = (n) => {
   const s = document.createElement('span');
   s.className = 'stars';
   s.setAttribute('role', 'img');
-  s.setAttribute('aria-label', `${n} out of 5 stars`);
+  s.setAttribute('aria-label', tx('{n} out of 5 stars', { n }));
   s.style.setProperty('--rating', `${(n / 5) * 100}%`);
   return s;
 };
-const reviewCount = (n) => `${n} ${n === 1 ? 'review' : 'reviews'}`;
+const reviewCount = (n) => (n === 1 ? tx('{n} review', { n }) : tx('{n} reviews', { n }));
 async function live(fresh) {
   try {
     const response = await fetch(`/api/shop?shop=${shopId}${fresh ? `&at=${Date.now()}` : ''}`);
@@ -69,7 +69,7 @@ async function live(fresh) {
       const counts = left[c.dataset.ref];
       if (counts && !$('em', c) && !Object.values(counts).some((n) => n > 0)) {
         const gone = document.createElement('em');
-        gone.textContent = 'Sold out';
+        gone.textContent = tx('Sold out');
         $('.card-price', c).append(' ', gone);
       }
     });
@@ -78,7 +78,7 @@ async function live(fresh) {
     if (rating) {
       $('[data-rated] a').replaceChildren(stars(rating.average), ` ${rating.average} (${reviewCount(rating.count)})`);
       $('[data-rated]').hidden = false;
-      $('[data-score]').replaceChildren(stars(rating.average), ` ${rating.average} out of 5, from ${reviewCount(rating.count)}`);
+      $('[data-score]').replaceChildren(stars(rating.average), tx(' {average} out of 5, from {reviews}', { average: rating.average, reviews: reviewCount(rating.count) }));
       $('[data-score]').hidden = false;
     }
     drawLeft();
@@ -105,14 +105,14 @@ function drawLeft() {
         return n > 0 && parts[at] === input.value && picks.every((p, i) => i === at || !p || parts[i] === p);
       });
       input.closest('label').classList.toggle('gone', !fits);
-      input.closest('label').title = fits ? '' : 'Sold out';
+      input.closest('label').title = fits ? '' : tx('Sold out');
     }),
   );
   const whole = picks.every(Boolean);
   const n = whole ? amountLeft(add.dataset.add, picks) : Math.max(0, ...Object.values(counts));
   button.disabled = n < 1;
-  button.textContent = n < 1 ? 'Sold out' : 'Add to bag';
-  $('[data-left]', add).textContent = whole && n > 0 && n <= 5 ? `Only ${n} left` : '';
+  button.textContent = n < 1 ? tx('Sold out') : tx('Add to bag');
+  $('[data-left]', add).textContent = whole && n > 0 && n <= 5 ? tx('Only {n} left', { n }) : '';
 }
 if (add) {
   add.addEventListener('change', drawLeft);
@@ -127,11 +127,11 @@ if (add) {
     const id = add.dataset.add;
     const picks = groups.map((g) => $('input:checked', g).value);
     const same = bag.find((l) => l.id === id && l.picks.join('|') === picks.join('|'));
-    if (same && same.qty >= most(same)) return toast(same.qty >= MOST ? `You can order up to ${MOST} of one item.` : 'All we have left is already in your bag.');
+    if (same && same.qty >= most(same)) return toast(same.qty >= MOST ? tx('You can order up to {n} of one item.', { n: MOST }) : tx('All we have left is already in your bag.'));
     if (same) same.qty += 1;
     else bag.push({ id, picks, qty: 1 });
     save();
-    toast('Added to your bag.');
+    toast(tx('Added to your bag.'));
   });
 }
 
@@ -155,7 +155,7 @@ if (cards) {
       cards.append(c);
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === category));
-    $('[data-count]').textContent = `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`;
+    $('[data-count]').textContent = shown.length === 1 ? tx('{n} product', { n: 1 }) : tx('{n} products', { n: shown.length });
     $('[data-empty]').hidden = shown.length > 0;
   };
   const fromAddress = () => {
@@ -188,7 +188,7 @@ function drawBag() {
   bag = bag.filter((l) => most(l) > 0).map((l) => ({ ...l, qty: Math.min(l.qty, most(l)) }));
   if (JSON.stringify(bag) !== before) {
     save();
-    toast('We have less left than you had in your bag, so we updated it.');
+    toast(tx('We have less left than you had in your bag, so we updated it.'));
   }
   $('[data-bag-empty]').hidden = bag.length > 0;
   $('[data-bag-full]').hidden = bag.length === 0;
@@ -196,14 +196,15 @@ function drawBag() {
   if (delivery) {
     const cents = Math.round(total() * 100);
     const cost = delivery.freeOver && cents >= delivery.freeOver ? 0 : delivery.price;
-    $('[data-delivery]').textContent = cost ? money(cost / 100) : 'Free';
+    $('[data-delivery]').textContent = cost ? money(cost / 100) : tx('Free');
     $('[data-total]').textContent = money((cents + cost) / 100);
   }
   lines.replaceChildren(
     ...bag.map((l, i) => {
       const p = shop[l.id];
       const li = document.createElement('li');
-      li.innerHTML = '<div class="thumb"><img alt=""></div><div class="what"><a></a><span></span></div><div class="sum"></div><div class="qty"><button type="button" data-less>&minus;</button><output></output><button type="button" data-more>+</button><button type="button" class="drop">Remove</button></div>';
+      li.innerHTML = '<div class="thumb"><img alt=""></div><div class="what"><a></a><span></span></div><div class="sum"></div><div class="qty"><button type="button" data-less>&minus;</button><output></output><button type="button" data-more>+</button><button type="button" class="drop"></button></div>';
+      $('.drop', li).textContent = tx('Remove');
       if (p.photo) $('img', li).src = p.photo.includes('images.unsplash.com') ? `${p.photo}&w=240` : p.photo;
       $('.what a', li).textContent = p.name;
       $('.what a', li).href = p.url;
@@ -217,9 +218,9 @@ function drawBag() {
         drawBag();
         (focus && lines.children[i] ? $(focus, lines.children[i]) : $('[data-bag-title]')).focus?.();
       };
-      $('[data-less]', li).setAttribute('aria-label', `One less ${p.name}`);
-      $('[data-more]', li).setAttribute('aria-label', `One more ${p.name}`);
-      $('.drop', li).setAttribute('aria-label', `Remove ${p.name}`);
+      $('[data-less]', li).setAttribute('aria-label', tx('One less {name}', { name: p.name }));
+      $('[data-more]', li).setAttribute('aria-label', tx('One more {name}', { name: p.name }));
+      $('.drop', li).setAttribute('aria-label', tx('Remove {name}', { name: p.name }));
       $('[data-more]', li).disabled = l.qty >= most(l);
       $('[data-less]', li).addEventListener('click', () => change(-1, '[data-less]'));
       $('[data-more]', li).addEventListener('click', () => change(1, '[data-more]'));
@@ -237,7 +238,7 @@ if (pay) {
   const failed = $('[data-form-error]', pay);
   const ready = (yes) => {
     button.disabled = !yes;
-    button.textContent = yes ? 'Pay now' : 'Opening payment page';
+    button.textContent = yes ? tx('Pay now') : tx('Opening payment page');
   };
   // Coming back from Stripe with the browser's Back button.
   addEventListener('pageshow', () => ready(true));
@@ -255,7 +256,7 @@ if (pay) {
       if (answer.url) return location.assign(answer.url);
       failed.textContent = answer.message;
     } catch {
-      failed.textContent = 'The payment page did not open. Check your connection and try again.';
+      failed.textContent = tx('The payment page did not open. Check your connection and try again.');
     }
     failed.hidden = false;
     ready(true);
@@ -285,13 +286,13 @@ if ($('[data-who]') || $('[data-who-sent]')) {
       if (!me && !answer?.email) return;
       const here = $('[data-who]');
       if (here) {
-        if (me) here.append(`Signed in as ${me.name}. This order is saved in `, link(`/account/?from=${shopId}`, 'your account'), '.');
-        else here.append(link(`/account/?back=/${shopId}/bag/`, 'Sign in or create an account'), ' to keep this order and your address for next time. You can also order without one.');
+        if (me) here.append(tx('Signed in as {name}. This order is saved in ', { name: me.name }), link(`/account/?from=${shopId}`, tx('your account')), '.');
+        else here.append(link(`/account/?back=/${shopId}/bag/`, tx('Sign in or create an account')), tx(' to keep this order and your address for next time. You can also order without one.'));
         here.hidden = false;
       }
       const sent = $('[data-who-sent]');
-      if (me) sent.append('Follow it under ', link(`/account/?from=${shopId}`, 'your orders'), '.');
-      else sent.append(link(`/account/?from=${shopId}#join`, 'Create an account'), ' with the same email address to follow this order.');
+      if (me) sent.append(tx('Follow it under '), link(`/account/?from=${shopId}`, tx('your orders')), '.');
+      else sent.append(link(`/account/?from=${shopId}#join`, tx('Create an account')), tx(' with the same email address to follow this order.'));
       sent.hidden = false;
       const fields = me && $('form.order:not([data-pay])');
       if (fields) {
@@ -312,13 +313,13 @@ if (form) {
   };
   const goodEmail = (v) => v.length <= 254 && /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/i.test(v);
   const checks = {
-    name: (v) => (v ? '' : 'Enter your name.'),
-    phone: (v) => (usDigits(v) ? '' : 'Enter a 10-digit US phone number, such as (215) 555-0123.'),
-    email: (v) => (goodEmail(v) ? '' : 'Enter an email address, such as name@example.com.'),
-    address: (v) => (v ? '' : 'Enter your street address.'),
-    city: (v) => (v ? '' : 'Enter your city.'),
-    state: (v) => (/^[a-z .]{2,20}$/i.test(v) ? '' : 'Enter your state.'),
-    zip: (v) => (/^\d{5}(-\d{4})?$/.test(v) ? '' : 'Enter a 5-digit ZIP code.'),
+    name: (v) => (v ? '' : tx('Enter your name.')),
+    phone: (v) => (usDigits(v) ? '' : tx('Enter a 10-digit US phone number, such as (215) 555-0123.')),
+    email: (v) => (goodEmail(v) ? '' : tx('Enter an email address, such as name@example.com.')),
+    address: (v) => (v ? '' : tx('Enter your street address.')),
+    city: (v) => (v ? '' : tx('Enter your city.')),
+    state: (v) => (/^[a-z .]{2,20}$/i.test(v) ? '' : tx('Enter your state.')),
+    zip: (v) => (/^\d{5}(-\d{4})?$/.test(v) ? '' : tx('Enter a 5-digit ZIP code.')),
   };
   const check = (id) => {
     const input = document.getElementById(id);
@@ -359,7 +360,7 @@ if (form) {
     // The bag may have been open since before the shop was closed.
     const paused = await fetch('/api/closed', { cache: 'no-store' }).then((r) => r.json()).then((a) => a.closed.includes(shopId)).catch(() => false);
     if (paused) {
-      failed.textContent = 'This shop is under construction, so orders are paused. Please come back soon.';
+      failed.textContent = tx('This shop is under construction, so orders are paused. Please come back soon.');
       failed.hidden = false;
       button.disabled = false;
       return;
@@ -418,7 +419,7 @@ if (reviews) {
           name.textContent = r.name;
           head.append(stars(r.rating), name, ` ${new Date(r.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`);
           li.append(head);
-          for (const [words, style] of [[r.text, 'words'], [r.reply && `Our reply: ${r.reply}`, 'answer']]) {
+          for (const [words, style] of [[r.text, 'words'], [r.reply && tx('Our reply: {reply}', { reply: r.reply }), 'answer']]) {
             if (!words) continue;
             const p = document.createElement('p');
             p.className = style;
@@ -452,13 +453,13 @@ if (reviews) {
       failed.textContent = text;
       failed.hidden = false;
     };
-    if (!data.rating) return say('Choose from 1 to 5 stars.');
-    if (!key && !(data.order.trim() && data.email.trim())) return say('Enter your order number and email address, so we know you bought this.');
+    if (!data.rating) return say(tx('Choose from 1 to 5 stars.'));
+    if (!key && !(data.order.trim() && data.email.trim())) return say(tx('Enter your order number and email address, so we know you bought this.'));
     const button = $('[type="submit"]', box);
     button.disabled = true;
     try {
       const response = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: shopId, product, ...data, key, rating: Number(data.rating) }) });
-      if (!response.ok) return say((await response.json().catch(() => ({}))).message || 'Your review was not posted. Try again in a minute.');
+      if (!response.ok) return say((await response.json().catch(() => ({}))).message || tx('Your review was not posted. Try again in a minute.'));
       box.hidden = true;
       $('[data-review-thanks]').hidden = false;
       $('[data-review-thanks]').focus();
@@ -466,7 +467,7 @@ if (reviews) {
       drawReviews(true);
       live(true);
     } catch {
-      say('Your review was not posted. Check your connection and try again.');
+      say(tx('Your review was not posted. Check your connection and try again.'));
     } finally {
       button.disabled = false;
     }
