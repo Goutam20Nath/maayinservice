@@ -1,5 +1,6 @@
 // The jobs one vendor may see, and that vendor's own quotes.
 import { reply, signedOut } from '../lib/accounts.mjs';
+import { isGoods, kindOf } from '../../vendor-fields.mjs';
 import * as vendors from '../lib/vendors.mjs';
 import { mailAnswer, mailNotChosen, mailQuote } from '../lib/mail.mjs';
 
@@ -23,7 +24,7 @@ export default async (request) => {
 
   if (body.action === 'quote') {
     if (!vendors.isOpen(j) || !(mine || vendors.meantFor(j, me))) return closed();
-    const { q, problem } = vendors.cleanQuote(body.quote);
+    const { q, problem } = vendors.cleanQuote(body.quote, isGoods(kindOf(me)));
     if (problem) return reply(400, { message: problem });
     if (q.file && q.file !== mine?.file) {
       const file = await vendors.files().getMetadata(q.file);

@@ -1,12 +1,14 @@
 // Vendors, the jobs they can quote for, and their quotes. A quote leaves here only for its own vendor or for an owner.
 import page from '../../content/vendors.json' with { type: 'json' };
-import { accounts, text } from './accounts.mjs';
+import { randomBytes } from 'node:crypto';
+import { DOCS, FIELDS, clean, goesTo, upgrade } from '../../vendor-fields.mjs';
+import { accounts, hash, text } from './accounts.mjs';
 import { all, open, revise } from './blobs.mjs';
 
 export const { get, everyone, insert, change, drop, newLink, byLink, setPassword, check, begin, end, who: account } = accounts('vendors', '__Host-vendor');
 export const taking = () => page.accept !== false;
-export const TRADES = (page.trades ?? []).filter(Boolean);
-export const KINDS = ['general', 'contractor', 'subcontractor', 'supplier'];
+export const LISTS = Object.fromEntries(['trades', 'supplies', 'goods'].map((k) => [k, (page[k] ?? []).filter(Boolean)]));
+const TRADES = [...new Set(Object.values(LISTS).flat())];
 export const JOB = /^J-\d{4}-\d{3,6}$/;
 export const FILE = /^[0-9a-f]{32}$/;
 const bids = () => open('bids');
@@ -25,41 +27,56 @@ const whole = (v, most) => (Number.isInteger(Number(v)) && Number(v) >= 0 ? Math
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
 /* ---------- what a vendor tells about themselves ---------- */
-export function profile(v, before) {
-  const website = text(v?.website, 200);
-  const p = {
-    company: text(v?.company, 120),
-    name: text(v?.name, 80),
-    phone: text(v?.phone, 40),
-    kinds: list(v?.kinds, KINDS),
-    // A trade that was renamed later stays on the vendor until they change it.
-    trades: list(v?.trades, [...new Set([...TRADES, ...(before?.trades ?? [])])]),
-    area: text(v?.area, 300),
-    years: whole(v?.years, 100),
-    registration: text(v?.registration, 60),
-    insured: v?.insured === 'yes' ? 'yes' : 'no',
-    insuredUntil: v?.insured === 'yes' ? date(v?.insuredUntil) : '',
-    website: /^https?:\/\/[^\s"<>]+$/i.test(website) ? website : /^[\w-]+(\.[\w-]+)+(\/[^\s"<>]*)?$/.test(website) ? `https://${website}` : '',
-    about: text(v?.about, 1500),
-  };
-  const problem = !p.company ? 'Add your company name.' : !p.name ? 'Add the name of the person we can contact.' : p.phone.replace(/\D/g, '').length < 10 ? 'Add a phone number with area code.' : !p.kinds.length ? 'Choose what kind of vendor you are.' : !p.trades.length ? 'Choose at least one trade.' : '';
-  return { p, problem };
-}
+export const profile = (v, before) => clean(v, LISTS, before);
 /** What vendors see of their own account. Our notes about them stay with us. */
-export const own = (v) => Object.fromEntries(['id', 'email', 'company', 'name', 'phone', 'kinds', 'trades', 'area', 'years', 'registration', 'insured', 'insuredUntil', 'website', 'about', 'certificate'].map((k) => [k, v[k]]));
+export const own = (old) => {
+  const v = upgrade(old);
+  return Object.fromEntries([...new Set(['id', 'email', 'kinds', 'docs', ...FIELDS.map((f) => f.key)])].map((k) => [k, v[k]]));
+};
 export const forOwner = (v) => ({ ...own(v), status: v.status, notes: v.notes ?? '', ready: !!v.password, lastSeen: v.lastSeen, createdAt: v.createdAt });
+
+const docType = (v) => (Object.hasOwn(DOCS, v ?? '') ? v : 'other');
+/** Papers of an account: only files that this vendor sent. */
+export async function papers(vendor, wanted) {
+  const old = upgrade(vendor).docs;
+  const kept = [];
+  for (const d of (Array.isArray(wanted) ? wanted : old).slice(0, 20)) {
+    const known = old.find((x) => x.id === d?.id);
+    if (known) kept.push({ ...known, type: docType(d.type) });
+    else {
+      const file = FILE.test(d?.id ?? '') && (await files().getMetadata(d.id));
+      if (file && file.metadata.by === vendor.id) kept.push({ type: docType(d.type), id: d.id, name: file.metadata.name, at: new Date().toISOString() });
+    }
+  }
+  return kept;
+}
+
+/* Someone who has just registered may send a few papers, for one hour. */
+export const uploadKey = () => randomBytes(24).toString('base64url');
+export const keepKey = (key) => ({ hash: hash(key), until: Date.now() + 36e5 });
+/** Gives the id of the vendor whose key this is, or nothing. */
+export async function byUpload(key) {
+  const [id, secret] = String(key ?? '').split('.');
+  const vendor = await get(id);
+  return vendor?.upload && vendor.upload.until > Date.now() && vendor.upload.hash === hash(secret ?? '') && (vendor.docs?.length ?? 0) < 10 ? vendor : null;
+}
+export const addPaper = (id, d) => change(id, (v) => ((v.docs?.length ?? 0) < 10 ? void (v.docs = [...(v.docs ?? []), { type: docType(d.type), id: d.id, name: d.name, at: new Date().toISOString() }]) : false));
 
 /* ---------- jobs ---------- */
 export const jobs = () => all(bids(), 'job/');
 export const job = (id) => (JOB.test(id ?? '') ? bids().get(`job/${id}`, { type: 'json' }) : null);
 export const isOpen = (j) => j.status === 'open' && !j.closed && today() <= j.deadline;
 
+const ids = (v) => (Array.isArray(v) ? v : []).filter((x) => /^[0-9a-f]{24}$/.test(x)).slice(0, 500);
+const needsMaterials = (j) => j.trades.some((t) => LISTS.trades.includes(t) || LISTS.supplies.includes(t));
 export function cleanJob(v) {
   const j = {
     title: text(v?.title, 140),
     trades: list(v?.trades, TRADES),
     audience: ['trade', 'all', 'picked'].includes(v?.audience) ? v.audience : 'trade',
-    picked: Array.isArray(v?.picked) ? v.picked.filter((x) => /^[0-9a-f]{24}$/.test(x)).slice(0, 200) : [],
+    picked: ids(v?.picked),
+    skip: ids(v?.skip),
+    extra: ids(v?.extra),
     property: text(v?.property, 80),
     where: ['inside', 'outside', 'both'].includes(v?.where) ? v.where : '',
     rooms: text(v?.rooms, 80),
@@ -68,7 +85,8 @@ export function cleanJob(v) {
     area: text(v?.area, 120),
     description: text(v?.description, 5000),
     details: (Array.isArray(v?.details) ? v.details : []).slice(0, 40).map((d) => ({ label: text(d?.label, 80), value: text(d?.value, 500) })).filter((d) => d.label && d.value),
-    materials: ['vendor', 'us', 'either'].includes(v?.materials) ? v.materials : 'either',
+    // Who brings the materials only matters when there is work to do.
+    materials: !list(v?.trades, LISTS.trades).length ? '' : ['vendor', 'us', 'either'].includes(v?.materials) ? v.materials : 'either',
     start: date(v?.start),
     finish: date(v?.finish),
     deadline: date(v?.deadline),
@@ -81,11 +99,14 @@ export function cleanJob(v) {
     notes: text(v?.notes, 3000),
     ticket: /^T-\d{4}-\d{3,6}$/.test(v?.ticket ?? '') ? v.ticket : '',
   };
+  // Requests for shop products only have no materials to pay for.
+  j.pays = needsMaterials(j) && ['client', 'us', 'vendor', 'other'].includes(v?.pays) ? v.pays : '';
+  j.paysOther = j.pays === 'other' ? text(v?.paysOther, 200) : '';
   return j;
 }
 /** Everything vendors can see. A change here after the job went out is marked on older quotes. */
-export const PUBLIC = ['title', 'trades', 'property', 'where', 'rooms', 'size', 'floors', 'area', 'description', 'details', 'materials', 'start', 'finish', 'deadline', 'visit', 'photos'];
-export const unready = (j) => (!j.title ? 'Give the job a title.' : !j.trades.length ? 'Choose at least one trade.' : !j.description ? 'Describe the work.' : !j.deadline ? 'Choose the last day for quotes.' : j.deadline < today() ? 'The last day for quotes is in the past.' : j.audience === 'picked' && !j.picked.length ? 'Choose the vendors who get this job.' : '');
+export const PUBLIC = ['title', 'trades', 'property', 'where', 'rooms', 'size', 'floors', 'area', 'description', 'details', 'materials', 'pays', 'paysOther', 'start', 'finish', 'deadline', 'visit', 'photos'];
+export const unready = (j) => (!j.title ? 'Give the job a title.' : !j.trades.length ? 'Choose at least one trade.' : !j.description ? 'Describe the work.' : needsMaterials(j) && !j.pays ? 'Choose who pays for the materials.' : j.pays === 'other' && !j.paysOther ? 'Write who pays for the materials.' : !j.deadline ? 'Choose the last day for quotes.' : j.deadline < today() ? 'The last day for quotes is in the past.' : j.audience === 'picked' && !j.picked.length ? 'Choose the vendors who get this job.' : '');
 
 export async function addJob(v) {
   const store = bids();
@@ -114,7 +135,7 @@ export async function changeJob(id, make) {
 export const dropJob = (id) => bids().delete(`job/${id}`);
 
 /** Whether a job is meant for this vendor. */
-export const meantFor = (j, v) => v.status === 'approved' && (j.audience === 'all' || (j.audience === 'picked' ? j.picked.includes(v.id) : v.trades.some((t) => j.trades.includes(t))));
+export const meantFor = goesTo;
 export const canSee = (j, v, quote) => j.status !== 'draft' && (!!quote || j.chosen === v.id || (isOpen(j) && meantFor(j, v)));
 
 /** A job as one vendor sees it. Nothing here gives away other vendors, other quotes or how many there are. */
@@ -136,14 +157,16 @@ export function forVendor(j, v, quote) {
 export const quotes = (jobId = '') => all(bids(), jobId ? `quote/${jobId}/` : 'quote/');
 export const quote = (jobId, vendorId) => bids().get(`quote/${jobId}/${vendorId}`, { type: 'json' });
 const forQuoter = ({ history, seen, ourNote, vendor, ...rest }) => rest;
-export function cleanQuote(v) {
-  const includes = ['all', 'some', 'none'].includes(v?.includes) ? v.includes : '';
+/** Suppliers and sellers give a price for the goods and one for delivery. Others for labor and materials. */
+export function cleanQuote(v, goods) {
+  const includes = goods ? 'all' : ['all', 'some', 'none'].includes(v?.includes) ? v.includes : '';
   const q = {
     labor: amount(v?.labor),
     includes,
     materials: includes === 'none' ? 0 : amount(v?.materials),
     days: whole(v?.days, 2000),
-    start: date(v?.start),
+    start: goods ? '' : date(v?.start),
+    goods,
     crew: whole(v?.crew, 500),
     included: text(v?.included, 2000),
     excluded: text(v?.excluded, 2000),
@@ -153,7 +176,7 @@ export function cleanQuote(v) {
     file: FILE.test(v?.file ?? '') ? v.file : '',
   };
   q.total = Math.round((q.labor + q.materials) * 100) / 100;
-  return { q, problem: !(q.total > 0) ? 'Enter your price.' : !includes ? 'Tell us whether materials are included.' : !q.days ? 'Enter how many days the work takes.' : !q.start ? 'Choose the first day you can start.' : '' };
+  return { q, problem: !(q.total > 0) ? 'Enter your price.' : !includes ? 'Tell us whether materials are included.' : !q.days ? (goods ? 'Enter how many days until delivery.' : 'Enter how many days the work takes.') : !q.start && !goods ? 'Choose the first day you can start.' : '' };
 }
 export async function saveQuote(j, v, q) {
   const now = new Date().toISOString();

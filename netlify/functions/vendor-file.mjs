@@ -9,12 +9,16 @@ const kind = (b) => (b.subarray(0, 5).toString('latin1') === '%PDF-' ? 'applicat
 export default async (request) => {
   const query = new URL(request.url).searchParams;
   const [owner, vendor] = await Promise.all([admin(request).then((u) => u?.owner && u), vendors.who(request)]);
-  if (!owner && !vendor) return signedOut();
+  const fresh = request.method === 'POST' && query.get('for') === 'registration';
+  if (!owner && !vendor && !fresh) return signedOut();
 
   if (request.method === 'POST') {
     if (!fromUs(request)) return signedOut();
+    const joining = fresh && (await vendors.byUpload(query.get('key')));
+    // The same answer as when it works, so nobody can find out which addresses are known.
+    if (fresh && !joining) return reply(200, { id: '', name: '' });
     // Someone signed in to both is asked which side the file is for.
-    const by = query.get('for') === 'job' ? (owner ? 'owner' : '') : vendor?.id;
+    const by = joining ? joining.id : query.get('for') === 'job' ? (owner ? 'owner' : '') : vendor?.id;
     if (!by) return reply(403, { message: 'You cannot add files here.' });
     const bytes = Buffer.from(await request.arrayBuffer());
     const type = kind(bytes);
@@ -23,6 +27,7 @@ export default async (request) => {
     const id = randomBytes(16).toString('hex');
     const name = (query.get('name') ?? '').replace(/[^\p{L}\p{N} ._()-]/gu, '').trim().slice(-80) || 'file';
     await vendors.files().set(id, new Uint8Array(bytes).buffer, { metadata: { by, type, name } });
+    if (joining) await vendors.addPaper(joining.id, { type: query.get('type'), id, name });
     return reply(200, { id, name });
   }
   if (request.method !== 'GET') return reply(405, { message: 'Not supported.' });

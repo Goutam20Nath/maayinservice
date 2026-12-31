@@ -1,5 +1,5 @@
 // Vendors: registering, signing in and keeping their own details up to date.
-import { cleanEmail, fromUs, reply, signedOut, weak } from '../lib/accounts.mjs';
+import { cleanEmail, fromUs, idOf, reply, signedOut, weak } from '../lib/accounts.mjs';
 import * as vendors from '../lib/vendors.mjs';
 import { mailReady, mailVendorLink, mailVendorNew, mailVendorReceived } from '../lib/mail.mjs';
 import { mayMail } from '../lib/limit.mjs';
@@ -8,7 +8,7 @@ const old = () => reply(404, { message: 'This link has been used or is too old. 
 export default async (request) => {
   if (request.method === 'GET') {
     const vendor = await vendors.who(request);
-    return reply(200, { vendor: vendor && vendors.own(vendor), trades: vendors.TRADES, email: mailReady() });
+    return reply(200, { vendor: vendor && vendors.own(vendor), lists: vendors.LISTS, email: mailReady() });
   }
   if (request.method !== 'POST' || !fromUs(request)) return reply(405, { message: 'Open our website to do this.' });
   const body = (await request.json().catch(() => null)) ?? {};
@@ -17,15 +17,17 @@ export default async (request) => {
   switch (body.action) {
     case 'register': {
       if (!vendors.taking()) return reply(403, { message: 'We are not taking new vendors at the moment.' });
-      if (body.fax) return reply(200, {}); // a field people do not see, filled in by robots
+      if (body.fax) return reply(200, { upload: '' }); // a field people do not see, filled in by robots
       const email = cleanEmail(body.email);
-      const { p, problem } = vendors.profile(body);
-      if (problem) return reply(400, { message: problem });
-      if (!email) return reply(400, { message: 'Add your full email address.' });
-      const vendor = await vendors.insert(email, { ...p, status: 'pending', notes: '', certificate: null });
+      const { p, problem, key } = vendors.profile(body);
+      if (problem) return reply(400, { message: problem, key });
+      if (!email) return reply(400, { message: 'Add your full email address.', key: 'email' });
+      if (body.agree !== true) return reply(400, { message: 'Tick the box to confirm that your answers are true.', key: 'agree' });
+      const upload = vendors.uploadKey();
+      const vendor = await vendors.insert(email, { ...p, status: 'pending', notes: '', docs: [], agreedAt: new Date().toISOString(), upload: vendors.keepKey(upload) });
       // The answer is the same for an address that is known, so nobody can find out who our vendors are.
       if (vendor) await Promise.all([mailVendorNew(vendor), mayMail(email).then((ok) => ok && mailVendorReceived(vendor))]);
-      return reply(200, {});
+      return reply(200, { upload: `${idOf(email)}.${upload}` });
     }
     case 'in': {
       const vendor = await vendors.check(cleanEmail(body.email), body.password);
@@ -55,15 +57,11 @@ export default async (request) => {
   const vendor = await vendors.who(request);
   if (!vendor) return signedOut();
   if (body.action === 'profile') {
-    const { p, problem } = vendors.profile(body, vendor);
-    if (problem) return reply(400, { message: problem });
-    let certificate = vendor.certificate;
-    if (vendors.FILE.test(body.certificate?.id ?? '') && body.certificate.id !== certificate?.id) {
-      const file = await vendors.files().getMetadata(body.certificate.id);
-      if (file?.metadata.by !== vendor.id) return reply(400, { message: 'The certificate could not be saved. Add it again.' });
-      certificate = { id: body.certificate.id, name: file.metadata.name, at: new Date().toISOString() };
-    }
-    return reply(200, { vendor: vendors.own(await vendors.change(vendor.id, (v) => void Object.assign(v, p, { certificate }))) });
+    // How someone works with us was checked when they were approved, so only we can change that.
+    const { p, problem, key } = vendors.profile({ ...body, kinds: vendor.kinds }, vendor);
+    if (problem) return reply(400, { message: problem, key });
+    const docs = await vendors.papers(vendor, body.docs);
+    return reply(200, { vendor: vendors.own(await vendors.change(vendor.id, (v) => void Object.assign(v, p, { docs }))) });
   }
   if (body.action === 'password') {
     if (!(await vendors.check(vendor.email, body.old))) return reply(403, { message: 'Your current password is not right.' });

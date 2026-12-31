@@ -4162,24 +4162,39 @@
     }
    },
    {
-    "name": "privacy",
-    "label": "About keeping quotes private",
-    "widget": "text"
-   },
-   {
     "name": "closed",
     "label": "Text when you take no new vendors",
     "widget": "text"
    },
    {
     "name": "trades",
-    "label": "Trades",
+    "label": "Trades for contractors",
     "widget": "list",
     "field": {
      "name": "trade",
      "widget": "string"
     },
-    "hint": "Vendors choose from this list, and jobs go to the vendors of the same trade. If you rename a trade, vendors who chose the old name must choose it again."
+    "hint": "Jobs go to the vendors who chose the same trade. If you rename one, vendors who chose the old name must choose it again."
+   },
+   {
+    "name": "supplies",
+    "label": "What suppliers can choose",
+    "widget": "list",
+    "field": {
+     "name": "supply",
+     "widget": "string"
+    },
+    "hint": "If you rename one, vendors who chose the old name must choose it again."
+   },
+   {
+    "name": "goods",
+    "label": "What sellers can choose",
+    "widget": "list",
+    "field": {
+     "name": "good",
+     "widget": "string"
+    },
+    "hint": "If you rename one, vendors who chose the old name must choose it again."
    }
   ]
  }

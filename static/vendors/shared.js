@@ -1,9 +1,9 @@
 // Words and small pieces used by the vendor area and by the admin page.
 import { h, money } from '/admin/dom.js';
 
-export const KINDS = { general: 'General contractor', contractor: 'Contractor', subcontractor: 'Subcontractor', supplier: 'Supplier' };
 export const WHERE = { inside: 'Inside', outside: 'Outside', both: 'Inside and outside' };
 export const MATERIALS = { vendor: 'You supply the materials', us: 'We supply the materials', either: 'You can include materials or not' };
+export const PAYS = { client: 'The client', us: 'We do', vendor: 'The vendor', other: 'Someone else' };
 export const INCLUDES = { all: 'All materials included', some: 'Some materials included', none: 'No materials included' };
 export const nice = (date, year = true) => (date ? new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(year && { year: 'numeric' }) }) : '');
 export const stamp = (at) => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -21,6 +21,7 @@ export function facts(j, forUs) {
     ['Floors', j.floors],
     ...j.details.map((d) => [d.label, d.value]),
     ['Materials', forUs ? { vendor: 'Vendor supplies them', us: 'We supply them', either: 'Vendor may include them or not' }[j.materials] : MATERIALS[j.materials]],
+    ['Who pays for materials', j.pays === 'other' ? j.paysOther : j.pays === 'us' ? (forUs ? 'We do' : 'Maayin') : j.pays === 'vendor' ? (forUs ? 'The vendor' : 'You do. Include them in your price.') : PAYS[j.pays]],
     ['Preferred start', nice(j.start)],
     ['Finished by', nice(j.finish)],
     ['Seeing the place', j.visit],
@@ -36,11 +37,9 @@ export const quoteFacts = (q) =>
     'dl',
     { class: 'facts-list' },
     [
-      ['Labor', money(q.labor)],
-      ['Materials', q.includes === 'none' ? 'Not included' : `${money(q.materials)}. ${INCLUDES[q.includes]}.`],
-      ['Time needed', days(q.days)],
-      ['Can start', nice(q.start)],
-      ['People on the job', q.crew || ''],
+      ...(q.goods
+        ? [['Goods', money(q.materials)], ['Delivery', q.labor ? money(q.labor) : 'Free or none'], ['Delivered in', days(q.days)]]
+        : [['Labor', money(q.labor)], ['Materials', q.includes === 'none' ? 'Not included' : `${money(q.materials)}. ${INCLUDES[q.includes]}.`], ['Time needed', days(q.days)], ['Can start', nice(q.start)], ['People on the job', q.crew || '']]),
       ['Included', q.included],
       ['Not included', q.excluded],
       ['Warranty', q.warranty],

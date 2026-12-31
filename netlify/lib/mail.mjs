@@ -2,6 +2,7 @@
 import settings from '../../content/settings.json' with { type: 'json' };
 import improvement from '../../content/improvement.json' with { type: 'json' };
 import interior from '../../content/interior.json' with { type: 'json' };
+import { KINDS } from '../../vendor-fields.mjs';
 import baby from '../../content/baby.json' with { type: 'json' };
 import bazaar from '../../content/bazaar.json' with { type: 'json' };
 import pets from '../../content/pets.json' with { type: 'json' };
@@ -162,15 +163,15 @@ const toUs = (mail) => (settings.email ? send({ to: settings.email, from: compan
 
 export const mailVendorReceived = (v) =>
   send({ to: v.email, from: company(), subject: 'We received your vendor registration', lines: [firstLine(v.name), 'Thank you for registering as a vendor. We look at every registration ourselves. When yours is approved, you get an email with a link to choose a password.', 'If you did not register with us, you can ignore this email.'], key: `vendor-${v.id}-received` });
-export const mailVendorNew = (v) => toUs({ subject: 'New vendor registration', lines: [`${v.company} would like to work with you.`, `Trades: ${v.trades.join(', ')}`], link: `${base()}/admin/#vendors/${v.id}`, button: 'Look at the registration', key: `vendor-${v.id}-new` });
+export const mailVendorNew = (v) => toUs({ subject: 'New vendor registration', lines: [`${v.company} would like to work with you as a ${KINDS[v.kinds[0]].name.toLowerCase()}.`, v.trades.join(', ')], link: `${base()}/admin/#vendors/${v.id}`, button: 'Look at the registration', key: `vendor-${v.id}-new` });
 export const mailVendorLink = (v, link, forgot = false) =>
-  send({ to: v.email, from: company(), subject: forgot ? 'Choose a new password' : 'You are approved as a vendor', lines: [firstLine(v.name), forgot ? 'Someone, most likely you, asked for a new password for the vendor area.' : 'Welcome. Choose a password to open the vendor area. There you see jobs that fit your trade and send your quotes.', 'The link works once and for 7 days.'], link: `${area()}#welcome=${link}`, button: 'Choose a password', key: `vendor-link-${v.id}-${Date.now()}` });
+  send({ to: v.email, from: company(), subject: forgot ? 'Choose a new password' : 'You are approved as a vendor', lines: [firstLine(v.name), forgot ? 'Someone, most likely you, asked for a new password for the vendor area.' : 'Welcome. Choose a password to open the vendor area. There you see requests that fit what you do, send your quotes, and keep your insurance papers up to date.', 'The link works once and for 7 days.'], link: `${area()}#welcome=${link}`, button: 'Choose a password', key: `vendor-link-${v.id}-${Date.now()}` });
 
 /** A new or changed job, to every vendor it is meant for. */
 export const mailJob = (j, vendors, changed) =>
   sendMany(
     vendors.map((v) => ({ to: v.email, from: company(), subject: changed ? `Job details changed: ${j.title}` : `New job: ${j.title}`, lines: [firstLine(v.name), changed ? `The details of ${j.id}, ${j.title}, have changed. Check whether your quote still fits.` : `There is a new job for ${j.trades.join(', ')}.`, [j.title, j.area].filter(Boolean).join('\n'), `Send your quote by ${nice(j.deadline)}. Only we see it. Other vendors do not.`], link: `${area()}#${j.id}`, button: 'See the job' })),
-    `${j.id}-${j.rev}`,
+    `${j.id}-${j.rev}-${changed ? 'changed' : 'new'}`,
   );
 // The price stays out of the email, so it can only be read in the admin page.
 export const mailQuote = (j, v, again) => toUs({ subject: `${again ? 'Changed quote' : 'New quote'} for ${j.id}`, lines: [`${v.company} ${again ? 'changed their quote' : 'sent a quote'} for ${j.title}.`, 'Sign in to see it.'], link: `${base()}/admin/#vendors/${j.id}`, button: 'See the quotes', key: `${j.id}-${v.id}-${Date.now()}` });

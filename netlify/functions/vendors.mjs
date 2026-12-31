@@ -11,7 +11,7 @@ export default async (request) => {
   if (!me.owner) return notAllowed();
   if (request.method === 'GET') {
     const [people, jobs, quotes] = await Promise.all([vendors.everyone(), vendors.jobs(), vendors.quotes()]);
-    return reply(200, { vendors: people.map(vendors.forOwner), jobs: jobs.map((j) => ({ ...j, taking: vendors.isOpen(j) })), quotes, trades: vendors.TRADES, today: vendors.today(), email: mailReady() });
+    return reply(200, { vendors: people.map(vendors.forOwner), jobs: jobs.map((j) => ({ ...j, taking: vendors.isOpen(j) })), quotes, lists: vendors.LISTS, today: vendors.today(), email: mailReady() });
   }
   if (request.method !== 'POST') return wrong('Not supported.', 405);
   const body = (await request.json().catch(() => null)) ?? {};
@@ -50,6 +50,7 @@ export default async (request) => {
       if (!next.title) return wrong('Give the job a title.');
       if (!body.id) return reply(200, { job: await vendors.addJob(next) });
       let changed = false;
+      let before = null;
       const result = await vendors.changeJob(body.id, (j) => {
         if (stale(j)) return stale(j);
         if (j.status !== 'draft' && vendors.unready({ ...next, deadline: next.deadline === j.deadline ? '9999-01-01' : next.deadline })) return vendors.unready(next);
@@ -57,17 +58,23 @@ export default async (request) => {
           // Once someone is chosen, only the parts for that vendor and for ourselves can change.
           return void Object.assign(j, { address: next.address, handover: next.handover, notes: next.notes });
         }
+        before = structuredClone(j);
         changed = j.status === 'open' && vendors.PUBLIC.some((k) => JSON.stringify(j[k]) !== JSON.stringify(next[k]));
         if (j.status === 'open' && next.deadline !== j.deadline) j.closed = false;
         Object.assign(j, next);
         if (changed) j.changedAt = new Date().toISOString();
       });
       let mail = '';
-      if (!result.problem && changed && body.notify === true) {
-        const to = (await vendors.everyone()).filter((v) => vendors.meantFor(result.job, v));
-        if (to.length) mail = await mailJob(result.job, to, true);
+      let added = [];
+      if (!result.problem && vendors.isOpen(result.job)) {
+        const now = (await vendors.everyone()).filter((v) => vendors.meantFor(result.job, v));
+        // For someone who was just added this is a new job, not a changed one.
+        added = now.filter((v) => !vendors.meantFor(before, v));
+        const knew = now.filter((v) => !added.includes(v));
+        if (added.length) mail = await mailJob(result.job, added, false);
+        if (changed && body.notify === true && knew.length) mail = await mailJob(result.job, knew, true);
       }
-      return done(result, { mail });
+      return done(result, { mail, added: added.length });
     }
     case 'open': {
       const result = await vendors.changeJob(body.id, (j) => {

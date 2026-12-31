@@ -2,14 +2,16 @@
 import { confirmBox, field, h, money, readMoney, say } from '/admin/dom.js';
 import { Problem, api, ask } from '/admin/ask.js';
 import { link, password, screen } from '/admin/sign-in.js';
-import { INCLUDES, KINDS, days, facts, nice, quoteFacts, stamp } from './shared.js';
+import { KINDS, clean, isGoods, kindOf } from './fields.js';
+import { goTo, papers, questions } from './form.js';
+import { INCLUDES, days, facts, nice, quoteFacts, stamp } from './shared.js';
 
 const app = document.querySelector('#app');
 const account = (body) => api('', 'POST', body, '/api/vendor');
 const send = (body) => api('', 'POST', body, '/api/vendor-jobs');
 const STATE = { open: ['Open for quotes', 'sent'], closed: ['Being reviewed', ''], chosen: ['You were chosen', 'low'], accepted: ['Your job', 'paid'], done: ['Finished', 'paid'], lost: ['Another vendor was chosen', ''], cancelled: ['Cancelled', ''] };
 let me = null;
-let trades = [];
+let lists = {};
 let mailing = false;
 let unsaved = '';
 const failed = (error) => {
@@ -46,7 +48,7 @@ function list(jobs, wanted) {
     h('div', { class: 'title' }, h('h1', {}, 'Jobs')),
     /^J-/.test(wanted) && h('p', { class: 'warning' }, 'That job is not available any more.'),
     group('You were chosen', won),
-    group('Open for quotes', jobs.filter((j) => j.state === 'open'), `No open jobs for your trades right now.${mailing ? ' We email you when there is one.' : ' Look here again soon.'}`),
+    group('Open for quotes', jobs.filter((j) => j.state === 'open'), `${kindOf(me) === 'seller' ? 'No requests for your products right now. We contact you about selling in our shops.' : 'No open jobs for you right now.'}${mailing ? ' We email you when there is one.' : ' Look here again soon.'}`),
     group('Waiting for our decision', jobs.filter((j) => j.state === 'closed')),
     group('Earlier', jobs.filter((j) => ['done', 'lost', 'cancelled'].includes(j.state))),
   ];
@@ -71,14 +73,15 @@ function job(j) {
     h('p', { class: 'owed' }, `${j.id}. ${j.trades.join(', ')}.`, j.state === 'open' && ` Send your quote by ${nice(j.deadline)}.`),
     j.state === 'chosen' && h('section', { class: 'form invited' }, h('h2', {}, 'We would like you to do this job'), h('p', {}, `Your quote was ${money(q.total)} for ${days(q.days)}. Do you accept?`), h('div', { class: 'row' }, h('button', { class: 'main', type: 'button', onclick: () => answer('accept') }, 'Accept job'), h('button', { type: 'button', onclick: () => answer('decline') }, 'Decline'))),
     (j.address || j.handover) && h('section', { class: 'form invited' }, h('h2', {}, 'For you only'), j.address && h('p', { class: 'long' }, h('strong', {}, 'Address'), h('br'), j.address), j.handover && h('p', { class: 'long' }, j.handover)),
-    h('div', { class: 'desk' }, h('section', { class: 'form' }, h('h2', {}, 'The work'), facts(j)), j.state === 'open' ? quoteForm(j) : q ? h('section', { class: 'form' }, h('h2', {}, 'Your quote'), h('p', { class: 'total' }, money(q.total)), quoteFacts(q)) : ''),
+    h('div', { class: 'desk' }, h('section', { class: 'form' }, h('h2', {}, 'Details'), facts(j)), j.state === 'open' ? quoteForm(j) : q ? h('section', { class: 'form' }, h('h2', {}, 'Your quote'), h('p', { class: 'total' }, money(q.total)), quoteFacts(q)) : ''),
   ];
 }
 
 /* ---------- the quote ---------- */
 function quoteForm(j) {
   const old = j.quote;
-  const q = { labor: 0, materials: 0, includes: j.materials === 'us' ? 'none' : j.materials === 'vendor' ? 'all' : '', days: '', start: '', crew: '', included: '', excluded: '', warranty: '', validUntil: '', note: '', file: '', fileName: '', ...old };
+  const goodsOnly = isGoods(kindOf(me));
+  const q = { labor: 0, materials: 0, includes: goodsOnly ? 'all' : j.materials === 'us' ? 'none' : j.pays === 'vendor' ? 'all' : '', days: '', start: '', crew: '', included: '', excluded: '', warranty: '', validUntil: '', note: '', file: '', fileName: '', ...old };
   const touch = () => {
     unsaved = location.hash;
     total.textContent = money(q.labor + (q.includes === 'none' ? 0 : q.materials));
@@ -93,7 +96,7 @@ function quoteForm(j) {
   const bind = (key, props) => h('input', { type: 'text', value: q[key] || '', oninput: (e) => ((q[key] = e.target.value), touch()), ...props });
   const long = (key, props) => h('textarea', { rows: 3, value: q[key], maxlength: 2000, oninput: (e) => ((q[key] = e.target.value), touch()), ...props });
   const total = h('strong', {}, '');
-  const goods = field('Price for materials, $', price('materials'));
+  const goods = field(goodsOnly ? 'Price for the goods, $' : 'Price for materials, $', price('materials'));
   const doc = h('p', { class: 'row' });
   const drawFile = () => doc.replaceChildren(...(q.file ? [h('span', {}, q.fileName), h('button', { class: 'plain danger', type: 'button', onclick: () => ((q.file = q.fileName = ''), drawFile(), touch()) }, 'Remove file')] : []));
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -128,13 +131,14 @@ function quoteForm(j) {
     h('h2', {}, 'Your quote'),
     old && h('p', { class: 'small' }, `Sent ${stamp(old.updatedAt)}. You can change it until ${nice(j.deadline)}.`),
     j.changed && h('p', { class: 'warning' }, 'The details of this job changed after you sent your quote. Check it, then select Save changes.'),
-    field('Price for labor, $', price('labor')),
-    h('fieldset', {}, h('legend', {}, 'Are materials included?'), Object.entries(INCLUDES).map(([id, name]) => h('label', { class: 'tick' }, h('input', { type: 'radio', name: 'includes', checked: q.includes === id, onchange: () => ((q.includes = id), touch()) }), name))),
-    goods,
+    goodsOnly
+      ? [goods, field('Delivery cost, $', price('labor'), 'Leave empty if delivery is free.')]
+      : [field('Price for labor, $', price('labor')), h('fieldset', {}, h('legend', {}, 'Are materials included?'), Object.entries(INCLUDES).map(([id, name]) => h('label', { class: 'tick' }, h('input', { type: 'radio', name: 'includes', checked: q.includes === id, onchange: () => ((q.includes = id), touch()) }), name))), goods],
     h('p', { class: 'owed' }, 'Total ', total),
-    h('div', { class: 'two' }, field('Working days needed', bind('days', { type: 'number', min: 1, max: 2000, inputmode: 'numeric' })), field('First day you can start', bind('start', { type: 'date', min: today }))),
-    h('div', { class: 'two' }, field('People on the job (optional)', bind('crew', { type: 'number', min: 1, max: 500, inputmode: 'numeric' })), field('Price is valid until (optional)', bind('validUntil', { type: 'date', min: today }))),
-    field('What is included? (optional)', long('included', { placeholder: 'Preparation, two coats, cleaning up' })),
+    goodsOnly
+      ? h('div', { class: 'two' }, field('Days until delivery', bind('days', { type: 'number', min: 1, max: 2000, inputmode: 'numeric' })), field('Price is valid until (optional)', bind('validUntil', { type: 'date', min: today })))
+      : [h('div', { class: 'two' }, field('Working days needed', bind('days', { type: 'number', min: 1, max: 2000, inputmode: 'numeric' })), field('First day you can start', bind('start', { type: 'date', min: today }))), h('div', { class: 'two' }, field('People on the job (optional)', bind('crew', { type: 'number', min: 1, max: 500, inputmode: 'numeric' })), field('Price is valid until (optional)', bind('validUntil', { type: 'date', min: today })))],
+    field('What is included? (optional)', long('included', { placeholder: goodsOnly ? 'Sizes, quantities, brand' : 'Preparation, two coats, cleaning up' })),
     field('What is not included? (optional)', long('excluded')),
     field('Warranty (optional)', bind('warranty', { maxlength: 300 })),
     field('Anything else? (optional)', long('note')),
@@ -167,14 +171,30 @@ function upload(label, done) {
 
 /* ---------- the vendor's own details ---------- */
 function details() {
-  const v = { ...me, kinds: [...me.kinds], trades: [...me.trades] };
+  const v = structuredClone(me);
   const touch = () => (unsaved = location.hash);
-  const bind = (key, props) => h('input', { type: 'text', value: v[key] || '', oninput: (e) => ((v[key] = e.target.value), touch()), ...props });
-  const tick = (key, id, name) => h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: v[key].includes(id), onchange: (e) => ((v[key] = e.target.checked ? [...v[key], id] : v[key].filter((x) => x !== id)), touch()) }), name);
-  const until = field('Insured until', bind('insuredUntil', { type: 'date' }));
-  until.hidden = v.insured !== 'yes';
-  const paper = h('p', {}, v.certificate ? `Insurance certificate: ${v.certificate.name}` : 'No insurance certificate added yet.');
+  const docs = papers(v, {
+    add: async (type, file, input) => {
+      if (file.size > 4e6) return (input.value = ''), say('This file is too big. Use one smaller than 4 MB.', true);
+      input.disabled = true;
+      try {
+        v.docs.push({ type, ...(await ask(`/api/vendor-file?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file })) });
+        touch();
+        say(`${file.name} is added. Select Save to keep it.`);
+      } catch (error) {
+        failed(error);
+      }
+      docs.draw();
+    },
+    drop: (d) => {
+      v.docs.splice(v.docs.indexOf(d), 1);
+      docs.draw();
+      touch();
+    },
+  });
   const save = async (e) => {
+    const { problem, key } = clean(v, lists, me);
+    if (problem) return goTo(form, key), say(problem, true);
     e.target.disabled = true;
     try {
       me = (await account({ action: 'profile', ...v })).vendor;
@@ -186,6 +206,7 @@ function details() {
       e.target.disabled = false;
     }
   };
+  const form = h('div', { class: 'form narrow' }, questions(v, { lists, touch: () => (touch(), docs.draw()) }), h('section', { class: 'part' }, h('h2', {}, 'Documents'), h('p', { class: 'small' }, 'PDF, JPG or PNG, up to 4 MB each. Please leave out Social Security, tax and bank numbers.'), docs.place), h('div', { class: 'row' }, h('button', { class: 'main', type: 'button', onclick: save }, 'Save')));
   const box = (name, label, auto) => field(label, h('input', { type: 'password', name, autocomplete: auto, maxlength: 200 }));
   const pass = h('form', { class: 'form narrow after', novalidate: true, onsubmit: async (e) => {
     e.preventDefault();
@@ -202,23 +223,8 @@ function details() {
   } }, h('h2', {}, 'Change your password'), box('old', 'Current password', 'current-password'), box('next', 'New password', 'new-password'), box('again', 'New password again', 'new-password'), h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Change password')));
   return [
     h('div', { class: 'title' }, h('h1', {}, 'Your details'), h('p', {}, me.email)),
-    h(
-      'div',
-      { class: 'form narrow' },
-      field('Company name', bind('company', { maxlength: 120 })),
-      h('div', { class: 'two' }, field('Contact person', bind('name', { maxlength: 80 })), field('Phone', bind('phone', { type: 'tel' }))),
-      h('fieldset', {}, h('legend', {}, 'What are you?'), h('div', { class: 'ticks' }, Object.entries(KINDS).map(([id, name]) => tick('kinds', id, name)))),
-      h('fieldset', {}, h('legend', {}, 'Your trades'), h('p', { class: 'small' }, 'You see jobs for the trades you choose.'), h('div', { class: 'ticks' }, [...new Set([...trades, ...me.trades])].map((t) => tick('trades', t, t)))),
-      h('div', { class: 'two' }, field('Where you work', bind('area', { maxlength: 300 })), field('Years in business', bind('years', { type: 'number', min: 0, max: 100 }))),
-      field('Contractor registration or license number', bind('registration', { maxlength: 60 })),
-      field('Do you have liability insurance?', h('select', { onchange: (e) => ((v.insured = e.target.value), (until.hidden = v.insured !== 'yes'), touch()) }, h('option', { value: 'yes', selected: v.insured === 'yes' }, 'Yes'), h('option', { value: 'no', selected: v.insured !== 'yes' }, 'No'))),
-      until,
-      upload('Insurance certificate', (f) => ((v.certificate = f), (paper.textContent = `${f.name} is added. Select Save to keep it.`), touch())),
-      paper,
-      field('Website', bind('website', { maxlength: 200 })),
-      field('About your work', h('textarea', { rows: 4, maxlength: 1500, value: v.about, oninput: (e) => ((v.about = e.target.value), touch()) })),
-      h('div', { class: 'row' }, h('button', { class: 'main', type: 'button', onclick: save }, 'Save')),
-    ),
+    h('p', { class: 'owed' }, `Registered as ${KINDS[kindOf(me)].name.toLowerCase()}. Contact us to change this.`),
+    form,
     pass,
   ];
 }
@@ -290,7 +296,7 @@ async function begin() {
   app.replaceChildren(h('main', { class: 'welcome' }, h('p', { role: 'status' }, 'Opening')));
   try {
     const answer = await api('', 'GET', undefined, '/api/vendor');
-    trades = answer.trades;
+    lists = answer.lists;
     mailing = answer.email;
     if (key) return welcome(key);
     if (answer.vendor) return start(answer.vendor);
