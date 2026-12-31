@@ -455,6 +455,7 @@ ${home && current !== pages.home ? `${dialogs()}<dialog class="photo-dialog" ari
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('static', 'dist', { recursive: true });
+cpSync('vendor-fields.mjs', 'dist/vendors/fields.js');
 cpSync('catalogue.mjs', 'dist/catalogue.js'); // the admin page reads products the same way
 
 for (const key of Object.keys(pages)) {
@@ -493,24 +494,9 @@ writeFileSync(
 
 if (vendorPage) {
   const v = vendorPage;
-  const checks = (key, list) => `<div class="choices">${list.map(([id, label]) => `<label><input type="checkbox" name="${key}" value="${esc(id)}"><span>${esc(label)}</span></label>`).join('')}</div>`;
-  const input = (key, label, props = '', more = '') => `<div class="field"><label for="${key}">${label}</label><input id="${key}" name="${key}" ${props}>${more}</div>`;
-  const form = `<form class="enquiry-form" data-register novalidate>
-        <p hidden><label>Leave this empty <input name="fax" tabindex="-1" autocomplete="off"></label></p>
-        ${input('company', 'Company name', 'autocomplete="organization" maxlength="120" required')}
-        ${input('name', 'Contact person', 'autocomplete="name" maxlength="80" required')}
-        <div class="pair">${input('phone', 'Phone', 'type="tel" autocomplete="tel" placeholder="(215) 555-0123" required')}${input('email', 'Email', 'type="email" autocomplete="email" placeholder="name@example.com" required')}</div>
-        <fieldset><legend>What are you?</legend>${checks('kinds', [['general', 'General contractor'], ['contractor', 'Contractor'], ['subcontractor', 'Subcontractor'], ['supplier', 'Supplier']])}</fieldset>
-        <fieldset><legend>Your trades</legend><p class="count">We send you jobs for the trades you choose.</p>${checks('trades', (v.trades ?? []).filter(Boolean).map((t) => [t, t]))}</fieldset>
-        <div class="pair">${input('area', 'Where you work', 'maxlength="300" placeholder="Montgomery County, Bucks County"')}${input('years', 'Years in business', 'type="number" min="0" max="100" inputmode="numeric"')}</div>
-        ${input('registration', 'Contractor registration or license number (optional)', 'maxlength="60"')}
-        <fieldset><legend>Do you have liability insurance?</legend><div class="choices"><label><input type="radio" name="insured" value="yes"><span>Yes</span></label><label><input type="radio" name="insured" value="no"><span>No</span></label></div></fieldset>
-        ${input('website', 'Website (optional)', 'maxlength="200" autocomplete="url"')}
-        <div class="field"><label for="about">About your work (optional)</label><textarea id="about" name="about" rows="4" maxlength="1500"></textarea></div>
-        <button class="button" type="submit">Register</button>
-        <p class="error" data-error role="alert" hidden></p>
-      </form>
-      <div class="sent" tabindex="-1" data-sent hidden><h3>Thank you for registering</h3><p>We look at every registration ourselves. When yours is approved, we send you a link to choose a password. Then you can see jobs and send quotes.</p></div>`;
+  const form = `<div data-register><noscript><p>Turn on JavaScript to register, or write to us.</p></noscript></div>
+      <script type="application/json" id="vendor-lists">${JSON.stringify({ trades: v.trades ?? [], supplies: v.supplies ?? [], goods: v.goods ?? [] }).replace(/</g, '\\u003c')}</script>
+      <div class="sent" tabindex="-1" data-sent hidden><h3>Thank you for registering</h3><p>We check every registration ourselves. When yours is approved, we send you a link to choose a password for the vendor area.</p></div>`;
   mkdirSync('dist/vendors', { recursive: true });
   current = pages.home;
   writeFileSync(
@@ -518,8 +504,8 @@ if (vendorPage) {
     page({
       title: v.seo_title || `Become a vendor | ${name}`,
       brand: name,
-      body: `<section class="contact"><div class="wrap contact-grid"><div class="contact-text"><h1>${esc(v.title)}</h1>${paragraphs(v.text)}
-      ${when((v.steps ?? []).length, `<ol class="vendor-steps">${(v.steps ?? []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`)}${paragraphs(v.privacy)}
+      body: `<section class="contact"><div class="wrap contact-grid vendor-grid"><div class="contact-text"><h1>${esc(v.title)}</h1>${paragraphs(v.text)}
+      ${when((v.steps ?? []).length, `<ol class="vendor-steps">${(v.steps ?? []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`)}
       <p><a class="button" href="/vendors/area/">Vendor sign-in</a></p></div>
       <div class="form-card">${v.accept === false ? paragraphs(v.closed) : form}</div></div></section>${when(v.accept !== false, '<script type="module" src="/vendors/register.js"></script>')}`,
     }).replace('<meta name="robots" content="noindex">', `<meta name="description" content="${esc(v.text)}">`),

@@ -1,0 +1,29 @@
+/* Maayin Baby. Colors come from the four arcs in the logo. */
+@font-face { font-family: Gabarito; src: url("/fonts/gabarito-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --ink: #222816; --soft: #535A47; --copper: #BC7839; --copper-dark: #8F5520; --mist: #C1D0DB; --sage: #ACBA94; --pale-sage: #E6EEDF; --pale-mist: #E3ECF1; --paper: #FDFEFC; --line: #CDD5C4; --display: Gabarito, "Schibsted Grotesk", sans-serif; --display-weight: 700; }
+
+/* Hero: the logo's arcs, turned up like a wooden rainbow */
+.hero { background: var(--pale-sage); overflow: hidden; }
+.rainbow, .rainbow div { border-radius: 999px 999px 0 0; }
+.rainbow { margin-top: 2.5rem; padding: 7% 7% 0; background: var(--copper); }
+.rainbow > div { padding: 8% 8% 0; background: var(--ink); }
+.rainbow > div > div { padding: 9.5% 9.5% 0; background: var(--mist); }
+.rainbow > div > div > div { padding: 11.5% 11.5% 0; background: var(--sage); }
+.rainbow .rainbow-photo { aspect-ratio: 5 / 6; overflow: hidden; background: #fff; }
+
+.arches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.75rem; }
+.arches a { display: block; text-decoration: none; }
+.tile { display: block; aspect-ratio: 4 / 5; margin-bottom: .8rem; overflow: hidden; border-radius: 999px 999px 0 0; background: var(--pale-mist); border: 0 solid var(--copper); transition: border-width .15s; }
+.arches li:nth-child(4n + 1) .tile { border-color: var(--copper); }
+.arches li:nth-child(4n + 2) .tile { border-color: var(--ink); }
+.arches li:nth-child(4n + 3) .tile { border-color: var(--mist); }
+.arches li:nth-child(4n) .tile { border-color: var(--sage); }
+.arches a .tile { border-width: 7px 7px 0; }
+.arches a:hover .tile { border-width: 13px 13px 0; }
+.arches strong { display: block; font: var(--display-weight) 1.25rem/1.2 var(--display); }
+.arches strong + span { display: block; color: var(--soft); font-size: .98rem; line-height: 1.35; }
+
+@media (max-width: 1000px) { .arches { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .rainbow { width: min(100%, 24rem); margin: 0 auto; } }
+@media (max-width: 700px) { .arches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .9rem; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }

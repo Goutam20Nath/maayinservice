@@ -1,0 +1,55 @@
+{
+  "brand_name": "Maayin",
+  "seo_title": "Maayin | Home services, baby, bazaar and pet shops",
+  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, traditional crafts from around the world, and clothes and products for pets.",
+  "sections": [
+    {
+      "type": "choices",
+      "visible": true,
+      "heading": "What can we help you with?",
+      "text": "",
+      "items": [
+        {
+          "title": "Home improvement",
+          "text": "Remodeling, repairs and upkeep, inside and out.",
+          "photo": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Go to improvement",
+          "page": "improvement"
+        },
+        {
+          "title": "Home interior",
+          "text": "Design, measurements and decorating.",
+          "photo": "https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Go to interiors",
+          "page": "interior"
+        },
+        {
+          "title": "Baby products",
+          "text": "Organic clothes, toys and gifts.",
+          "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Go to baby shop",
+          "page": "baby"
+        },
+        {
+          "title": "World bazaar",
+          "text": "Traditional clothes, jewelry and crafts.",
+          "photo": "https://images.unsplash.com/photo-1767771322982-8041f4a5da8e?auto=format&fit=crop&q=75",
+          "photo_description": "",
+          "button_label": "Go to bazaar",
+          "page": "bazaar"
+        },
+        {
+          "title": "Pet products",
+          "text": "Clothes, toys, beds and bowls.",
+          "photo": "https://images.unsplash.com/photo-1530041539828-114de669390e?auto=format&fit=crop&q=75&flip=h&rect=0,0.25,1,0.5",
+          "photo_description": "",
+          "button_label": "Go to pet shop",
+          "page": "pets"
+        }
+      ]
+    }
+  ]
+}

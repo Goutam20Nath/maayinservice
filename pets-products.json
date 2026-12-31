@@ -1,0 +1,526 @@
+{
+  "categories": [
+    {
+      "name": "Dog clothing",
+      "visible": true,
+      "text": "Coats, sweaters and rainwear",
+      "photo": "https://images.unsplash.com/photo-1609669291062-05e0a7cd32d1?auto=format&fit=crop&q=75",
+      "photo_description": "Small dog in a plaid fleece coat",
+      "products": [
+        {
+          "name": "Yellow snap jacket",
+          "sku": "yellow-snap-jacket",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 34,
+          "photo": "https://images.unsplash.com/photo-1733174832517-5dfcdda01cbb?auto=format&fit=crop&q=75",
+          "photo_description": "Curly brown dog in a yellow jacket with white snaps",
+          "summary": "A light jacket with snaps down the front.",
+          "details": "Elastic at the front legs, and easy to put on a dog who will not stand still.",
+          "material": "Polyester",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Hooded cable sweater",
+          "sku": "hooded-cable-sweater",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 32,
+          "photo": "https://images.unsplash.com/photo-1699686160376-940e512f65f8?auto=format&fit=crop&q=75",
+          "photo_description": "Small dog in a pale blue knitted sweater with a hood",
+          "summary": "A soft knit with a hood and turned-up cuffs.",
+          "details": "Pulls on over the head. Machine wash cold.",
+          "material": "Acrylic knit",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Plaid fleece coat",
+          "sku": "plaid-fleece-coat",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 38,
+          "photo": "https://images.unsplash.com/photo-1609669291062-05e0a7cd32d1?auto=format&fit=crop&q=75",
+          "photo_description": "Small dog standing in the leaves in a navy and red plaid coat",
+          "summary": "A warm layer for cold walks.",
+          "details": "Fold-over collar, open at the back legs.",
+          "material": "Polyester fleece",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Yellow raincoat",
+          "sku": "yellow-raincoat",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 42,
+          "photo": "https://images.unsplash.com/photo-1530041539828-114de669390e?auto=format&fit=crop&q=75",
+          "photo_description": "Black pug in a yellow hooded raincoat",
+          "summary": "A hooded raincoat with a mesh lining.",
+          "details": "The hood folds back when the rain stops.",
+          "material": "Coated polyester",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Four-leg rain suit",
+          "sku": "four-leg-rain-suit",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 56,
+          "photo": "https://images.unsplash.com/photo-1740235481386-ab17a7f7fcf1?auto=format&fit=crop&q=75",
+          "photo_description": "Red full-length dog rain suit with adjustable straps",
+          "summary": "Covers all four legs for very muddy days.",
+          "details": "Zips along the back, with adjustable straps.",
+          "material": "Coated nylon",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Striped-sleeve jersey",
+          "sku": "striped-sleeve-jersey",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 26,
+          "photo": "https://images.unsplash.com/photo-1576873689391-60d690f6f930?auto=format&fit=crop&q=75",
+          "photo_description": "Small brown dog in a navy jersey with white stripes on the sleeves",
+          "summary": "A stretchy jersey for indoors or under a coat.",
+          "details": "High neck and short sleeves with two stripes.",
+          "material": "Cotton and elastane",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Size",
+              "choices": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cat clothing",
+      "visible": true,
+      "text": "Sweatshirts and shirts",
+      "photo": "https://images.unsplash.com/photo-1753415189667-ccf6a8f69a5b?auto=format&fit=crop&q=75",
+      "photo_description": "Tabby cat in a cream sweatshirt",
+      "products": [
+        {
+          "name": "Cream sweatshirt",
+          "sku": "cream-sweatshirt",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1753415189667-ccf6a8f69a5b?auto=format&fit=crop&q=75",
+          "photo_description": "Tabby cat in a cream sweatshirt with a fluffy picture on the back",
+          "summary": "A soft sweatshirt with a fluffy picture on the back.",
+          "details": "Ribbed neck and sleeves. Take it off if your cat seems unhappy in it.",
+          "material": "Cotton",
+          "pet": "Cats",
+          "options": [
+            {
+              "name": "Cat size",
+              "choices": [
+                "Up to 9 lb",
+                "9 to 13 lb"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Checked shirt with bow tie",
+          "sku": "checked-shirt-with-bow-tie",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 22,
+          "photo": "https://images.unsplash.com/photo-1637929955294-bb4d829285ef?auto=format&fit=crop&q=75",
+          "photo_description": "Grey cat in a blue and black checked shirt with a red bow tie",
+          "summary": "A checked shirt with a small red bow tie.",
+          "details": "Best for short outings and photos, while you are there.",
+          "material": "Cotton",
+          "pet": "Cats",
+          "options": [
+            {
+              "name": "Cat size",
+              "choices": [
+                "Up to 9 lb",
+                "9 to 13 lb"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bandanas",
+      "visible": true,
+      "text": "Cotton scarves for everyday",
+      "photo": "https://images.unsplash.com/photo-1709771818873-57feeea88f41?auto=format&fit=crop&q=75",
+      "photo_description": "Dog in a flowered bandana against a pink wall",
+      "products": [
+        {
+          "name": "Flower bandana",
+          "sku": "flower-bandana",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 12,
+          "photo": "https://images.unsplash.com/photo-1709771818873-57feeea88f41?auto=format&fit=crop&q=75",
+          "photo_description": "Dog in a white bandana with red and pink flowers",
+          "summary": "Red and pink flowers on white cotton.",
+          "details": "Ties at the back.",
+          "material": "Cotton",
+          "pet": "Dogs",
+          "options": []
+        },
+        {
+          "name": "Green dot bandana",
+          "sku": "green-dot-bandana",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 12,
+          "photo": "https://images.unsplash.com/photo-1678153184494-1f6fc14a673d?auto=format&fit=crop&q=75",
+          "photo_description": "Smiling dog in a green bandana with small dots",
+          "summary": "Tiny dots on bright green.",
+          "details": "Ties at the side or the back.",
+          "material": "Cotton",
+          "pet": "Dogs",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Leashes",
+      "visible": true,
+      "text": "Wipe-clean, for every day",
+      "photo": "https://images.unsplash.com/photo-1708062270853-ee7c66b69f07?auto=format&fit=crop&q=75",
+      "photo_description": "Coiled red leash on weathered wood",
+      "products": [
+        {
+          "name": "Red leash, 6 feet",
+          "sku": "red-leash-6-feet",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1708062270853-ee7c66b69f07?auto=format&fit=crop&q=75",
+          "photo_description": "Coiled red leash with a metal clip on weathered wood",
+          "summary": "A flat leash that wipes clean.",
+          "details": "Metal swivel clip and a looped handle.",
+          "material": "Coated webbing and steel",
+          "pet": "Dogs",
+          "options": []
+        },
+        {
+          "name": "Teal leash, 4 feet",
+          "sku": "teal-leash-4-feet",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 22,
+          "photo": "https://images.unsplash.com/photo-1708062270809-ff11ccc60bbf?auto=format&fit=crop&q=75",
+          "photo_description": "Teal leash draped over driftwood on a beach",
+          "summary": "A shorter leash for busy streets.",
+          "details": "Metal clip, plus a ring on the handle.",
+          "material": "Coated webbing and steel",
+          "pet": "Dogs",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Toys",
+      "visible": true,
+      "text": "For fetching, chasing and scratching",
+      "photo": "https://images.unsplash.com/photo-1708979346051-e809d2059b32?auto=format&fit=crop&q=75",
+      "photo_description": "Kitten crouching behind a rainbow-striped toy",
+      "products": [
+        {
+          "name": "Striped elephant",
+          "sku": "striped-elephant",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 14,
+          "photo": "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&q=75",
+          "photo_description": "Brown dog holding a striped grey elephant toy",
+          "summary": "A soft elephant to carry around.",
+          "details": "Made for cuddling and carrying, not for strong chewers.",
+          "material": "Knitted cotton",
+          "pet": "Dogs",
+          "options": []
+        },
+        {
+          "name": "Spiky ball",
+          "sku": "spiky-ball",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 8,
+          "photo": "https://images.unsplash.com/photo-1552995557-265a81653db9?auto=format&fit=crop&q=75",
+          "photo_description": "Dog with a bright green spiky ball in its mouth",
+          "summary": "Bouncy, bright and easy to find in the grass.",
+          "details": "Choose a ball too big for your dog to swallow.",
+          "material": "Rubber",
+          "pet": "Dogs",
+          "options": [
+            {
+              "name": "Ball",
+              "choices": [
+                "2.5 inches",
+                "3.5 inches"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rainbow chaser",
+          "sku": "rainbow-chaser",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 10,
+          "photo": "https://images.unsplash.com/photo-1708979346051-e809d2059b32?auto=format&fit=crop&q=75",
+          "photo_description": "Kitten watching a long rainbow-striped toy",
+          "summary": "A long striped tail on a cord.",
+          "details": "Put it away after play, because cats can swallow string.",
+          "material": "Polyester",
+          "pet": "Cats",
+          "options": []
+        },
+        {
+          "name": "Scratching post",
+          "sku": "scratching-post",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 36,
+          "photo": "https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&q=75",
+          "photo_description": "Kitten holding on to a rope-wrapped scratching post",
+          "summary": "A rope-wrapped post for claws of all sizes.",
+          "details": "Put it near a favorite sleeping spot.",
+          "material": "Sisal and wood",
+          "pet": "Cats",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Beds",
+      "visible": true,
+      "text": "Soft places to curl up",
+      "photo": "https://images.unsplash.com/photo-1541188495357-ad2dc89487f4?auto=format&fit=crop&q=75",
+      "photo_description": "Ginger cat asleep in a fluffy white bed",
+      "products": [
+        {
+          "name": "Cloud bed",
+          "sku": "cloud-bed",
+          "visible": true,
+          "in_stock": true,
+          "featured": true,
+          "price": 54,
+          "photo": "https://images.unsplash.com/photo-1541188495357-ad2dc89487f4?auto=format&fit=crop&q=75",
+          "photo_description": "Ginger cat asleep in a fluffy white bed",
+          "summary": "High, fluffy sides to lean on.",
+          "details": "About 24 inches across.",
+          "material": "Polyester fleece",
+          "pet": "Dogs and cats",
+          "options": []
+        },
+        {
+          "name": "Shaggy round bed",
+          "sku": "shaggy-round-bed",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 62,
+          "photo": "https://images.unsplash.com/photo-1573682127988-f67136e7f12a?auto=format&fit=crop&q=75",
+          "photo_description": "Cat asleep in a round shaggy bed by a fireplace",
+          "summary": "A deep round bed for pets who sleep in a ball.",
+          "details": "About 30 inches across.",
+          "material": "Polyester",
+          "pet": "Dogs and cats",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Bowls",
+      "visible": true,
+      "text": "For food and water",
+      "photo": "https://images.unsplash.com/photo-1734654901149-02a9a5f7993b?auto=format&fit=crop&q=75",
+      "photo_description": "Pink cat dish with a drawing of a cat",
+      "products": [
+        {
+          "name": "Stoneware bowl",
+          "sku": "stoneware-bowl",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 28,
+          "photo": "https://images.unsplash.com/photo-1591946559594-8c6d3b7391eb?auto=format&fit=crop&q=75",
+          "photo_description": "Brown dog sitting beside a large stoneware bowl",
+          "summary": "A heavy bowl that is hard to push around.",
+          "details": "For food or water.",
+          "material": "Stoneware",
+          "pet": "Dogs",
+          "options": []
+        },
+        {
+          "name": "Paw print bowl",
+          "sku": "paw-print-bowl",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 16,
+          "photo": "https://images.unsplash.com/photo-1679224106783-c21b1841412a?auto=format&fit=crop&q=75",
+          "photo_description": "Black bowl with white paw prints and a steel inside",
+          "summary": "Steel inside, paw prints outside.",
+          "details": "Holds about 3 cups.",
+          "material": "Steel and plastic",
+          "pet": "Dogs and cats",
+          "options": []
+        },
+        {
+          "name": "Raised cat bowl",
+          "sku": "raised-cat-bowl",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 24,
+          "photo": "https://images.unsplash.com/photo-1787295145690-4ef1e08db667?auto=format&fit=crop&q=75",
+          "photo_description": "Cat eating from a white bowl on a raised foot",
+          "summary": "Lifts dinner off the floor.",
+          "details": "One piece, with a wide foot.",
+          "material": "Ceramic",
+          "pet": "Cats",
+          "options": []
+        },
+        {
+          "name": "Cat and fishbowl dish",
+          "sku": "cat-and-fishbowl-dish",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1734654901149-02a9a5f7993b?auto=format&fit=crop&q=75",
+          "photo_description": "Pink cat dish with a drawing of a cat and a fishbowl",
+          "summary": "A wide, shallow dish with a curious cat inside.",
+          "details": "Drawings all the way around the edge.",
+          "material": "Ceramic",
+          "pet": "Cats",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "Grooming",
+      "visible": true,
+      "text": "Brushes and towels",
+      "photo": "https://images.unsplash.com/photo-1635094420131-0337a3e732fc?auto=format&fit=crop&q=75",
+      "photo_description": "Wooden pet brushes in a bowl",
+      "products": [
+        {
+          "name": "Wooden slicker brush",
+          "sku": "wooden-slicker-brush",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 16,
+          "photo": "https://images.unsplash.com/photo-1635094420131-0337a3e732fc?auto=format&fit=crop&q=75",
+          "photo_description": "Wooden pet brush with fine metal pins",
+          "summary": "Fine pins to lift out loose hair.",
+          "details": "Brush gently and stop if the skin looks red.",
+          "material": "Bamboo and steel",
+          "pet": "Dogs and cats",
+          "options": []
+        },
+        {
+          "name": "Bath towel",
+          "sku": "bath-towel",
+          "visible": true,
+          "in_stock": true,
+          "featured": false,
+          "price": 18,
+          "photo": "https://images.unsplash.com/photo-1611173622933-91942d394b04?auto=format&fit=crop&q=75",
+          "photo_description": "Pomeranian wrapped in a pink towel",
+          "summary": "A thick towel for after the bath.",
+          "details": "About 24 by 48 inches.",
+          "material": "Cotton",
+          "pet": "Dogs",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

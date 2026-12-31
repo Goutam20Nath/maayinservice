@@ -1,0 +1,53 @@
+/* Maayin Pets. Blue and yellow from the dog in the raincoat, red from a leash, and a tape measure for the sizes. */
+@font-face { font-family: "Bagel Fat One"; src: url("/fonts/bagel-fat-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  --ink: #13233F; --soft: #4C5A73; --copper: #FFC629; --copper-dark: #C8201B; --mist: #7496CC; --sage: #9CC36B;
+  --pale-sage: #E9F0FA; --pale-mist: #E9F0FA; --paper: #FFF; --line: #C9D5E6;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", sans-serif; --display-weight: 400;
+}
+h1 { font-size: clamp(2.6rem, 5.6vw, 5rem); line-height: 1; }
+h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+
+.hero { position: relative; overflow: hidden; background: #7496CC; }
+.hero .wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: clamp(27rem, 44vw, 39rem); gap: 0 2rem; }
+.hero-text { position: relative; z-index: 1; }
+.hero-text p { font-size: 1.25rem; }
+.hero-choices { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 0 !important; }
+.hero-choices .button:nth-child(2) { background: var(--copper); color: var(--ink); }
+.hero-choices .button:hover { background: #fff; color: var(--ink); }
+.hero-photo { position: absolute; inset: 0 0 0 auto; width: 52%; }
+.hero-photo img { object-position: 50% 12%; -webkit-mask: linear-gradient(90deg, #0000, #000 28%); mask: linear-gradient(90deg, #0000, #000 28%); }
+
+/* Categories are round name tags, each with a ring to hang from */
+.tags { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.5rem; margin-top: 2.5rem; }
+.tags a { display: block; text-align: center; text-decoration: none; }
+.tile { position: relative; display: block; width: min(100%, 13.5rem); aspect-ratio: 1; margin: 0 auto 1rem; }
+.tile img { border-radius: 50%; border: 6px solid var(--copper); }
+.tile::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -20px; width: 38px; height: 38px; translate: -50% 0; border: 6px solid #9AA7BA; border-radius: 50%; }
+.tags a:hover .tile { animation: jingle .5s ease; transform-origin: 50% -10px; }
+@keyframes jingle { 25% { rotate: 7deg; } 60% { rotate: -5deg; } }
+.tags strong { display: block; font: 400 1.35rem/1.15 var(--display); }
+.tags strong + span { display: block; margin-top: .2rem; color: var(--soft); line-height: 1.35; }
+
+/* Size guide, edged with a tape measure */
+.sizes { padding-top: 2.6rem; background: linear-gradient(var(--ink) 0 0) 0 2.6rem / 100% 2px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 2px, #0000 2px 80px) 0 1.1rem / auto 1.5rem repeat-x, repeating-linear-gradient(90deg, var(--ink) 0 2px, #0000 2px 10px) 0 2rem / auto .6rem repeat-x, var(--copper); }
+.sizes .wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.5rem 4rem; align-items: start; padding-block: clamp(2.25rem, 4.5vw, 4rem); }
+.sizes h2 { margin-bottom: 1rem; }
+.sizes p:last-child { margin-bottom: 0; }
+.sizes table { width: 100%; border-collapse: collapse; }
+.sizes th, .sizes td { padding: .7rem .75rem .7rem 0; border-bottom: 2px solid var(--ink); text-align: left; }
+.sizes thead th { font-weight: 650; }
+.sizes td:not(:last-child) { white-space: nowrap; }
+.sizes tbody th { font: 400 1.5rem/1 var(--display); }
+.sizes tbody tr:last-child > * { border-bottom: 0; }
+.sizes + .section { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+
+@media (max-width: 800px) {
+  .hero .wrap { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+  .hero-text { padding: 2.25rem 0 0; }
+  .hero-photo { position: relative; width: auto; inset: auto; margin-inline: -1.25rem; aspect-ratio: 1; }
+  .hero-photo img { object-position: 50% 60%; -webkit-mask: linear-gradient(#0000, #000 22%); mask: linear-gradient(#0000, #000 22%); }
+  .sizes .wrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) { .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem .9rem; } }
+@media (prefers-reduced-motion: reduce) { .tags a:hover .tile { animation: none; } }

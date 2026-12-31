@@ -1,0 +1,57 @@
+{
+  "accept": true,
+  "seo_title": "Become a vendor | Maayin",
+  "title": "Work with us as a vendor or seller",
+  "text": "Contractors, material suppliers and product sellers can register here. Choose how you want to work with us, and we only ask what matters for that.",
+  "steps": [
+    "Choose how you want to work with us and answer the questions.",
+    "Add your insurance certificates and other documents.",
+    "We check everything ourselves and approve you.",
+    "Contractors and suppliers then get jobs to quote for. Sellers hear from us about our shops."
+  ],
+  "closed": "We are not taking new vendors at the moment.",
+  "trades": [
+    "Painting",
+    "Drywall and plaster",
+    "Carpentry and framing",
+    "Kitchen and bathroom",
+    "Flooring and tile",
+    "Plumbing",
+    "Electrical",
+    "Heating and cooling",
+    "Roofing and gutters",
+    "Siding, windows and doors",
+    "Masonry and concrete",
+    "Insulation and waterproofing",
+    "Landscaping, patio and pool",
+    "Handyman work",
+    "Cleaning and junk removal",
+    "Interior design and decorating"
+  ],
+  "supplies": [
+    "Building materials",
+    "Lumber and drywall",
+    "Paint and finishes",
+    "Flooring and tile supplies",
+    "Plumbing supplies",
+    "Electrical and lighting",
+    "Cabinets and counters",
+    "Windows, doors and siding supplies",
+    "Roofing supplies",
+    "Fixtures, furniture and finishes",
+    "Tools and hardware",
+    "Garden and outdoor supplies"
+  ],
+  "goods": [
+    "Baby clothing",
+    "Baby care and feeding",
+    "Baby toys and bedding",
+    "Women's clothing",
+    "Men's clothing",
+    "Jewelry and accessories",
+    "Home textiles and crafts",
+    "Pet clothing",
+    "Pet food and treats",
+    "Pet beds, toys and gear"
+  ]
+}

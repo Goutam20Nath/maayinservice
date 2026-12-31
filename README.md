@@ -88,10 +88,10 @@ People see only their own tasks and businesses, also on the dashboard. Only owne
 
 ### Vendors
 
-Contractors, subcontractors, general contractors and suppliers register at `/vendors/`. The link **Become a vendor** is at the bottom of the main page and the two service pages. Only owners can open **Vendors** in the admin.
+General contractors, contractors, subcontractors, material suppliers and product sellers register at `/vendors/`. Each gets their own questions about licenses, insurance and safety. The link **Become a vendor** is at the bottom of the main page and the two service pages. Only owners can open **Vendors** in the admin.
 
-1. **Approve.** New registrations are under **Vendors > Vendors**. Check their registration, insurance and references first. When you approve someone, they get a link to choose a password.
-2. **Send out a job.** Select **New job**, or **Ask vendors for quotes** on a ticket. Choose the trades, describe the work and set the last day for quotes. Vendors of those trades get an email and see the job in their own area at `/vendors/area/`.
+1. **Approve.** New registrations are under **Vendors > Vendors**. **To check** lists what is missing, out of date or risky. Compare the certificates before you approve someone. They then get a link to choose a password.
+2. **Send out a job.** Select **New job**, or **Ask vendors for quotes** on a ticket. Choose the work or materials you need, describe it, choose who pays for the materials and set the last day for quotes. The approved vendors who offer what you chose are listed and ticked. Untick anyone, or add others from your list. They get an email and see the job in their own area at `/vendors/area/`. To add vendors later, select **Change job**.
 3. **Compare.** Quotes appear on the job as they arrive, with price, days, start, materials and insurance side by side.
 4. **Choose.** The vendor you choose sees the full address and accepts or declines. After that, the others are told that someone else was chosen.
 
@@ -102,7 +102,7 @@ What stays secret:
 - Emails about new quotes never contain the price.
 - Vendors can change or withdraw a quote until the last day. You see the earlier versions.
 
-The trades and the texts on the registration page are under **Settings > Vendor registration**. Vendors, jobs, quotes and their files are kept in Netlify Blobs, never in GitHub. Do not ask vendors for tax or bank numbers through this website.
+The trades, supplies, products and texts on the registration page are under **Settings > Vendor registration**. The questions are in `vendor-fields.mjs`. Vendors, jobs, quotes and their files are kept in Netlify Blobs, never in GitHub. Do not ask vendors for tax or bank numbers through this website.
 
 ### Dashboard
 

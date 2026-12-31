@@ -1,0 +1,6 @@
+dist/
+node_modules/
+.DS_Store
+.netlify/
+netlify/site.json
+netlify/content.json
