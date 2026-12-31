@@ -76,7 +76,7 @@ export default async (request, context) => {
 
 export const config = {
   path: '/*',
-  method: ['GET', 'HEAD'],
+    method: 'GET',
   onError: 'bypass',
   excludedPath: ['/api/*', '/.netlify/*', '/admin/*', '/account/*', '/track/*', '/vendors/area/*', '/fonts/*', '/uploads/*', '/*.css', '/*.js', '/*.json', '/*.svg', '/*.txt', '/*.xml', '/*.woff2', '/*.jpg', '/*.jpeg', '/*.png', '/*.webp', '/*.ico'],
 };
