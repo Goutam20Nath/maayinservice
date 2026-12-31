@@ -22,6 +22,22 @@ export function orders(context) {
   });
 }
 
+/** Says where sales tax is added, or what is missing in Stripe. */
+async function taxNote(place) {
+  const { state, states = [], test } = await call('?tax').catch(() => ({}));
+  const names = new Intl.ListFormat('en-US');
+  const mode = test ? ' This is your test mode. Live mode needs its own setup.' : '';
+  const words = {
+    on: `Sales tax is added for deliveries to ${names.format(states)}.${mode}`,
+    setup: 'Sales tax is not set up yet. In Stripe, open Settings, then Tax, and add your business address.',
+    nowhere: 'No sales tax is added yet, because no state is registered. In Stripe, open Tax, then Locations, and add each state where you have a sales tax license.',
+  }[state];
+  if (!words) return;
+  place.textContent = words;
+  if (state !== 'on') place.className = 'warning';
+  place.hidden = false;
+}
+
 function list({ orders: all, email }) {
   all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const search = h('input', { type: 'search', oninput: draw });
@@ -50,10 +66,13 @@ function list({ orders: all, email }) {
   draw();
   const add = h('a', { class: 'button main', href: '#orders/new' }, 'Add a sale');
   const waiting = all.filter((o) => !o.test && (o.status === 'new' || o.status === 'packed')).length;
+  const tax = h('p', { class: 'small', hidden: true });
+  taxNote(tax);
   const practice = all.filter((o) => o.test && (o.status === 'new' || o.status === 'packed')).length;
   return [
     h('div', { class: 'title' }, h('h1', {}, 'Orders'), add),
     !email && mailOff('customers get no order confirmation.'),
+    tax,
     !all.length
       ? h('p', {}, 'No orders yet. Orders from the three shops appear here by themselves. For a sale in person or by phone, add it yourself so your stock stays right.')
       : [
@@ -123,7 +142,7 @@ function one({ state }, o, email) {
     }
   };
   const invoice = () => {
-    state.forTicket = { business: o.shop, order: o.id, customer: { ...o.customer }, paid: o.paidAt ? o.total : 0, lines: [...o.lines.map((l) => ({ description: `${l.name}${l.chosen ? ` (${l.chosen})` : ''}`, item: l.name, quantity: l.qty, price: l.price, taxable: false })), ...(o.delivery ? [{ description: 'Delivery', quantity: 1, price: o.delivery, taxable: false }] : [])] };
+    state.forTicket = { business: o.shop, order: o.id, customer: { ...o.customer }, paid: o.paidAt ? o.total : 0, lines: [...o.lines.map((l) => ({ description: `${l.name}${l.chosen ? ` (${l.chosen})` : ''}`, item: l.name, quantity: l.qty, price: l.price, taxable: false })), ...(o.delivery ? [{ description: 'Delivery', quantity: 1, price: o.delivery, taxable: false }] : []), ...(o.tax ? [{ description: 'Sales tax', quantity: 1, price: o.tax, taxable: false }] : [])] };
     location.hash = '#invoices/new';
   };
   const fixed = o.source === 'stripe';
@@ -142,7 +161,7 @@ function one({ state }, o, email) {
       ),
     ),
     !fixed && h('div', { class: 'two' }, field('Delivery, $', amount(draft, 'delivery', touch)), field('Sales tax, $', amount(draft, 'tax', touch))),
-    fixed ? h('p', {}, `Paid online on ${stamp(o.paidAt)}.${o.test ? ' This was a practice payment. No money moved, and it is left out of stock and reports.' : ''}`) : h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: draft.paid, onchange: (e) => ((draft.paid = e.target.checked), touch()) }), 'Paid'),
+    fixed ? h('p', {}, `Paid online on ${stamp(o.paidAt)}.${o.test ? ' This was a practice payment. No money moved, and it is left out of stock and reports.' : ''}${o.untaxed ? ' No sales tax was added, because it is not set up in Stripe yet.' : ''}`) : h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: draft.paid, onchange: (e) => ((draft.paid = e.target.checked), touch()) }), 'Paid'),
     o.customer.email && [field('Message to the customer (optional)', h('textarea', { rows: 3, placeholder: 'Tracking number, delivery day or anything else', oninput: (e) => ((draft.message = e.target.value), touch()) })), h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: draft.notify, onchange: (e) => ((draft.notify = e.target.checked), explain()) }), 'Email the customer about these changes')],
     hint,
     h('div', { class: 'row' }, button),

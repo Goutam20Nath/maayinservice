@@ -21,7 +21,7 @@ export function shopCategories(catalogue, shopId) {
           for (let n = 2; refs.has(ref) || (ref !== p.sku && skus.has(ref)); n++) ref = `${pid}-${n}`;
           refs.add(ref);
           const options = (p.options ?? []).filter((o) => o.name && o.choices?.length);
-          return { ...p, options, id: pid, ref, price: Number(p.price) || 0, stock: p.in_stock !== false, category: c.name, categoryId: id, url: `/${shopId}/${pid}/`, source: p };
+          return { ...p, options, id: pid, ref, price: Number(p.price) || 0, stock: p.in_stock !== false, category: c.name, categoryId: id, tax: p.tax_type || c.tax_type || 'general', url: `/${shopId}/${pid}/`, source: p };
         });
       return { ...c, id, products };
     })
@@ -65,3 +65,22 @@ export const deliveryCents = (shop, subtotal) => {
   const free = cents(shop.payment?.free_delivery_over);
   return free && subtotal >= free ? 0 : cents(shop.payment?.delivery_price);
 };
+
+/* ---------- sales tax ---------- */
+// Stripe works out the tax for the customer's address from what kind of product it is.
+// The codes come from https://docs.stripe.com/tax/tax-codes
+export const TAX_TYPES = {
+  general: ['Other products', 'txcd_99999999'],
+  clothing: ['Clothing and shoes for people', 'txcd_30011000'],
+  kids: ["Children's clothing and shoes", 'txcd_30011200'],
+  jewelry: ['Jewelry', 'txcd_30060007'],
+  bags: ['Purses and handbags', 'txcd_30060001'],
+  bedding: ['Blankets and bedding', 'txcd_33080301'],
+  towels: ['Towels', 'txcd_33080303'],
+  soap: ['Soap and hygiene products', 'txcd_32050006'],
+  petfood: ['Pet food', 'txcd_36010004'],
+};
+export const taxCode = (type) => (Object.hasOwn(TAX_TYPES, type ?? '') ? TAX_TYPES[type] : TAX_TYPES.general)[1];
+export const taxOn = (shop) => shop.payment?.sales_tax !== false;
+
+export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };

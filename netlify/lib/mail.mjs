@@ -1,4 +1,5 @@
 // Writes and sends emails through Resend. Without RESEND_API_KEY in Netlify, nothing is sent and tickets still work.
+import { idOf } from './accounts.mjs';
 import settings from '../../content/settings.json' with { type: 'json' };
 import improvement from '../../content/improvement.json' with { type: 'json' };
 import interior from '../../content/interior.json' with { type: 'json' };
@@ -114,7 +115,7 @@ export const mailOrder = (o) =>
       firstLine(o.customer.name),
       `Thank you for your order. Your order number is ${o.id}.${o.test ? ' This is a practice order: nothing was charged and nothing will be sent.' : ''}`,
       items(o),
-      o.paidAt ? `${o.delivery ? `Delivery: ${usd(o.delivery)}\n` : ''}Total paid: ${usd(o.total)}` : `Subtotal: ${usd(o.subtotal)}\nYou have not paid yet. We will contact you to confirm delivery, any sales tax and the total.`,
+      o.paidAt ? `${o.delivery ? `Delivery: ${usd(o.delivery)}\n` : ''}${o.tax ? `Sales tax: ${usd(o.tax)}\n` : ''}Total paid: ${usd(o.total)}` : `Subtotal: ${usd(o.subtotal)}\nYou have not paid yet. We will contact you to confirm delivery, any sales tax and the total.`,
     ],
     key: `${o.id}-received`,
   });
@@ -130,6 +131,19 @@ export const mailOrderUpdate = (o, message, reviews) =>
     key: `${o.id}-${o.rev}`,
   });
 
+/* ---------- customer accounts ---------- */
+export const mailCode = (email, name, code, forgot = false) =>
+  send({
+    to: email,
+    from: company(),
+    subject: `Your code is ${code}`,
+    lines: [firstLine(name), forgot ? 'Use this code to choose a new password:' : 'Use this code to finish your account:', code, 'It works for 20 minutes. If you did not ask for it, ignore this email. Never give the code to anyone.'],
+    key: `code-${idOf(email)}-${Date.now()}`,
+  });
+/** Someone tried to sign up with an address that already has an account. */
+export const mailKnown = (c) =>
+  send({ to: c.email, from: company(), subject: 'You already have an account', lines: [firstLine(c.name), 'Someone, most likely you, tried to open an account with this address. You already have one, so just sign in. If you forgot your password, you can choose a new one there.'], link: `${base()}/account/`, button: 'Sign in', key: `known-${c.id}-${Date.now()}` });
+
 /** Tells the company that an order came in, so nobody has to keep looking at the admin page. */
 export const mailNewOrder = (o) =>
   settings.email
@@ -141,6 +155,20 @@ export const mailNewOrder = (o) =>
         link: `${base()}/admin/#orders/${o.id}`,
         button: 'Open the order',
         key: `${o.id}-company`,
+      })
+    : 'off';
+
+/** Once a day at most: customers cannot pay until sales tax is set up. */
+export const mailTax = (shop) =>
+  settings.email
+    ? send({
+        to: settings.email,
+        from: company(),
+        subject: 'Customers cannot pay: sales tax is not set up in Stripe',
+        lines: [`Someone just tried to pay in ${shop}, but Stripe could not work out the sales tax.`, 'In Stripe, open Settings, then Tax. Add your business address and the states where you are registered.', 'Or turn off sales tax on the admin page, under Settings, shop front, Online payment with Stripe.'],
+        link: `${base()}/admin/#settings`,
+        button: 'Open settings',
+        key: `tax-${new Date().toISOString().slice(0, 10)}`,
       })
     : 'off';
 

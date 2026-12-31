@@ -163,7 +163,8 @@
             }
           ]
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Cat clothing",
@@ -218,7 +219,8 @@
             }
           ]
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Bandanas",
@@ -257,7 +259,8 @@
           "pet": "Dogs",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Leashes",
@@ -296,7 +299,8 @@
           "pet": "Dogs",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Toys",
@@ -373,7 +377,8 @@
           "pet": "Cats",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Beds",
@@ -412,7 +417,8 @@
           "pet": "Dogs and cats",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Bowls",
@@ -481,7 +487,8 @@
           "pet": "Cats",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Grooming",
@@ -520,7 +527,8 @@
           "pet": "Dogs",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     }
   ]
 }

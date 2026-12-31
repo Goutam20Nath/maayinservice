@@ -194,7 +194,30 @@ Without online payment, orders arrive as a Netlify form called `baby-order`, `ba
 4. Pay with card `4242 4242 4242 4242`, any future date and any code. The order appears under **Payments** in the Stripe sandbox, and under **Orders** on the admin page, marked **Practice**. Practice orders do not touch stock or reports.
 5. To go live, change `STRIPE_SECRET_KEY` to a live key, turn on **Accept orders** and deploy again.
 
-Never put a secret key in GitHub. Sales tax is not added yet. Refunds are made in Stripe.
+Never put a secret key in GitHub. Refunds are made in Stripe.
+
+### Sales tax
+
+Stripe Tax works out the sales tax for the delivery address and adds it on the payment page. It only does so in states you add in Stripe, and you may only collect tax in a state after registering there.
+
+1. Get a sales tax license from the state. In Pennsylvania this is free, at mypath.pa.gov.
+2. In Stripe, open **Settings > Tax** and add your business address. Leave the shipping tax code on **Shipping**.
+3. Open **Tax > Locations** and add each state where you have a license.
+4. Do this in the sandbox to test, and again in live mode.
+
+**Orders** on the admin page says which states are active, or what is missing. With a live key, customers cannot pay until Stripe Tax is set up, and you get an email if someone tries. To sell without tax, turn off **Add sales tax with Stripe Tax** under **Settings**, shop front.
+
+Each category has a **Sales tax type** under **Products**, because some states do not tax things like clothing. A single product can have its own type under **More details**. Stripe Tax does not file your tax returns unless you pay for that.
+
+### Customer accounts
+
+Customers can open an account at `/account/`, from **Account** in every shop, from the bag, or from the menu on the main page. One account works in all three shops. It shows their orders and the messages you send with them, their home service requests, and an **Order again** button. Their address is filled in on the next payment, and Stripe can keep their card if they choose so. Ordering without an account still works.
+
+Emails must be switched on (step 5), because a new account is confirmed with a 6-digit code. Earlier orders with the same email address appear in the account too. Accounts are kept in Netlify's private storage, not in GitHub.
+
+### Policies
+
+The refund, delivery and privacy pages are edited under **Settings > Policies**. Change the date when you change a policy. The refund and delivery pages are adapted from the Stripe Shop Terms of Use, which Stripe shares under CC BY 4.0, so keep the credit at the bottom.
 
 If the payment page does not open, look in Netlify under **Logs**, **Functions**, **checkout**.
 
@@ -208,4 +231,4 @@ The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file
 
 ## For developers
 
-`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores orders, stock, invoices, tickets, reviews and the team, and Netlify installs it by itself. The forms under **Settings** are drawn from `static/admin/schema.json`. Passwords are stored only as scrypt hashes. The fonts, Schibsted Grotesk and Shantell Sans, are free under the SIL Open Font License.
+`node build.mjs` turns `content/*.json` and `static/` into `dist/`. It needs Node 22. The only package, `@netlify/blobs`, stores orders, stock, invoices, tickets, reviews and the team, and Netlify installs it by itself. The forms under **Settings** are drawn from `static/admin/schema.json`. Passwords are stored only as scrypt hashes. The fonts, Schibsted Grotesk, Shantell Sans, Gabarito, Marcellus and Bagel Fat One, are free under the SIL Open Font License.

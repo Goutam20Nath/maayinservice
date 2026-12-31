@@ -274,6 +274,34 @@ if ($('[data-sent]') && new URLSearchParams(location.search).has('paid')) {
   $('[data-sent]').focus();
 }
 
+/* ---------- the customer's account ---------- */
+// Only on the bag page. Without an answer, ordering works as before.
+if ($('[data-who]') || $('[data-who-sent]')) {
+  const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text });
+  fetch('/api/account', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((answer) => {
+      const me = answer?.customer;
+      if (!me && !answer?.email) return;
+      const here = $('[data-who]');
+      if (here) {
+        if (me) here.append(`Signed in as ${me.name}. This order is saved in `, link('/account/', 'your account'), '.');
+        else here.append(link(`/account/?back=/${shopId}/bag/`, 'Sign in or create an account'), ' to keep this order and your address for next time. You can also order without one.');
+        here.hidden = false;
+      }
+      const sent = $('[data-who-sent]');
+      if (me) sent.append('Follow it under ', link('/account/', 'your orders'), '.');
+      else sent.append(link('/account/#join', 'Create an account'), ' with the same email address to follow this order.');
+      sent.hidden = false;
+      const fields = me && $('form.order:not([data-pay])');
+      if (fields) {
+        const a = me.address;
+        for (const [id, value] of Object.entries({ name: me.name, email: me.email, phone: me.phone, address: a.line1, apartment: a.line2, city: a.city, state: a.state, zip: a.zip })) if (value && !document.getElementById(id).value) document.getElementById(id).value = value;
+      }
+    })
+    .catch(() => {});
+}
+
 /* ---------- order form ---------- */
 const form = $('form.order:not([data-pay])');
 if (form) {

@@ -1,0 +1,93 @@
+{
+  "updated": "December 30, 2026",
+  "refunds": {
+    "title": "Refund and return policy",
+    "text": "This policy is for products from Maayin Baby, Maayin Bazaar and Maayin Pets. For home improvement and interior work, the terms are in the quote or contract we agree with you.",
+    "sections": [
+      {
+        "heading": "Returning a product",
+        "text": "You can return a product within 30 days of the day you bought it. It must be in its original packaging and in the condition you received it."
+      },
+      {
+        "heading": "When you get a refund",
+        "text": "We refund a product that does not match its description on our website. This includes a product that arrives damaged, or that is not what you ordered.\n\nThe refund goes back to the card you paid with. Your bank decides how quickly it appears."
+      },
+      {
+        "heading": "Return delivery",
+        "text": "We pay for the return delivery."
+      },
+      {
+        "heading": "How to start a return",
+        "text": "Write or call us before you send anything back. Tell us your order number, which starts with O-, and what is wrong. A photo helps. We will tell you where to send it."
+      },
+      {
+        "heading": "Canceling an order",
+        "text": "Contact us as soon as you can. If we have not sent your order yet, we cancel it and refund what you paid."
+      }
+    ]
+  },
+  "delivery": {
+    "title": "Delivery policy",
+    "text": "This policy is for products from Maayin Baby, Maayin Bazaar and Maayin Pets.",
+    "sections": [
+      {
+        "heading": "Where we deliver",
+        "text": "We deliver to addresses in the United States."
+      },
+      {
+        "heading": "What it costs",
+        "text": "You see the delivery price in your bag and again before you pay."
+      },
+      {
+        "heading": "When it arrives",
+        "text": "We choose the carrier. Any delivery date we give is an estimate, not a guarantee. We contact you about delivery after you order, and we email you when your order is on its way."
+      },
+      {
+        "heading": "Late, lost or damaged orders",
+        "text": "Contact us with your order number and we will help you sort it out. Please keep the packaging of a damaged order and take a photo of it."
+      },
+      {
+        "heading": "Wrong address",
+        "text": "Check your address before you pay. If you made a mistake, contact us right away. We can change it until the order is sent."
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "text": "This page explains what Maayin collects on this website, what we use it for and who else sees it.",
+    "sections": [
+      {
+        "heading": "What we collect",
+        "text": "What you give us in a form: your name, phone, email, address, and what you write about your home, project or order.\n\nIf you open an account: your name, email, phone, address and orders. We never store your password in a readable form.\n\nWhat you buy from us, and any review you post. The name you choose for a review is shown on the website.\n\nIf you apply to work with us or register as a vendor: your work details and the files you add, such as a CV or an insurance certificate.\n\nLike most websites, our hosting company records technical details of visits, such as your IP address and browser."
+      },
+      {
+        "heading": "Payments",
+        "text": "You pay on a page run by Stripe. We never see or store your full card number. If you choose to save a card for next time, Stripe keeps it, not us. Stripe tells us your name, contact details, delivery address and what you paid."
+      },
+      {
+        "heading": "What we use it for",
+        "text": "To answer you, plan and do the work, deliver your order, handle returns, send you messages about your request or order, and keep the records the law asks for. We do not sell your personal information."
+      },
+      {
+        "heading": "Who else sees it",
+        "text": "Companies that run parts of this website and our email for us: Netlify for hosting, Stripe for payments and sales tax, Resend and Google for email. Some photos load from Unsplash, which can then see your IP address.\n\nDelivery companies get your name and address to bring your order.\n\nContractors we ask for a price see a description of the work and your town. Only the one we choose gets your address and contact details.\n\nWe share information with authorities when the law requires it."
+      },
+      {
+        "heading": "Cookies",
+        "text": "We use no advertising or tracking cookies. Your browser remembers what is in your bag. People who sign in get a cookie that keeps them signed in. Stripe uses its own cookies on its payment page."
+      },
+      {
+        "heading": "How long we keep it",
+        "text": "As long as we need it for your request, your order or our business records. Then we delete it."
+      },
+      {
+        "heading": "Your choices",
+        "text": "You can change your details or delete your account yourself, under Your details in your account.\n\nAsk us at any time to show you, correct or delete the information we have about you. We may have to keep some of it, such as records of payments."
+      },
+      {
+        "heading": "Children",
+        "text": "Our shops sell products for babies, but this website is for adults. We do not knowingly collect information from children under 13."
+      }
+    ]
+  }
+}

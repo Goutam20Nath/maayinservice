@@ -324,3 +324,42 @@ fieldset > .count + .choices { margin-top: .6rem; }
 [data-register] .enquiry-form:empty { display: none; }
 [data-register] .button[type="submit"] { justify-self: start; }
 .enquiry-form > .error[hidden], .enquiry-form > p[hidden] { display: none; }
+
+/* Refunds, delivery and privacy */
+main > section.policy:not(.hero):not(.contact) { max-width: 48rem; margin-inline: auto; padding-block: clamp(2rem, 5vw, 4rem); }
+.policy h1 { margin-bottom: 1.25rem; font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.policy h2 { margin: 2.25rem 0 .5rem; font-size: 1.4rem; }
+.policy p { margin: 0 0 .9rem; }
+
+/* Main page: a deep background, and a color for every business */
+.home { background: var(--field); color: var(--on-field); }
+.home .site-header { background: var(--bg); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home :focus-visible { outline-color: var(--own, #fff); }
+.home .site-header :focus-visible, .menu :focus-visible { outline-color: var(--button); }
+.home .choices-plan { padding: 0; background: none; }
+.home .choice { background: var(--panel); color: var(--on-panel); }
+.home .choice .tape { background: var(--own, var(--tape)); color: var(--on-own, var(--on-tape)); }
+.home .choice .button { background: var(--own, var(--button)); color: var(--on-own, var(--on-button)); }
+.home .choice:hover .button { background: #fff; color: #14191C; }
+.home .choice:focus-visible { outline-color: #fff; }
+.home .room-photo { background: var(--panel); }
+.home .site-footer { padding-block: 1rem 1.75rem; }
+
+.menu-button { display: inline-flex; align-items: center; gap: .8rem; padding: .8rem .2rem .8rem 1rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 650; cursor: pointer; }
+.menu-button:hover span { text-decoration: underline; text-underline-offset: .3em; }
+.menu { position: fixed; inset: 0 0 0 auto; width: min(26rem, 100vw); height: 100dvh; max-height: none; margin: 0; padding: 1.25rem 1.75rem 2rem; overflow-y: auto; border: 0; background: var(--bg); color: var(--ink); }
+.menu::backdrop { background: rgb(4 18 24 / .6); }
+.menu:popover-open { animation: menu-in .25s ease-out; }
+@keyframes menu-in { from { translate: 100% 0; } }
+.menu-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-size: 1.15rem; }
+.menu-top button { width: 3rem; height: 3rem; margin-right: -.75rem; border: 0; background: none; color: inherit; font-size: 2.2rem; line-height: 1; cursor: pointer; }
+.menu ul { margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.menu li a { display: block; padding: .5rem 0; text-decoration: none; }
+.menu li a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.menu-places li + li { margin-top: .4rem; }
+.menu .menu-places a { padding: .75rem 1.1rem; background: var(--own, var(--tape)); color: var(--on-own, var(--on-tape)); font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.menu p { display: grid; gap: .5rem; margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .home .brand { max-width: calc(100% - 8.5rem); } .home .header-row { flex-wrap: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .menu:popover-open { animation: none; } }
+/* Browsers without this kind of menu show it as part of the page. */
+@supports not selector(:popover-open) { .menu { position: static; width: auto; height: auto; } .menu-top, .menu-button { display: none; } }

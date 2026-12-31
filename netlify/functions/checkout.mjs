@@ -1,9 +1,11 @@
 // Starts a Stripe payment for the bag of one of the shops.
 // The browser only says what is in the bag. Names and prices come from the product files in content/.
-import { canPay, cents, deliveryCents } from '../../catalogue.mjs';
+import { canPay, cents, deliveryCents, stripeMode, taxCode, taxOn } from '../../catalogue.mjs';
 import { price, shops } from '../lib/shops.mjs';
 import { short } from '../lib/stock.mjs';
 import { remember } from '../lib/orders.mjs';
+import { mailTax } from '../lib/mail.mjs';
+import { payer, who } from '../lib/customers.mjs';
 
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const wrong = (message) => reply(400, { message });
@@ -35,6 +37,9 @@ export default async (request) => {
     'shipping_address_collection[allowed_countries][0]': 'US',
     'phone_number_collection[enabled]': 'true',
   });
+  // Stripe adds the sales tax of the delivery address, in the states you registered in Stripe.
+  const taxed = taxOn(shop);
+  if (taxed) form.set('automatic_tax[enabled]', 'true');
   const summary = [];
   for (const [i, line] of lines.entries()) {
     summary.push(`${line.qty} x ${line.name}${line.chosen ? ` (${line.chosen})` : ''}`);
@@ -43,6 +48,10 @@ export default async (request) => {
     form.set(`${item}[price_data][currency]`, 'usd');
     form.set(`${item}[price_data][unit_amount]`, cents(line.price));
     form.set(`${item}[price_data][product_data][name]`, line.name);
+    if (taxed) {
+      form.set(`${item}[price_data][tax_behavior]`, 'exclusive');
+      form.set(`${item}[price_data][product_data][tax_code]`, taxCode(line.tax));
+    }
     if (line.chosen) form.set(`${item}[price_data][product_data][description]`, line.chosen);
     if (line.photo) form.set(`${item}[price_data][product_data][images][0]`, new URL(line.photo, origin).href);
   }
@@ -56,6 +65,7 @@ export default async (request) => {
     form.set(`${way}[display_name]`, name);
     form.set(`${way}[fixed_amount][amount]`, amount);
     form.set(`${way}[fixed_amount][currency]`, 'usd');
+    if (taxed) form.set(`${way}[tax_behavior]`, 'exclusive');
   });
 
   // Shown with the payment in Stripe, so the order can be packed from there.
@@ -66,11 +76,37 @@ export default async (request) => {
   if (notes) form.set('payment_intent_data[metadata][customer_note]', notes);
 
   try {
-    const response = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form });
-    const session = await response.json();
+    let response;
+    let session;
+    const start = async () => {
+      response = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form });
+      session = await response.json();
+    };
+    // Someone who is signed in finds their email, address and saved cards on the payment page.
+    const customer = await who(request).catch(() => null);
+    const known = customer ? await payer(customer, key) : {};
+    for (const [name, value] of Object.entries(known)) form.set(name, value);
+    await start();
+    if (known.customer && !response.ok && /customer|saved_payment/i.test(`${session.error?.param} ${session.error?.message}`)) {
+      console.error('Stripe did not accept the saved customer:', session.error?.message);
+      for (const name of Object.keys(known)) form.delete(name);
+      form.set('customer_email', customer.email);
+      await start();
+    }
+    let untaxed = false;
+    if (taxed && !response.ok && /tax|head office|origin address/i.test(`${session.error?.code} ${session.error?.param} ${session.error?.message}`)) {
+      console.error('Sales tax is not set up in Stripe:', session.error?.message);
+      // Real sales must not go out without tax. Practice payments may.
+      if (stripeMode(key) === 'live') await mailTax(shop.brand_name);
+      else {
+        form.set('automatic_tax[enabled]', 'false');
+        await start();
+        untaxed = response.ok;
+      }
+    }
     if (response.ok && session.url) {
       // Kept until Stripe says it is paid. Then it becomes an order.
-      await remember(session.id, { shop: id, lines, note: notes }).catch((e) => console.error('Order not remembered:', e.message));
+      await remember(session.id, { shop: id, lines, note: notes, untaxed, ...(customer && { customer: customer.id }) }).catch((e) => console.error('Order not remembered:', e.message));
       return reply(200, { url: session.url });
     }
     // The reason is in Netlify under Logs, Functions.

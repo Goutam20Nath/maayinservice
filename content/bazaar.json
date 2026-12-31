@@ -2,17 +2,17 @@
   "visible": true,
   "accept_orders": false,
   "brand_name": "Maayin Bazaar",
-  "seo_title": "Maayin Bazaar | Traditional clothing, jewelry and crafts",
-  "seo_description": "Saris, kurtis, punjabis, jewelry, shoes, bags, jute and home crafts from India, Bangladesh, Thailand and beyond.",
-  "heading": "Traditional clothes, jewelry and crafts from around the world.",
-  "text": "Mostly for women, with a corner for men and plenty for the home.",
+  "seo_title": "Maayin Bazaar | Clothing, jewelry and home pieces from around the world",
+  "seo_description": "Clothing, shoes, jewelry, bags, rugs, ceramics and more, from Mexico to Morocco, Ghana, Turkey, Bangladesh and Japan.",
+  "heading": "Good things from all over the world",
+  "text": "Clothing, jewelry and pieces for your home, each with something of the place it comes from.",
   "button_label": "Shop everything",
-  "photo": "https://images.unsplash.com/photo-1717585679395-bbe39b5fb6bc?auto=format&fit=crop&q=75",
-  "photo_description": "Folded lime, red and plum brocade saris with gold lotus borders",
+  "photo": "https://images.unsplash.com/photo-1534413340928-7bd74b65196f?auto=format&fit=crop&q=75",
+  "photo_description": "Rows of round crocheted bags with bright geometric patterns",
   "closed_message": "This is a preview of our shop. The products and prices are samples, and orders open soon.",
   "featured_heading": "Favorites",
-  "note_heading": "Where it comes from",
-  "note_text": "Most of our pieces come from India, Bangladesh and Thailand, with finds from other places along the way.",
+  "note_heading": "Shop by place",
+  "note_text": "The patterns on this page have roots too: star tiles from Morocco, waves from Japan, strip weaving from Ghana, stepped diamonds from the Andes, knitting from Norway and painted tiles from Mexico.",
   "steps_heading": "How ordering works",
   "steps": [
     {
@@ -52,6 +52,7 @@
         "title": "We send it to you",
         "text": "We pack your order and contact you about delivery."
       }
-    ]
+    ],
+    "sales_tax": true
   }
 }

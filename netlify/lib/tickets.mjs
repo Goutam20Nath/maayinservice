@@ -1,6 +1,7 @@
 // Tickets are kept in Netlify Blobs, which is private.
 import { createHash, randomBytes } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import { mark } from './customers.mjs';
 import { STAGES, WHERE, stageOf } from '../../static/stages.js';
 
 export const store = () => getStore({ name: 'tickets', consistency: 'strong' });
@@ -45,6 +46,7 @@ export async function create({ business, customer, services, message, answers, k
     };
     if ((await blobs.setJSON(ticket.id, ticket, { onlyIfNew: true })).modified) {
       await blobs.set(keyPath(secret), ticket.id);
+      await mark(blobs, ticket.customer.email, ticket.id);
       return ticket;
     }
   }

@@ -87,7 +87,8 @@
             }
           ]
         }
-      ]
+      ],
+      "tax_type": "kids"
     },
     {
       "name": "Toys",
@@ -161,7 +162,8 @@
           "material": "Wood",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Feeding",
@@ -207,7 +209,8 @@
           "material": "Silicone and wood",
           "options": []
         }
-      ]
+      ],
+      "tax_type": "general"
     },
     {
       "name": "Bath and care",
@@ -264,9 +267,11 @@
           "summary": "A soft, thick towel for after the bath.",
           "details": "Waffle weave with a flat woven edge.",
           "material": "Organic cotton",
-          "options": []
+          "options": [],
+          "tax_type": "towels"
         }
-      ]
+      ],
+      "tax_type": "soap"
     },
     {
       "name": "Blankets",
@@ -311,7 +316,8 @@
             }
           ]
         }
-      ]
+      ],
+      "tax_type": "bedding"
     },
     {
       "name": "Gift sets",
@@ -344,7 +350,8 @@
             }
           ]
         }
-      ]
+      ],
+      "tax_type": "general"
     }
   ]
 }

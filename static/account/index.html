@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your account | Maayin</title>
+<link rel="icon" href="/uploads/maayin-logo.svg">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+/* The customer account. Same deep background color as the main page, used for the header. */
+:root { --deep: #0B2530; --blue: #0F5C6E; }
+.main:hover { background: #0B4654; }
+.top { background: #fff; }
+.shops { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: .7rem max(1rem, (100% - 84rem) / 2); background: var(--deep); color: #fff; }
+.shops a { color: #fff; font-weight: 600; text-decoration: none; }
+.shops a:hover { text-decoration: underline; }
+.shops :focus-visible { outline-color: #fff; }
+
+.enter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: clamp(1.5rem, 6vh, 4rem); }
+.enter h1 { margin-bottom: 1rem; font-size: clamp(2rem, 4.5vw, 3.4rem); letter-spacing: -.03em; }
+.enter .why { font-size: 1.15rem; max-width: 34ch; }
+.enter form { gap: 1.1rem; }
+.enter form > p { margin: 0; }
+.enter .links { display: grid; justify-items: start; gap: .3rem; }
+.code { font-size: 1.6rem; letter-spacing: .3em; }
+
+.orders { display: grid; gap: 1.25rem; }
+.order-card { gap: 1.1rem; }
+.order-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1.5rem; }
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.stages li { padding-top: .5rem; border-top: 5px solid var(--line); color: var(--soft); }
+.stages li.done { border-color: var(--blue); color: var(--ink); font-weight: 600; }
+.goods li { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .1rem 1rem; align-items: center; padding-block: .7rem; border-top: 1px solid var(--line); }
+.goods .pic { width: 4.5rem; height: 4.5rem; overflow: hidden; background: var(--back); }
+.goods img { width: 100%; height: 100%; object-fit: cover; }
+.goods small { display: block; }
+.last .main { border-color: var(--red); background: #fff; color: var(--red); }
+.sumup { display: grid; grid-template-columns: auto auto; gap: .1rem 2rem; justify-content: end; text-align: right; }
+.sumup dt { font-weight: 400; }
+.sumup .all { font-weight: 700; font-size: 1.15rem; }
+.news li { padding-left: 1rem; border-left: 3px solid var(--tape); }
+.news li + li { margin-top: .8rem; }
+.asked li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1.5rem; padding-block: .8rem; border-top: 1px solid var(--line); }
+.asked li:first-child { border-top: 0; }
+.mine { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.mine .side { display: grid; gap: 1.5rem; }
+@media (max-width: 800px) { .enter, .mine { grid-template-columns: minmax(0, 1fr); } .top { gap: .2rem 1.25rem; } }
+@media (max-width: 480px) { .goods li { grid-template-columns: 3.5rem 1fr auto; } .goods .pic { width: 3.5rem; height: 3.5rem; } }
+</style>
+</head>
+<body>
+<div id="app"><noscript>Your account needs JavaScript.</noscript></div>
+<script type="module" src="/account/account.js"></script>
+</body>
+</html>

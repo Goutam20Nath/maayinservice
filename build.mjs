@@ -19,6 +19,9 @@ const pages = {
 const shops = Object.fromEntries(['baby', 'bazaar', 'pets'].map((id) => [id, read(id)]));
 // Vendors register on their own page and quote for jobs.
 const vendorPage = read('vendors');
+// Refunds, delivery and privacy each get a page, linked at the bottom of every page.
+const policyTexts = read('policies');
+const policies = ['refunds', 'delivery', 'privacy'].map((id) => ({ ...policyTexts[id], url: `/${id}/` })).filter((p) => p.title && p.sections?.length);
 // Each side also has a page for people who want to work with the company.
 for (const side of ['improvement', 'interior']) {
   const jobs = read(`${side}-jobs`);
@@ -116,6 +119,10 @@ function planRows(items) {
 }
 const WIDTH = { small: 1, medium: 1.35, large: 1.8 };
 
+const goesTo = (x) => (shops[x.page] ? `/${x.page}/` : (pages[x.page]?.url ?? '/'));
+// Every business has its own color on the main page and in its menu.
+const paint = (x) => (hex(x.colour) ? ` style="--own:${x.colour};--on-own:${readableOn(x.colour)}"` : '');
+
 const render = {
   hero: (s) => `
 <section class="hero wrap" id="${s.id}">
@@ -134,7 +141,7 @@ const render = {
     .filter((x) => shops[x.page]?.visible !== false)
     .map(
       (x) => `
-    <a class="choice" href="${esc(shops[x.page] ? `/${x.page}/` : (pages[x.page]?.url ?? '/'))}">
+    <a class="choice" href="${esc(goesTo(x))}"${paint(x)}>
       <span class="room-photo">${when(x.photo, img(x.photo, x.photo_description, { sizes: '(max-width: 760px) 100vw, 55vw', eager: true }))}</span>
       <span class="tape">${esc(x.title)}</span>
       <span class="choice-text"><span>${esc(x.text)}</span><span class="button">${esc(x.button_label || x.title)}</span></span>
@@ -387,6 +394,23 @@ const business = {
   sameAs: social.length ? social.map((x) => link(x.url)) : undefined,
 };
 
+/** Everything on the main page, one step away. The browser opens and closes it by itself. */
+function homeMenu() {
+  const entry = (href, text, more = '') => `<li><a href="${esc(href)}"${more}>${esc(text)}</a></li>`;
+  const places = (pages.home.sections ?? []).filter((s) => s.type === 'choices' && s.visible !== false).flatMap((s) => s.items ?? []).filter((x) => shops[x.page]?.visible !== false);
+  const jobs = [pages.improvement, pages.interior].filter((p) => p.jobs);
+  return `<nav class="menu" id="menu" popover aria-label="Menu">
+  <div class="menu-top"><strong>Menu</strong><button type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu">&times;</button></div>
+  <ul class="menu-places">${places.map((x) => entry(goesTo(x), x.title, paint(x))).join('')}</ul>
+  <ul>${entry('/account/', 'Your account and orders')}${jobs.map((p) => entry(p.jobs.url, `${p.jobs.menu_name}: ${p.menu_name.toLowerCase()}`)).join('')}${entry('/vendors/', 'Become a vendor')}${policies.map((p) => entry(p.url, p.title)).join('')}${entry('/admin/', 'Admin', ' rel="nofollow"')}</ul>
+  <p>${[settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('')}</p>
+</nav>`;
+}
+const homeColours = pages.home.colours ?? {};
+const field = hex(homeColours.background, '#0B2530');
+const panel = hex(homeColours.panel, '#123846');
+const homeTheme = `.home{--field:${field};--on-field:${readableOn(field)};--panel:${panel};--on-panel:${readableOn(panel)}}`;
+
 const page = ({ title, body, home, brand = name }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -406,7 +430,7 @@ ${when(shareImage, `<meta property="og:image" content="${esc(absolute(shareImage
 <meta name="theme-color" content="${colours.top}">
 <link rel="icon" href="${esc(settings.logo || '/favicon.svg')}">
 <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>${theme}</style>
+<style>${theme}${home && current === pages.home ? homeTheme : ''}</style>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body${when(home && current === pages.home, ' class="home"')}>
@@ -426,9 +450,11 @@ ${when(settings.announcement, `<p class="announcement">${esc(settings.announceme
       .join('')}</nav>`,
   )}
   <div class="header-actions">
+    ${when(home && current === pages.home, `<button class="menu-button" type="button" popovertarget="menu"><span>Menu</span><svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><path d="M0 2h28M0 10h28M0 18h28" stroke="currentColor" stroke-width="2.5"/></svg></button>`)}
     ${when(home && contactId && settings.header_button, `<a class="button small" href="#${contactId}">${esc(current.parent ? 'Apply' : settings.header_button)}</a>`)}
   </div>
 </div></header>
+${home && current === pages.home ? homeMenu() : ''}
 <main id="main">${body}</main>
 <footer class="wrap site-footer">
   <p>&copy; ${new Date().getFullYear()} ${esc(brand)}${when(settings.registration, `<br>Pennsylvania Home Improvement Contractor registration: ${esc(settings.registration)}`)}</p>
@@ -443,6 +469,7 @@ ${when(settings.announcement, `<p class="announcement">${esc(settings.announceme
       .map((p) => `<a href="${p.jobs.url}">${esc(p.jobs.menu_name)}${current === pages.home ? `: ${esc(p.menu_name).toLowerCase()}` : ''}</a>`)
       .join('')}${when(vendorPage, '<a href="/vendors/">Become a vendor</a>')}</p>`,
   )}
+  ${when(policies.length, `<p class="footer-contact">${policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('')}</p>`)}
   ${when(home && current === pages.home, '<p><a href="/admin/" rel="nofollow">Admin</a></p>')}
   ${when(social.length, `<ul>${social.map((x) => `<li><a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a></li>`).join('')}</ul>`)}
 </footer>
@@ -474,7 +501,7 @@ for (const key of Object.keys(pages)) {
 
 for (const [id, shop] of Object.entries(shops)) {
   if (shop.visible === false) continue;
-  buildShop({ id, shop, catalogue: read(`${id}-products`), settings, esc, when, paragraphs, img, slug, telHref, absolute });
+  buildShop({ id, shop, catalogue: read(`${id}-products`), settings, esc, when, paragraphs, img, slug, telHref, absolute, policies });
 }
 
 openPage('home');
@@ -486,6 +513,20 @@ writeFileSync(
     body: `<section class="wrap hero"><h1>${esc(contact?.success_heading || 'Enquiry sent')}</h1><div class="hero-side">${paragraphs(contact?.success_text)}<a class="button" href="/">Back to the website</a></div></section>`,
   }),
 );
+
+for (const p of policies) {
+  mkdirSync(`dist${p.url}`, { recursive: true });
+  const contactLine = [settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`, settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`].filter(Boolean).join(' or ');
+  writeFileSync(
+    `dist${p.url}index.html`,
+    page({
+      title: `${p.title} | ${name}`,
+      body: `<section class="wrap policy"><h1>${esc(p.title)}</h1>${paragraphs(p.text)}${p.sections.map((s) => `<h2>${esc(s.heading)}</h2>${paragraphs(s.text)}`).join('')}
+      <h2>Contact us</h2><p>${[esc(name), esc(settings.address).replace(/\n/g, '<br>'), contactLine].filter(Boolean).join('<br>')}</p>
+      <p class="small">${policyTexts.updated ? `Last updated ${esc(policyTexts.updated)}.` : ''}${when(p.url !== '/privacy/', ' Parts of this policy are adapted from the <a href="https://stripe.com/stripe-shop/legal" rel="noopener">Stripe Shop Terms of Use</a> by Stripe, used and changed under the <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a> license.')}</p></section>`,
+    }).replace('<meta name="robots" content="noindex">', `<meta name="description" content="${esc(p.text)}">`),
+  );
+}
 
 // Netlify shows this page for any address that does not exist.
 writeFileSync(

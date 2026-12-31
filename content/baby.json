@@ -52,6 +52,7 @@
         "title": "We send it to you",
         "text": "We pack your order and contact you about delivery."
       }
-    ]
+    ],
+    "sales_tax": true
   }
 }

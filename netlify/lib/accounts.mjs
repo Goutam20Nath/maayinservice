@@ -4,7 +4,6 @@ import { promisify } from 'node:util';
 import { all, open, revise } from './blobs.mjs';
 
 const DAY = 864e5;
-const STAY = 7 * DAY;
 const LINK = 7 * DAY;
 const TRIES = 6;
 const WAIT = 15 * 60 * 1000;
@@ -22,7 +21,7 @@ export const ID = /^[0-9a-f]{24}$/;
 /* ---------- passwords ---------- */
 const stretch = promisify(scrypt);
 const COST = { N: 32768, r: 8, p: 3, maxmem: 128 * 1024 * 1024 };
-const make = async (password) => {
+export const lock = async (password) => {
   const salt = randomBytes(16);
   return { salt: salt.toString('base64'), hash: (await stretch(password.normalize('NFKC'), salt, 32, COST)).toString('base64') };
 };
@@ -50,13 +49,14 @@ export const fromUs = (request) => {
 export const reply = (status, body, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 export const signedOut = () => reply(401, { message: 'You are signed out. Sign in again.' });
 
-export function accounts(name, COOKIE) {
+export function accounts(name, COOKIE, stayDays = 7) {
+  const STAY = stayDays * DAY;
   const store = () => open(name);
   const get = (id) => (ID.test(id ?? '') ? store().get(`user/${id}`, { type: 'json' }) : null);
   const everyone = () => all(store(), 'user/');
   /** Gives null when the address is taken. */
   async function insert(email, rest) {
-    const user = { id: idOf(email), email, ...rest, password: null, epoch: Date.now(), fails: 0, until: 0, lastSeen: '', createdAt: new Date().toISOString() };
+    const user = { id: idOf(email), email, password: null, ...rest, epoch: Date.now(), fails: 0, until: 0, lastSeen: '', createdAt: new Date().toISOString() };
     return (await store().setJSON(`user/${user.id}`, user, { onlyIfNew: true })).modified ? user : null;
   }
   /** change returns false to leave the person as they are. Gives null when they no longer exist. */
@@ -84,7 +84,7 @@ export function accounts(name, COOKIE) {
     return user?.link?.hash === hash(link) && user.link.until > Date.now() ? user : null;
   }
   async function setPassword(id, password, link) {
-    const saved = await make(password);
+    const saved = await lock(password);
     let done = false;
     const user = await change(id, (u) => {
       done = !link || (u.link?.hash === hash(link) && u.link.until > Date.now());

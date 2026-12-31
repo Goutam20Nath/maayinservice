@@ -1,6 +1,7 @@
 // Pictures, products and prices for every business.
 import { h, field, readMoney, say, shrink } from './dom.js';
 import { me, mine } from './areas.js';
+import { TAX_TYPES } from '/catalogue.js';
 import { AREAS, addPicture, edit, picture, show, typing } from './admin.js';
 
 const EXTRA = {
@@ -116,6 +117,9 @@ function choices(p) {
   );
 }
 
+const taxType = (item, same) =>
+  h('select', { onchange: (e) => (edit(() => (item.tax_type = e.target.value)), show()) }, same && h('option', { value: '' }, `Same as the category (${TAX_TYPES[same]?.[0] ?? TAX_TYPES.general[0]})`), Object.entries(TAX_TYPES).map(([key, [name]]) => h('option', { value: key, selected: (item.tax_type || (same ? '' : 'general')) === key }, name)));
+
 function product(p, category, categories, id) {
   const extra = EXTRA[id];
   const details = h(
@@ -128,6 +132,7 @@ function product(p, category, categories, id) {
     extra && field(extra.label, extra.options ? h('select', { onchange: (e) => edit(() => (p[extra.key] = e.target.value)) }, extra.options.map((o) => h('option', { selected: p[extra.key] === o }, o))) : input(p, extra.key)),
     choices(p),
     field('Category', h('select', { onchange: (e) => (edit(() => (category.products.splice(category.products.indexOf(p), 1), categories[e.target.value].products.push(p))), show()) }, categories.map((c, n) => h('option', { value: String(n), selected: c === category }, c.name || 'New category')))),
+    field('Sales tax type', taxType(p, category.tax_type || 'general'), 'Some states do not tax some kinds of products. Ask your accountant if unsure.'),
     field('Picture description', input(p, 'photo_description'), 'Read aloud to blind visitors.'),
     tick(p, 'featured', 'Show in favorites', false),
     tick(p, 'visible', 'Show in the shop', true),
@@ -155,7 +160,7 @@ function shop(id, docs) {
       return h(
         'section',
         { class: 'group' },
-        h('div', { class: 'group-head' }, h('div', { class: 'cover' }, photo(c, () => c.name)), field('Category', named(c, input(c, 'name'))), field('Short line', input(c, 'text')), c.products.length ? h('p', { class: 'small' }, 'To delete this category, delete or move its products first.') : remove(doc.categories, c, 'category')),
+        h('div', { class: 'group-head' }, h('div', { class: 'cover' }, photo(c, () => c.name)), field('Category', named(c, input(c, 'name'))), field('Short line', input(c, 'text')), field('Sales tax type', taxType(c)), c.products.length ? h('p', { class: 'small' }, 'To delete this category, delete or move its products first.') : remove(doc.categories, c, 'category')),
         h(
           'ul',
           { class: 'items' },

@@ -1,51 +1,88 @@
-/* Maayin Bazaar. Colors from brocade saris, edges from the triangle "temple" border woven along them. */
-@font-face { font-family: "Rozha One"; src: url("/fonts/rozha-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* Maayin Bazaar. Indigo, a dye used on nearly every continent, with six patterns from around the world, drawn for this page. */
+@font-face { font-family: "Marcellus"; src: url("/fonts/marcellus-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 :root {
-  --ink: #2C0F26; --soft: #66505F; --copper: #F2AE1E; --copper-dark: #A3165C; --mist: #1B7F82; --sage: #C9CF2B;
-  --pale-sage: #F8EAF1; --pale-mist: #E4F1F0; --paper: #FFF; --line: #DFC9D6;
-  --magenta: #8C1350;
-  --display: "Rozha One", Georgia, serif; --display-weight: 400;
-  --temple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath fill='%23F2AE1E' d='M0 18 9 4l9 14z'/%3E%3Cpath fill='%23F2AE1E' d='M0 0h18v2H0z'/%3E%3C/svg%3E");
+  --ink: #1B2559; --soft: #535B80; --copper: #F2B33D; --copper-dark: #B93220; --mist: #2F8F8B; --sage: #2F8F8B;
+  --pale-sage: #EEF1F9; --pale-mist: #EEF1F9; --paper: #FFF; --line: #CDD4E8;
+  --display: "Marcellus", Georgia, serif; --display-weight: 400;
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23F7F3EA' d='M0 0h80v80h-80z'/%3E%3Cpath fill='%232F8F8B' d='M40.0 3.0L50.8 13.8L66.2 13.8L66.2 29.2L77.0 40.0L66.2 50.8L66.2 66.2L50.8 66.2L40.0 77.0L29.2 66.2L13.8 66.2L13.8 50.8L3.0 40.0L13.8 29.2L13.8 13.8L29.2 13.8z'/%3E%3Cpath fill='%23F7F3EA' d='M40.0 15.0L47.3 22.3L57.7 22.3L57.7 32.7L65.0 40.0L57.7 47.3L57.7 57.7L47.3 57.7L40.0 65.0L32.7 57.7L22.3 57.7L22.3 47.3L15.0 40.0L22.3 32.7L22.3 22.3L32.7 22.3z'/%3E%3Cpath fill='%23D8432E' d='M40.0 23.0L45.0 28.0L52.0 28.0L52.0 35.0L57.0 40.0L52.0 45.0L52.0 52.0L45.0 52.0L40.0 57.0L35.0 52.0L28.0 52.0L28.0 45.0L23.0 40.0L28.0 35.0L28.0 28.0L35.0 28.0z'/%3E%3Cpath fill='%231B2559' d='M0.0 -18.0L5.3 -12.7L12.7 -12.7L12.7 -5.3L18.0 0.0L12.7 5.3L12.7 12.7L5.3 12.7L0.0 18.0L-5.3 12.7L-12.7 12.7L-12.7 5.3L-18.0 0.0L-12.7 -5.3L-12.7 -12.7L-5.3 -12.7z'/%3E%3Cpath fill='%23F2B33D' d='M0.0 -8.0L2.3 -5.7L5.7 -5.7L5.7 -2.3L8.0 0.0L5.7 2.3L5.7 5.7L2.3 5.7L0.0 8.0L-2.3 5.7L-5.7 5.7L-5.7 2.3L-8.0 0.0L-5.7 -2.3L-5.7 -5.7L-2.3 -5.7z'/%3E%3Cpath fill='%231B2559' d='M80.0 -18.0L85.3 -12.7L92.7 -12.7L92.7 -5.3L98.0 0.0L92.7 5.3L92.7 12.7L85.3 12.7L80.0 18.0L74.7 12.7L67.3 12.7L67.3 5.3L62.0 0.0L67.3 -5.3L67.3 -12.7L74.7 -12.7z'/%3E%3Cpath fill='%23F2B33D' d='M80.0 -8.0L82.3 -5.7L85.7 -5.7L85.7 -2.3L88.0 0.0L85.7 2.3L85.7 5.7L82.3 5.7L80.0 8.0L77.7 5.7L74.3 5.7L74.3 2.3L72.0 0.0L74.3 -2.3L74.3 -5.7L77.7 -5.7z'/%3E%3Cpath fill='%231B2559' d='M0.0 62.0L5.3 67.3L12.7 67.3L12.7 74.7L18.0 80.0L12.7 85.3L12.7 92.7L5.3 92.7L0.0 98.0L-5.3 92.7L-12.7 92.7L-12.7 85.3L-18.0 80.0L-12.7 74.7L-12.7 67.3L-5.3 67.3z'/%3E%3Cpath fill='%23F2B33D' d='M0.0 72.0L2.3 74.3L5.7 74.3L5.7 77.7L8.0 80.0L5.7 82.3L5.7 85.7L2.3 85.7L0.0 88.0L-2.3 85.7L-5.7 85.7L-5.7 82.3L-8.0 80.0L-5.7 77.7L-5.7 74.3L-2.3 74.3z'/%3E%3Cpath fill='%231B2559' d='M80.0 62.0L85.3 67.3L92.7 67.3L92.7 74.7L98.0 80.0L92.7 85.3L92.7 92.7L85.3 92.7L80.0 98.0L74.7 92.7L67.3 92.7L67.3 85.3L62.0 80.0L67.3 74.7L67.3 67.3L74.7 67.3z'/%3E%3Cpath fill='%23F2B33D' d='M80.0 72.0L82.3 74.3L85.7 74.3L85.7 77.7L88.0 80.0L85.7 82.3L85.7 85.7L82.3 85.7L80.0 88.0L77.7 85.7L74.3 85.7L74.3 82.3L72.0 80.0L74.3 77.7L74.3 74.3L77.7 74.3z'/%3E%3C/svg%3E");
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cpath fill='%231B2559' d='M0 0h60v30h-60z'/%3E%3Ccircle cx='30' cy='30' r='30' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='30' r='26' fill='%231B2559'/%3E%3Ccircle cx='30' cy='30' r='20' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='30' r='16' fill='%231B2559'/%3E%3Ccircle cx='30' cy='30' r='10' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='30' r='6' fill='%231B2559'/%3E%3Ccircle cx='0' cy='45' r='30' fill='%23F7F3EA'/%3E%3Ccircle cx='0' cy='45' r='26' fill='%231B2559'/%3E%3Ccircle cx='0' cy='45' r='20' fill='%23F7F3EA'/%3E%3Ccircle cx='0' cy='45' r='16' fill='%231B2559'/%3E%3Ccircle cx='0' cy='45' r='10' fill='%23F7F3EA'/%3E%3Ccircle cx='0' cy='45' r='6' fill='%231B2559'/%3E%3Ccircle cx='60' cy='45' r='30' fill='%23F7F3EA'/%3E%3Ccircle cx='60' cy='45' r='26' fill='%231B2559'/%3E%3Ccircle cx='60' cy='45' r='20' fill='%23F7F3EA'/%3E%3Ccircle cx='60' cy='45' r='16' fill='%231B2559'/%3E%3Ccircle cx='60' cy='45' r='10' fill='%23F7F3EA'/%3E%3Ccircle cx='60' cy='45' r='6' fill='%231B2559'/%3E%3Ccircle cx='30' cy='60' r='30' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='60' r='26' fill='%231B2559'/%3E%3Ccircle cx='30' cy='60' r='20' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='60' r='16' fill='%231B2559'/%3E%3Ccircle cx='30' cy='60' r='10' fill='%23F7F3EA'/%3E%3Ccircle cx='30' cy='60' r='6' fill='%231B2559'/%3E%3C/svg%3E");
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23F2B33D' d='M0 0h40v40h-40z'/%3E%3Cpath fill='%231B2559' d='M40 0h40v40h-40z'/%3E%3Cpath fill='%231B2559' d='M0 40h40v40h-40z'/%3E%3Cpath fill='%23F2B33D' d='M40 40h40v40h-40z'/%3E%3Cpath fill='%23D8432E' d='M0 6h40v5h-40z'/%3E%3Cpath fill='%232F8F8B' d='M40 46h40v5h-40z'/%3E%3Cpath fill='%23D8432E' d='M0 18h40v5h-40z'/%3E%3Cpath fill='%232F8F8B' d='M40 58h40v5h-40z'/%3E%3Cpath fill='%23D8432E' d='M0 30h40v5h-40z'/%3E%3Cpath fill='%232F8F8B' d='M40 70h40v5h-40z'/%3E%3Cpath fill='%23F7F3EA' d='M46 0h5v40h-5z'/%3E%3Cpath fill='%23F2B33D' d='M6 40h5v40h-5z'/%3E%3Cpath fill='%23F7F3EA' d='M58 0h5v40h-5z'/%3E%3Cpath fill='%23F2B33D' d='M18 40h5v40h-5z'/%3E%3Cpath fill='%23F7F3EA' d='M70 0h5v40h-5z'/%3E%3Cpath fill='%23F2B33D' d='M30 40h5v40h-5z'/%3E%3C/svg%3E");
+  --steps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23D8432E' d='M0 0h80v80h-80z'/%3E%3Cpath fill='%23F7F3EA' d='M37.5 2.5h5v5h-5z'/%3E%3Cpath fill='%23F7F3EA' d='M32.5 7.5h15v5h-15z'/%3E%3Cpath fill='%23F7F3EA' d='M27.5 12.5h25v5h-25z'/%3E%3Cpath fill='%23F7F3EA' d='M22.5 17.5h35v5h-35z'/%3E%3Cpath fill='%23F7F3EA' d='M17.5 22.5h45v5h-45z'/%3E%3Cpath fill='%23F7F3EA' d='M12.5 27.5h55v5h-55z'/%3E%3Cpath fill='%23F7F3EA' d='M7.5 32.5h65v5h-65z'/%3E%3Cpath fill='%23F7F3EA' d='M2.5 37.5h75v5h-75z'/%3E%3Cpath fill='%23F7F3EA' d='M7.5 42.5h65v5h-65z'/%3E%3Cpath fill='%23F7F3EA' d='M12.5 47.5h55v5h-55z'/%3E%3Cpath fill='%23F7F3EA' d='M17.5 52.5h45v5h-45z'/%3E%3Cpath fill='%23F7F3EA' d='M22.5 57.5h35v5h-35z'/%3E%3Cpath fill='%23F7F3EA' d='M27.5 62.5h25v5h-25z'/%3E%3Cpath fill='%23F7F3EA' d='M32.5 67.5h15v5h-15z'/%3E%3Cpath fill='%23F7F3EA' d='M37.5 72.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M37.5 12.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M32.5 17.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M27.5 22.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M22.5 27.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M17.5 32.5h45v5h-45z'/%3E%3Cpath fill='%231B2559' d='M12.5 37.5h55v5h-55z'/%3E%3Cpath fill='%231B2559' d='M17.5 42.5h45v5h-45z'/%3E%3Cpath fill='%231B2559' d='M22.5 47.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M27.5 52.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M32.5 57.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M37.5 62.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M37.5 22.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M32.5 27.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M27.5 32.5h25v5h-25z'/%3E%3Cpath fill='%23F2B33D' d='M22.5 37.5h35v5h-35z'/%3E%3Cpath fill='%23F2B33D' d='M27.5 42.5h25v5h-25z'/%3E%3Cpath fill='%23F2B33D' d='M32.5 47.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M37.5 52.5h5v5h-5z'/%3E%3Cpath fill='%23D8432E' d='M37.5 32.5h5v5h-5z'/%3E%3Cpath fill='%23D8432E' d='M32.5 37.5h15v5h-15z'/%3E%3Cpath fill='%23D8432E' d='M37.5 42.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M-2.5 -17.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M-7.5 -12.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M-12.5 -7.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M-17.5 -2.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M-12.5 2.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M-7.5 7.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M-2.5 12.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M-2.5 -7.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M-7.5 -2.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M-2.5 2.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M77.5 -17.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M72.5 -12.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M67.5 -7.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M62.5 -2.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M67.5 2.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M72.5 7.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M77.5 12.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M77.5 -7.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M72.5 -2.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M77.5 2.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M-2.5 62.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M-7.5 67.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M-12.5 72.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M-17.5 77.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M-12.5 82.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M-7.5 87.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M-2.5 92.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M-2.5 72.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M-7.5 77.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M-2.5 82.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M77.5 62.5h5v5h-5z'/%3E%3Cpath fill='%231B2559' d='M72.5 67.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M67.5 72.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M62.5 77.5h35v5h-35z'/%3E%3Cpath fill='%231B2559' d='M67.5 82.5h25v5h-25z'/%3E%3Cpath fill='%231B2559' d='M72.5 87.5h15v5h-15z'/%3E%3Cpath fill='%231B2559' d='M77.5 92.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M77.5 72.5h5v5h-5z'/%3E%3Cpath fill='%23F2B33D' d='M72.5 77.5h15v5h-15z'/%3E%3Cpath fill='%23F2B33D' d='M77.5 82.5h5v5h-5z'/%3E%3C/svg%3E");
+  --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='96' viewBox='0 0 88 96'%3E%3Cpath fill='%232F8F8B' d='M0 0h88v96h-88z'/%3E%3Cpath fill='%23F7F3EA' d='M0 8l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 8l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M80 8l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M16 16l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 16l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M64 16l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M24 24l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 24l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M56 24l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M0 32l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M32 32l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 32l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M48 32l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M80 32l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M8 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M16 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M24 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M32 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M48 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M56 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M64 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M72 40l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M0 48l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M32 48l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 48l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M48 48l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M80 48l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M24 56l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 56l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M56 56l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M16 64l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 64l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M64 64l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M0 72l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M40 72l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M80 72l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M0 88l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M16 88l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M32 88l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M48 88l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M64 88l4 3 4-3v5l-4 3-4-3z'/%3E%3Cpath fill='%23F7F3EA' d='M80 88l4 3 4-3v5l-4 3-4-3z'/%3E%3C/svg%3E");
+  --flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23F7F3EA' d='M0 0h80v80h-80z'/%3E%3Cg transform='rotate(0 40 40)'%3E%3Cpath fill='%231B2559' d='M40 40C26 30 26 14 40 6c14 8 14 24 0 34z'/%3E%3Cpath fill='%23F2B33D' d='M40 32c-6-6-6-13 0-18 6 5 6 12 0 18z'/%3E%3Cpath fill='%232F8F8B' d='M44 36C48 24 58 18 66 14c-4 8-10 18-22 22z'/%3E%3Cpath fill='%23D8432E' d='M0 0h22C22 12 12 22 0 22z'/%3E%3Cpath fill='%23F2B33D' d='M0 0h10c0 6-4 10-10 10z'/%3E%3C/g%3E%3Cg transform='rotate(90 40 40)'%3E%3Cpath fill='%231B2559' d='M40 40C26 30 26 14 40 6c14 8 14 24 0 34z'/%3E%3Cpath fill='%23F2B33D' d='M40 32c-6-6-6-13 0-18 6 5 6 12 0 18z'/%3E%3Cpath fill='%232F8F8B' d='M44 36C48 24 58 18 66 14c-4 8-10 18-22 22z'/%3E%3Cpath fill='%23D8432E' d='M0 0h22C22 12 12 22 0 22z'/%3E%3Cpath fill='%23F2B33D' d='M0 0h10c0 6-4 10-10 10z'/%3E%3C/g%3E%3Cg transform='rotate(180 40 40)'%3E%3Cpath fill='%231B2559' d='M40 40C26 30 26 14 40 6c14 8 14 24 0 34z'/%3E%3Cpath fill='%23F2B33D' d='M40 32c-6-6-6-13 0-18 6 5 6 12 0 18z'/%3E%3Cpath fill='%232F8F8B' d='M44 36C48 24 58 18 66 14c-4 8-10 18-22 22z'/%3E%3Cpath fill='%23D8432E' d='M0 0h22C22 12 12 22 0 22z'/%3E%3Cpath fill='%23F2B33D' d='M0 0h10c0 6-4 10-10 10z'/%3E%3C/g%3E%3Cg transform='rotate(270 40 40)'%3E%3Cpath fill='%231B2559' d='M40 40C26 30 26 14 40 6c14 8 14 24 0 34z'/%3E%3Cpath fill='%23F2B33D' d='M40 32c-6-6-6-13 0-18 6 5 6 12 0 18z'/%3E%3Cpath fill='%232F8F8B' d='M44 36C48 24 58 18 66 14c-4 8-10 18-22 22z'/%3E%3Cpath fill='%23D8432E' d='M0 0h22C22 12 12 22 0 22z'/%3E%3Cpath fill='%23F2B33D' d='M0 0h10c0 6-4 10-10 10z'/%3E%3C/g%3E%3Ccircle cx='40' cy='40' r='6' fill='%23D8432E'/%3E%3C/svg%3E");
 }
 h1, h2, h3 { letter-spacing: 0; }
-h1 { font-size: clamp(2.5rem, 5vw, 4.6rem); line-height: 1.04; }
-.button, .chips button, .choices span { border-radius: 4px; }
+h1 { font-size: clamp(2.6rem, 5.2vw, 4.9rem); line-height: 1.02; }
+h2 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); }
+.button, .chips button, .choices span { border-radius: 2px; }
 .card-photo, .product-photo, .order, .lines .thumb { border-radius: 0; }
 .card-photo { aspect-ratio: 4 / 5; }
+.card-photo img { transition: scale .5s ease; }
+.card a:hover .card-photo img { scale: 1.04; }
 .product-photo { aspect-ratio: 5 / 6; }
 
-.hero { position: relative; overflow: hidden; background: var(--magenta); color: #fff; }
-.hero .wrap { min-height: clamp(26rem, 46vw, 40rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; }
-.hero-text { padding-right: clamp(1.5rem, 4vw, 4rem); }
+/* A wall of square tiles, photos between patterns */
+.hero { overflow: hidden; background: var(--ink); color: #fff; }
+.hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; gap: 0 clamp(2rem, 4vw, 4.5rem); }
+.hero-text p { font-size: 1.25rem; max-width: 32ch; }
 .hero .button { background: var(--copper); color: var(--ink); }
 .hero .button:hover { background: #fff; }
 .hero :focus-visible { outline-color: #fff; }
-.hero-photo { position: absolute; inset: 0 0 0 50%; }
-/* the border running down the edge of the cloth */
-.hero-photo::before { content: ""; position: absolute; z-index: 1; left: -18px; top: 50%; width: 200vh; height: 18px; translate: -50% -50%; margin-left: 9px; rotate: -90deg; background: var(--magenta) var(--temple); }
+.quilt { display: grid; grid-template-columns: repeat(4, 1fr); align-self: center; margin-right: calc(-1 * max(1.25rem, (100vw - 80rem) / 2)); }
+.quilt > div { aspect-ratio: 1; overflow: hidden; }
+.quilt .big { grid-area: 1 / 2 / span 2 / span 2; }
+.pattern { background: 50% 50% / 5rem; }
+.pattern.star { grid-area: 1 / 1; background-image: var(--star); }
+.pattern.waves { grid-area: 1 / 4; background-image: var(--waves); background-size: 4rem; }
+.pattern.weave { grid-area: 2 / 4; background-image: var(--weave); }
+.pattern.steps { grid-area: 3 / 2; display: block; margin: 0; background-image: var(--steps); }
+.pattern.knit { grid-area: 3 / 4; background-image: var(--knit); background-size: 5.5rem; }
+.pattern.flower { grid-area: 3 / 1; background-image: var(--flower); }
+.quilt .pattern + div:not(.pattern) { grid-area: 2 / 1; }
+.quilt > div:last-child { grid-area: 3 / 3; }
 
-/* Categories hang on a line like cloth at a market */
-.cloths { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; border-top: 3px solid var(--ink); }
-.cloths a { display: block; text-decoration: none; }
-.tile {
-  display: block; height: 19rem; margin: 0 0 .8rem; overflow: hidden; background: var(--pale-sage); transform-origin: 50% 0; transition: rotate .3s ease;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14'%3E%3Cpath d='M0 0h18L9 14z'/%3E%3C/svg%3E") bottom left / 18px 14px repeat-x;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14'%3E%3Cpath d='M0 0h18L9 14z'/%3E%3C/svg%3E") bottom left / 18px 14px repeat-x;
-}
-.cloths li:nth-child(4n + 2) .tile { height: 23rem; }
-.cloths li:nth-child(4n + 3) .tile { height: 16rem; }
-.cloths li:nth-child(4n) .tile { height: 21rem; }
-.cloths a:hover .tile { rotate: 1.6deg; }
-.cloths strong { display: block; font: 400 1.2rem/1.15 var(--display); }
-.cloths strong + span { display: block; margin-top: .25rem; color: var(--soft); font-size: .98rem; line-height: 1.35; }
+/* Categories: a photo with a patterned edge, each from another place */
+.places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.25rem; margin-top: 2rem; }
+.places a { display: block; text-decoration: none; }
+.tile { position: relative; display: block; aspect-ratio: 4 / 5; margin-bottom: .9rem; overflow: hidden; background: var(--pale-sage); }
+.tile img { transition: scale .5s ease; }
+.tile::after { content: ""; position: absolute; inset: auto 0 0; height: 2.5rem; background: var(--star) 0 0 / 2.5rem; transition: height .35s ease; }
+.places a:hover .tile::after { height: 5rem; }
+.places a:hover .tile img { scale: 1.03; }
+.places li:nth-child(6n + 2) .tile::after { background-image: var(--knit); }
+.places li:nth-child(6n + 3) .tile::after { background-image: var(--steps); }
+.places li:nth-child(6n + 4) .tile::after { background-image: var(--weave); }
+.places li:nth-child(6n + 5) .tile::after { background-image: var(--flower); }
+.places li:nth-child(6n) .tile::after { background-image: var(--waves); }
+.places strong { display: block; font: 400 1.5rem/1.15 var(--display); }
+.places strong + span { display: block; margin-top: .3rem; color: var(--soft); }
+
+/* Shop by place */
+.note { background: var(--ink); color: #fff; }
+.note::before { content: ""; display: block; height: 3rem; background: var(--steps) 50% 0 / 3rem; }
 .note .wrap { align-items: start; }
+.note p { color: #D3D9F0; }
+.note .wrap > div { display: flex; flex-direction: column-reverse; gap: 2rem; }
+.countries { columns: 2; column-gap: 3rem; margin-top: 0; }
+.countries li { break-inside: avoid; border-color: #3E4A85; }
+.countries a { text-decoration: none; }
+.countries a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.countries span { color: #B9C2E6; }
+.note :focus-visible { outline-color: #fff; }
 
-@media (max-width: 1000px) { .cloths { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1rem; } .cloths li:nth-child(n) .tile { height: 16rem; } }
+@media (max-width: 1000px) { .places { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 800px) {
-  .hero .wrap { min-height: 0; grid-template-columns: minmax(0, 1fr); }
-  .hero-text { padding: 2.25rem 0; }
-  .hero-photo { position: relative; inset: auto; margin-inline: -1.25rem; aspect-ratio: 5 / 4; }
-  .hero-photo::before { left: 0; top: 0; width: 100%; margin: 0; rotate: none; translate: 0 -100%; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .hero-text { padding: 2.5rem 0 2rem; }
+  .quilt { margin-inline: -1.25rem; }
+  .pattern, .pattern.knit { background-size: 3.4rem; }
+  .pattern.waves { background-size: 3rem; }
 }
-@media (max-width: 700px) { .cloths { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cloths li:nth-child(n) .tile { height: 14rem; } }
-@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+@media (max-width: 700px) {
+  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem .9rem; }
+  .places strong { font-size: 1.25rem; }
+  .countries { column-gap: 1.5rem; }
+  .countries a { font-size: 1.2rem; }
+  .countries span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tile::after, .tile img, .card-photo img { transition: none; } }

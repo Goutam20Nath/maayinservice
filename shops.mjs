@@ -1,6 +1,6 @@
 // Builds an online shop, such as /baby/ or /bazaar/: front page, all products, bag and one page per product.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { shopCategories, stripeMode, canPay, cents } from './catalogue.mjs';
+import { shopCategories, stripeMode, canPay, cents, taxOn } from './catalogue.mjs';
 
 // What makes each shop look like itself. Everything else is shared.
 // A facet is an extra way to filter products, such as by country or by pet.
@@ -13,11 +13,12 @@ const looks = {
     tiles: 'arches',
   },
   bazaar: {
-    font: 'rozha-one-latin-400-normal.woff2',
-    color: '#8C1350',
-    heroPhoto: (photo) => `<div class="hero-photo">${photo}</div>`,
-    heroSizes: '(max-width: 800px) 100vw, 55vw',
-    tiles: 'cloths',
+    font: 'marcellus-latin-400-normal.woff2',
+    color: '#1B2559',
+    // A wall of tiles: the main photo, three favorites from different places, and patterns from around the world.
+    heroPhoto: (photo, picks) => `<div class="quilt"><div class="big">${photo}</div>${['star', 'waves', 'weave', 'steps', 'knit', 'flower'].map((name) => `<div class="pattern ${name}"></div>`).join('')}${picks.map((p) => `<div>${p}</div>`).join('')}</div>`,
+    heroSizes: '(max-width: 800px) 50vw, 28vw',
+    tiles: 'places',
     facet: { field: 'from', label: 'Made in', any: 'Any country', hash: 'from' },
   },
   pets: {
@@ -31,8 +32,9 @@ const looks = {
   },
 };
 
-export function buildShop({ id, shop, catalogue, settings, esc, when, paragraphs, img, slug, telHref, absolute }) {
+export function buildShop({ id, shop, catalogue, settings, esc, when, paragraphs, img, slug, telHref, absolute, policies = [] }) {
   const look = looks[id];
+  const policyLine = policies.length ? `<p class="small">Please read our ${policies.map((p, n) => `${n ? (n === policies.length - 1 ? ' and ' : ', ') : ''}<a href="${p.url}">${esc(p.title.toLowerCase())}</a>`).join('')}.</p>` : '';
   const open = shop.accept_orders === true;
   // Online payment turns on when STRIPE_SECRET_KEY is saved in Netlify. The key itself never goes into a page.
   const key = process.env.STRIPE_SECRET_KEY;
@@ -100,13 +102,14 @@ ${when(!open || test, '<meta name="robots" content="noindex">')}
 ${when(notice, `<p class="notice">${esc(notice)}</p>`)}
 <header class="top"><div class="wrap">
   <a class="brand" href="/">${when(settings.logo, `<img src="${esc(settings.logo)}" alt="">`)}<span>${esc(brand)}</span></a>
-  <nav aria-label="Main"><a href="/${id}/shop/"${when(current === 'shop', ' aria-current="page"')}>Shop all</a><a href="/${id}/#categories">Categories</a></nav>
+  <nav aria-label="Main"><a href="/${id}/shop/"${when(current === 'shop', ' aria-current="page"')}>Shop all</a><a href="/${id}/#categories">Categories</a><a href="/account/">Account</a></nav>
   <a class="bag-link" href="/${id}/bag/"${when(current === 'bag', ' aria-current="page"')}>Bag <span class="bag-count" data-bag-count>0</span></a>
 </div></header>
 <main id="main">${body}</main>
 <footer class="bottom"><div class="wrap">
   <p>&copy; ${new Date().getFullYear()} ${esc(brand)}</p>
   <p>${[settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('')}</p>
+  ${when(policies.length, `<p>${policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('')}</p>`)}
 </div></footer>
 <p class="toast" role="status" data-toast hidden></p>
 <script type="application/json" id="shop-data">${data}</script>
@@ -121,6 +124,11 @@ ${when(notice, `<p class="notice">${esc(notice)}</p>`)}
 
   /* ---------- shop front ---------- */
   const featured = products.filter((p) => p.featured);
+  const seen = new Set([shop.photo]);
+  const picks = featured
+    .filter((p) => p.photo && !seen.has(p.photo) && !seen.has(facetText(p)) && seen.add(p.photo).add(facetText(p)))
+    .slice(-2)
+    .map((p) => img(p.photo, '', { sizes: '(max-width: 800px) 25vw, 14vw', eager: true }));
   write(
     `/${id}/`,
     shell(
@@ -136,7 +144,7 @@ ${when(notice, `<p class="notice">${esc(notice)}</p>`)}
         : `<a class="button" href="/${id}/shop/">${esc(shop.button_label || 'Shop everything')}</a>`
     }
   </div>
-  ${look.heroPhoto(when(shop.photo, img(shop.photo, shop.photo_description, { sizes: look.heroSizes, eager: true })))}
+  ${look.heroPhoto(when(shop.photo, img(shop.photo, shop.photo_description, { sizes: look.heroSizes, eager: true })), picks)}
 </div></section>
 <section class="wrap section" id="categories">
   <h2>Shop by category</h2>
@@ -260,13 +268,15 @@ ${when(others.length, `<section class="wrap section"><h2>You might also like</h2
   <noscript><p>The bag needs JavaScript. Please turn it on in your browser, or contact us to order.</p></noscript>
   <div data-bag-empty hidden><p>Your bag is empty.</p><a class="button" href="/${id}/shop/">Shop everything</a></div>
   <div class="bag-grid" data-bag-full hidden>
-    <div><ul class="lines" data-lines></ul><p class="subtotal">Subtotal <strong data-subtotal></strong></p>${when(pay, '<p class="extra">Delivery <span data-delivery></span></p><p class="subtotal total">Total <strong data-total></strong></p>')}<p class="small">${esc(pay ? payment.note : shop.checkout_note)}</p></div>
+    <div><ul class="lines" data-lines></ul><p class="subtotal">Subtotal <strong data-subtotal></strong></p>${when(pay, `<p class="extra">Delivery <span data-delivery></span></p>${taxOn(shop) ? '<p class="extra">Sales tax <span>Added on the next page</span></p>' : ''}<p class="subtotal total">${taxOn(shop) ? 'Total before tax' : 'Total'} <strong data-total></strong></p>`)}<p class="small">${esc(pay ? payment.note : shop.checkout_note)}</p></div>
     ${
       pay
         ? `<form class="order" data-pay>
       <h2>Pay for your order</h2>
+      <p data-who hidden></p>
       <p>You enter your address and card on Stripe's secure payment page.</p>
       <div class="field"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="490"></textarea></div>
+      ${policyLine}
       <button class="button" type="submit">Pay now</button>
       <p class="error" data-form-error role="alert" hidden></p>
       ${when(test, '<p class="small">To try it, use card number 4242 4242 4242 4242, any future date and any 3-digit code.</p>')}
@@ -274,6 +284,7 @@ ${when(others.length, `<section class="wrap section"><h2>You might also like</h2
         : open
         ? `<form class="order" name="${id}-order" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="company-website">
       <h2>Send your order</h2>
+      <p data-who hidden></p>
       <input type="hidden" name="form-name" value="${id}-order"><input type="hidden" name="subject" value="New ${esc(brand)} order"><input type="hidden" name="order"><input type="hidden" name="lines"><input type="hidden" name="subtotal">
       <p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
       ${field('name', 'Name', 'autocomplete="name"')}
@@ -282,13 +293,14 @@ ${when(others.length, `<section class="wrap section"><h2>You might also like</h2
       ${field('apartment', 'Apartment or unit', 'autocomplete="address-line2"', true)}
       <div class="trio">${field('city', 'City', 'autocomplete="address-level2"')}${field('state', 'State', 'autocomplete="address-level1" maxlength="20"')}${field('zip', 'ZIP code', 'autocomplete="postal-code" inputmode="numeric" maxlength="10"')}</div>
       <div class="field"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="500"></textarea></div>
+      ${policyLine}
       <button class="button" type="submit">Send order</button>
       <p class="error" data-form-error role="alert" hidden>Your order was not sent. Check your connection and try again${settings.phone ? `, or call ${esc(settings.phone)}` : ''}.</p>
     </form>`
         : `<div class="order closed"><h2>Orders open soon</h2>${paragraphs(shop.closed_message)}${when(settings.email, `<p>Questions? Write to <a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>.</p>`)}</div>`
     }
   </div>
-  <div class="sent" data-sent tabindex="-1" hidden><h1>${esc((pay ? payment.success_heading : shop.success_heading) || 'Order sent')}</h1>${paragraphs(pay ? payment.success_text : shop.success_text)}<a class="button" href="/${id}/">Back to the shop</a></div>
+  <div class="sent" data-sent tabindex="-1" hidden><h1>${esc((pay ? payment.success_heading : shop.success_heading) || 'Order sent')}</h1>${paragraphs(pay ? payment.success_text : shop.success_text)}<p data-who-sent hidden></p><a class="button" href="/${id}/">Back to the shop</a></div>
 </section>`,
       { current: 'bag' },
     ),

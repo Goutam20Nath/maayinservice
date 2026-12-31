@@ -21,7 +21,7 @@ export function price(shopId, wanted) {
     if (!Number.isInteger(line.qty) || line.qty < 1 || line.qty > 20) return { problem: `Choose between 1 and 20 of ${p.name}.` };
     const picks = Array.isArray(line.picks) ? line.picks : [];
     if (picks.length !== p.options.length || p.options.some((o, n) => !o.choices.includes(picks[n]))) return { problem: `The choices for ${p.name} have changed. Remove it and add it again.` };
-    lines.push({ ref: p.ref, name: p.name, category: p.category, picks, chosen: p.options.map((o, n) => `${o.name}: ${picks[n]}`).join(', '), qty: line.qty, price: cents(p.price) / 100, photo: p.photo, variant: variantKey(picks) });
+    lines.push({ ref: p.ref, name: p.name, category: p.category, picks, chosen: p.options.map((o, n) => `${o.name}: ${picks[n]}`).join(', '), qty: line.qty, price: cents(p.price) / 100, photo: p.photo, tax: p.tax, variant: variantKey(picks) });
   }
   return { lines, subtotal: lines.reduce((sum, l) => sum + cents(l.price) * l.qty, 0) };
 }

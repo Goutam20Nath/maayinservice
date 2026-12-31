@@ -55,7 +55,7 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 700; font-size: 1.1rem; 
 
 .group { margin-bottom: 2.75rem; }
 .group > h2 { margin-bottom: 1rem; }
-.group-head { display: grid; grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, 12rem); gap: 1rem; align-items: end; margin-bottom: 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.group-head { display: grid; grid-template-columns: 9rem repeat(3, minmax(0, 1fr)) minmax(8rem, 11rem); gap: 1rem; align-items: end; margin-bottom: 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; align-items: start; }
 .item { display: grid; gap: .8rem; padding: .8rem .8rem .6rem; background: #fff; border-radius: 6px; }
 .photo { position: relative; }

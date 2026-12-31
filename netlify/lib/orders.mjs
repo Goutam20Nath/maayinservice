@@ -1,9 +1,11 @@
 // Shop orders: paid online, sent with the order form, or typed in by an admin.
 import { createHash, randomBytes } from 'node:crypto';
 import { open } from './blobs.mjs';
+import { STATES } from '../../catalogue.mjs';
 import { move } from './stock.mjs';
 import { mailNewOrder, mailOrder } from './mail.mjs';
 import { mayMail } from './limit.mjs';
+import { change, mark } from './customers.mjs';
 
 export const orders = () => open('orders');
 const pending = () => open('pending-payments');
@@ -12,7 +14,7 @@ const text = (v, most) => (typeof v === 'string' ? v.trim().slice(0, most) : '')
 const hash = (v) => createHash('sha256').update(v).digest('hex');
 const round = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
-export async function create({ shop, source, test = false, paid = false, lines, delivery = 0, tax = 0, customer, note, session = '', at = new Date().toISOString() }) {
+export async function create({ shop, source, test = false, paid = false, lines, delivery = 0, tax = 0, customer, note, session = '', untaxed = false, at = new Date().toISOString() }) {
   const store = orders();
   const start = `O-${at.slice(0, 4)}-`;
   const taken = (await store.list({ prefix: start })).blobs;
@@ -37,12 +39,14 @@ export async function create({ shop, source, test = false, paid = false, lines, 
       note: text(note, 500),
       notes: '',
       session,
+      ...(untaxed && { untaxed }),
       mail: '',
       createdAt: at,
       updatedAt: at,
     };
     if ((await store.setJSON(order.id, order, { onlyIfNew: true })).modified) {
       await store.set(`key/${hash(order.key)}`, order.id);
+      await mark(store, order.customer.email, order.id);
       if (!test) await move(shop, order.lines, -1);
       return order;
     }
@@ -105,8 +109,16 @@ export async function settle(session) {
     tax: (paid.total_details?.amount_tax ?? 0) / 100,
     customer: { name: place.name || who.name, email: who.email, phone: who.phone, address: [a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' ')].filter(Boolean).join('\n') },
     note: waiting.note,
+    untaxed: waiting.untaxed === true,
     session,
   });
+  // Someone with an account and no address yet finds this one filled in next time.
+  if (waiting.customer && a.line1 && Object.hasOwn(STATES, a.state ?? '')) {
+    await change(waiting.customer, (c) => {
+      if (c.address?.line1) return false;
+      Object.assign(c, { address: { line1: a.line1, line2: a.line2 ?? '', city: a.city ?? '', state: a.state, zip: a.postal_code ?? '' }, phone: c.phone || who.phone || '' });
+    }).catch((e) => console.error('Address not saved:', e.message));
+  }
   await store.setJSON(`session/${session}`, { at: Date.now(), id: order.id });
   await pending().delete(session);
   await confirm(order);

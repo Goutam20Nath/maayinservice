@@ -209,6 +209,23 @@
     "widget": "text"
    },
    {
+    "name": "colours",
+    "label": "Colors of the main page",
+    "widget": "object",
+    "fields": [
+     {
+      "name": "background",
+      "label": "Background",
+      "widget": "color"
+     },
+     {
+      "name": "panel",
+      "label": "Behind the texts",
+      "widget": "color"
+     }
+    ]
+   },
+   {
     "name": "sections",
     "label": "Sections",
     "label_singular": "section",
@@ -299,6 +316,12 @@
             "value": "pets"
            }
           ]
+         },
+         {
+          "name": "colour",
+          "label": "Color",
+          "widget": "color",
+          "required": false
          }
         ]
        }
@@ -3404,6 +3427,14 @@
       "hint": "Type 0 for no free delivery."
      },
      {
+      "name": "sales_tax",
+      "label": "Add sales tax with Stripe Tax",
+      "widget": "boolean",
+      "default": true,
+      "required": false,
+      "hint": "Stripe works out the tax for the delivery address, in the states you add in Stripe under Tax. Until Stripe is set up, customers cannot pay with a live key."
+     },
+     {
       "name": "pickup",
       "label": "Customers can choose pickup",
       "widget": "boolean",
@@ -3618,6 +3649,14 @@
       "default": 0,
       "required": false,
       "hint": "Type 0 for no free delivery."
+     },
+     {
+      "name": "sales_tax",
+      "label": "Add sales tax with Stripe Tax",
+      "widget": "boolean",
+      "default": true,
+      "required": false,
+      "hint": "Stripe works out the tax for the delivery address, in the states you add in Stripe under Tax. Until Stripe is set up, customers cannot pay with a live key."
      },
      {
       "name": "pickup",
@@ -3888,6 +3927,14 @@
       "default": 0,
       "required": false,
       "hint": "Type 0 for no free delivery."
+     },
+     {
+      "name": "sales_tax",
+      "label": "Add sales tax with Stripe Tax",
+      "widget": "boolean",
+      "default": true,
+      "required": false,
+      "hint": "Stripe works out the tax for the delivery address, in the states you add in Stripe under Tax. Until Stripe is set up, customers cannot pay with a live key."
      },
      {
       "name": "pickup",
@@ -4195,6 +4242,131 @@
      "widget": "string"
     },
     "hint": "If you rename one, vendors who chose the old name must choose it again."
+   }
+  ]
+ },
+ {
+  "name": "policies",
+  "label": "Policies",
+  "file": "content/policies.json",
+  "fields": [
+   {
+    "name": "updated",
+    "label": "Last updated",
+    "widget": "string",
+    "required": false,
+    "hint": "Change this date when you change a policy."
+   },
+   {
+    "name": "refunds",
+    "label": "Refunds and returns",
+    "widget": "object",
+    "fields": [
+     {
+      "name": "title",
+      "label": "Title",
+      "widget": "string"
+     },
+     {
+      "name": "text",
+      "label": "Introduction",
+      "widget": "text",
+      "required": false
+     },
+     {
+      "name": "sections",
+      "label": "Sections",
+      "label_singular": "section",
+      "widget": "list",
+      "summary": "{{heading}}",
+      "fields": [
+       {
+        "name": "heading",
+        "label": "Heading",
+        "widget": "string"
+       },
+       {
+        "name": "text",
+        "label": "Text",
+        "widget": "text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "delivery",
+    "label": "Delivery",
+    "widget": "object",
+    "fields": [
+     {
+      "name": "title",
+      "label": "Title",
+      "widget": "string"
+     },
+     {
+      "name": "text",
+      "label": "Introduction",
+      "widget": "text",
+      "required": false
+     },
+     {
+      "name": "sections",
+      "label": "Sections",
+      "label_singular": "section",
+      "widget": "list",
+      "summary": "{{heading}}",
+      "fields": [
+       {
+        "name": "heading",
+        "label": "Heading",
+        "widget": "string"
+       },
+       {
+        "name": "text",
+        "label": "Text",
+        "widget": "text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "privacy",
+    "label": "Privacy",
+    "widget": "object",
+    "fields": [
+     {
+      "name": "title",
+      "label": "Title",
+      "widget": "string"
+     },
+     {
+      "name": "text",
+      "label": "Introduction",
+      "widget": "text",
+      "required": false
+     },
+     {
+      "name": "sections",
+      "label": "Sections",
+      "label_singular": "section",
+      "widget": "list",
+      "summary": "{{heading}}",
+      "fields": [
+       {
+        "name": "heading",
+        "label": "Heading",
+        "widget": "string"
+       },
+       {
+        "name": "text",
+        "label": "Text",
+        "widget": "text"
+       }
+      ]
+     }
+    ]
    }
   ]
  }

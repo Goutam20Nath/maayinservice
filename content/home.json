@@ -1,7 +1,7 @@
 {
   "brand_name": "Maayin",
   "seo_title": "Maayin | Home services, baby, bazaar and pet shops",
-  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, traditional crafts from around the world, and clothes and products for pets.",
+  "seo_description": "Maayin brings together home improvement, home interiors, organic baby products, clothing and crafts from around the world, and clothes and products for pets.",
   "sections": [
     {
       "type": "choices",
@@ -15,7 +15,8 @@
           "photo": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to improvement",
-          "page": "improvement"
+          "page": "improvement",
+          "colour": "#FF9F45"
         },
         {
           "title": "Home interior",
@@ -23,7 +24,8 @@
           "photo": "https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to interiors",
-          "page": "interior"
+          "page": "interior",
+          "colour": "#7FDDBE"
         },
         {
           "title": "Baby products",
@@ -31,15 +33,17 @@
           "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to baby shop",
-          "page": "baby"
+          "page": "baby",
+          "colour": "#FFB0C4"
         },
         {
           "title": "World bazaar",
-          "text": "Traditional clothes, jewelry and crafts.",
-          "photo": "https://images.unsplash.com/photo-1767771322982-8041f4a5da8e?auto=format&fit=crop&q=75",
+          "text": "Clothing and crafts from all over.",
+          "photo": "https://images.unsplash.com/photo-1629212094410-e5bd12fe49c0?auto=format&fit=crop&q=75",
           "photo_description": "",
           "button_label": "Go to bazaar",
-          "page": "bazaar"
+          "page": "bazaar",
+          "colour": "#A9B6FF"
         },
         {
           "title": "Pet products",
@@ -47,9 +51,14 @@
           "photo": "https://images.unsplash.com/photo-1530041539828-114de669390e?auto=format&fit=crop&q=75&flip=h&rect=0,0.25,1,0.5",
           "photo_description": "",
           "button_label": "Go to pet shop",
-          "page": "pets"
+          "page": "pets",
+          "colour": "#FFD84D"
         }
       ]
     }
-  ]
+  ],
+  "colours": {
+    "background": "#0B2530",
+    "panel": "#123846"
+  }
 }
