@@ -5,8 +5,8 @@
   "sections": [
     {
       "type": "choices",
-      "visible": true,
-      "heading": "What do you need",
+      "visible": false,
+      "heading": "Five businesses, one name behind them.",
       "text": "We improve and design homes, and we run three shops: clothing and crafts, things for babies, and things for pets.",
       "items": [
         {
