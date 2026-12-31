@@ -25,6 +25,10 @@ export function dashboard(context) {
 }
 
 function board({ docs, state }, data) {
+  // Payments made with a Stripe test key are left out, unless someone wants to try the dashboard with them.
+  const tried = data.orders.filter((o) => o.test && o.status !== 'cancelled');
+  const trying = tried.length > 0 && state.trying === true;
+  if (trying) data = { ...data, orders: data.orders.map((o) => ({ ...o, test: false })) };
   const books = ledger(docs, data);
   const areas = Object.entries(AREAS).filter(([id]) => ['orders', 'invoices', 'tickets'].some((t) => mine(t).some(([x]) => x === id)));
   const items = stockList(docs, data.stock).filter((p) => can('orders', p.shop));
@@ -128,7 +132,7 @@ function board({ docs, state }, data) {
   }
 
   function reports(when, sales, received, owed, goods) {
-    const label = [f.business && AREAS[f.business].name, f.category].filter(Boolean).join(' ') || 'all';
+    const label = [trying && 'practice', f.business && AREAS[f.business].name, f.category].filter(Boolean).join(' ') || 'all';
     const save = (name, rows, dated = true) => download(`maayin-${name}-${label}${dated ? `-${when.from}-to-${when.to}` : `-${when.to}`}`, rows);
     const d = (c) => c / 100;
     const salesRows = () => [['Date', 'Order or invoice', 'Business', 'Category', 'Item', 'Choices', 'Quantity', 'Sales'], ...[...sales].sort((a, b) => a.date.localeCompare(b.date)).map((s) => [s.date, s.id, AREAS[s.business].name, s.category, s.name, s.chosen, { plain: s.qty }, d(s.amount)])];
@@ -167,7 +171,17 @@ function board({ docs, state }, data) {
 
   fill();
   draw();
-  return [h('div', { class: 'title' }, h('h1', {}, 'Dashboard'), !me.user.owner && h('p', { class: 'small' }, 'Shows only the tasks and businesses you have access to.')), h('div', { class: 'filters three-same' }, field('Period', select('period', Object.entries(PERIODS))), field('Business', business), field('Category or service', category)), place];
+  return [
+    h('div', { class: 'title' }, h('h1', {}, 'Dashboard'), !me.user.owner && h('p', { class: 'small' }, 'Shows only the tasks and businesses you have access to.')), h('div', { class: 'filters three-same' }, field('Period', select('period', Object.entries(PERIODS))), field('Business', business), field('Category or service', category)),
+    tried.length > 0 &&
+      h(
+        'section',
+        { class: 'attention', 'aria-label': 'Practice orders' },
+        h('strong', {}, trying ? 'Practice numbers. This includes orders where no real money was paid.' : `${many(tried.length, 'practice order')} not counted. ${tried.length === 1 ? 'It was' : 'They were'} paid in Stripe test mode, so no real money came in.`),
+        h('button', { type: 'button', class: 'no-print', onclick: () => ((state.trying = !trying), show()) }, trying ? 'Show real numbers' : 'Try with practice orders'),
+      ),
+    place,
+  ].filter(Boolean);
 }
 
 function attention({ orders, invoices, tickets, vendors }, items, f) {

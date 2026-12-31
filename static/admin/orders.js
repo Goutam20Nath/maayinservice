@@ -33,7 +33,8 @@ function list({ orders: all, email }) {
     const w = which.value;
     if (w === 'test') return o.test;
     if (!w) return true;
-    if (o.test) return false;
+    // Practice orders are listed with the ones to send, so a test payment is easy to find.
+    if (o.test && w !== 'open') return false;
     return w === 'open' ? o.status === 'new' || o.status === 'packed' : w === 'unpaid' ? !o.paidAt && o.status !== 'cancelled' : o.status === w;
   };
   function draw() {
@@ -49,13 +50,15 @@ function list({ orders: all, email }) {
   draw();
   const add = h('a', { class: 'button main', href: '#orders/new' }, 'Add a sale');
   const waiting = all.filter((o) => !o.test && (o.status === 'new' || o.status === 'packed')).length;
+  const practice = all.filter((o) => o.test && (o.status === 'new' || o.status === 'packed')).length;
   return [
     h('div', { class: 'title' }, h('h1', {}, 'Orders'), add),
     !email && mailOff('customers get no order confirmation.'),
     !all.length
       ? h('p', {}, 'No orders yet. Orders from the three shops appear here by themselves. For a sale in person or by phone, add it yourself so your stock stays right.')
       : [
-          h('p', { class: 'owed' }, waiting ? [h('strong', {}, String(waiting)), ` ${waiting === 1 ? 'order' : 'orders'} to send.`] : 'Every order has been sent.'),
+          h('p', { class: 'owed' }, waiting ? [h('strong', {}, String(waiting)), ` ${waiting === 1 ? 'order' : 'orders'} to send.`] : practice ? 'No real orders to send.' : 'Every order has been sent.'),
+          practice > 0 && h('p', { class: 'small' }, `${practice} practice ${practice === 1 ? 'order' : 'orders'} from Stripe test mode. No real money was paid, and stock and reports do not change.`),
           h('div', { class: 'filters three-wide' }, field('Search', search), field('Shop', shop), field('Show', which)),
           h('div', { class: 'scroll' }, h('table', { class: 'list' }, h('thead', {}, h('tr', {}, ['Number', 'Customer', 'Shop', 'Date', 'Status', 'Payment'].map((x) => h('th', { scope: 'col' }, x)), h('th', { scope: 'col', class: 'sum' }, 'Total'))), rows)),
           none,
