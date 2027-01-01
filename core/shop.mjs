@@ -82,13 +82,23 @@ const drawer = (m, current) => `
   <ul class="drawer-more">${when(m.guide.length, `<li><a href="${root(m.id)}/#sizes">${tx('Sizes')}</a></li>`)}<li><a href="/account/?from=${m.id}">${tx('Your account and orders')}</a></li><li><a href="${m.bagUrl}">${tx('Your bag')}</a></li></ul>
 </nav>`;
 
-/** Every page of a shop: categories on the left, the name in the middle, account and bag on the right. */
+/** Search in one category or in all of them. It opens the page with all products, which reads q and in from the address. */
+const searchBar = (m) => `
+  <form class="search" role="search" action="${m.all}" data-search-form>
+    <select name="in" aria-label="${tx('Category')}" data-in><option value="">${tx('All')}</option>${m.categories.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+    <input type="search" name="q" aria-label="${tx('Search {shop}', { shop: m.label })}" placeholder="${tx('Search {shop}', { shop: m.label })}" autocomplete="off" enterkeyhint="search" maxlength="80" list="product-names" data-search>
+    <button type="submit" aria-label="${tx('Search')}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15.2 15.2L22 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    <datalist id="product-names">${m.products.map((p) => `<option value="${esc(p.name)}">`).join('')}</datalist>
+  </form>`;
+
+/** Every page of a shop: the name on the left, search in the middle, everything else on the right, the categories below. */
 export const shopFrame = (brand) => (m, body, current) => `
-<header class="head"><div class="wrap">
-  <div class="find"><button class="menu-button" type="button" popovertarget="menu"><svg viewBox="0 0 24 18" width="24" height="18" aria-hidden="true"><path d="M0 1h24M0 9h24M0 17h24" stroke="currentColor" stroke-width="2"/></svg>${tx('Categories')}</button><a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a></div>
-  ${lockup(brand)}
-  <p><a href="/account/?from=${m.id}">${tx('Account')}</a>${bagLink(m, current)}</p>
-</div></header>${drawer(m, current)}
+<header class="head"><div class="wrap head-main">
+  ${lockup(brand)}${searchBar(m)}
+  <div class="options"><button class="menu-button" type="button" popovertarget="menu"><svg viewBox="0 0 24 18" width="24" height="18" aria-hidden="true"><path d="M0 1h24M0 9h24M0 17h24" stroke="currentColor" stroke-width="2"/></svg><span>${tx('Categories')}</span></button><a class="to-all" href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a><a class="to-account" href="/account/?from=${m.id}">${tx('Account')}</a>${bagLink(m, current)}</div>
+</div>
+<nav class="head-links" aria-label="${tx('Categories')}"><ul class="wrap">${m.categories.map((c) => `<li><a href="${m.toCategory(c)}" data-link="${c.id}">${esc(c.name)}</a></li>`).join('')}</ul></nav>
+</header>${drawer(m, current)}
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">
   <div><p>${copyright(brand)}</p><p class="links">${contactLinks()}</p></div>
@@ -103,7 +113,7 @@ export const categoryRail = (m) => `
   <ul class="rail" tabindex="0" aria-label="${tx('Categories')}">${m.categories.map((c) => `<li data-groups="${[...new Set(c.products.flatMap(m.groupsOf))].map(slug).join(' ')}"><a href="${m.toCategory(c)}"><span class="tile">${img(c.photo, '', { sizes: '(max-width: 700px) 62vw, 22vw' })}</span><strong>${esc(c.name)}</strong>${when(c.text, `<span>${esc(c.text)}</span>`)}</a></li>`).join('')}</ul>
 </section>`;
 
-export const shopListing = (m) => `<section class="wrap band listing"><h1>${tx('Shop all')}</h1>${catalogue(m)}</section>`;
+export const shopListing = (m) => `<section class="wrap band listing"><h1 data-list-title>${tx('Shop all')}</h1>${catalogue(m)}</section>`;
 
 /** A product: the photo stays while the words scroll past. "note" stands under the facts, "after" follows the product. */
 export const shopProduct = ({ note = () => '', after = '' } = {}) => (m, p) => `
@@ -144,7 +154,6 @@ export const catalogue = (m, { cardOptions = {} } = {}) => {
   <div class="filters" data-filters hidden>
     <div class="chips" role="group" aria-label="${tx('Category')}"><button type="button" data-show="" aria-pressed="true">${tx('Everything')}</button>${categories.map((c) => `<button type="button" data-show="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
     <div class="tools">
-      <label>${tx('Search')} <input type="search" data-search></label>
       ${when(groups.length > 1, `<label>${esc(facet?.label)} <select data-facet="${facet?.hash}"><option value="">${esc(facet?.any)}</option>${groups.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`)}
       <label>${tx('Sort by')} <select data-sort><option value="">${tx('Our order')}</option><option value="low">${tx('Price, low to high')}</option><option value="high">${tx('Price, high to low')}</option></select></label>
     </div>

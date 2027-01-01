@@ -99,7 +99,7 @@ This is done by `netlify/edge-functions/closed.js`, which stands in front of eve
 
 ### How the three shops stay alike
 
-Bazaar, Baby and Pets share one way of finding things: the header with **Categories**, the category menu, the strip "Shop by category", the filters and the order of a product page. It is written once, in `core/shop.mjs` and `core/shop.css`, so a change there reaches all three. Colors, lettering, shapes and the opening of each front page belong to the shop, in `brands/`.
+Bazaar, Baby and Pets share one way of finding things: the header with the search bar, the category menu, the strip "Shop by category", the filters and the order of a product page. It is written once, in `core/shop.mjs` and `core/shop.css`, so a change there reaches all three. Colors, lettering, shapes and the opening of each front page belong to the shop, in `brands/`.
 
 ### Is a bulk order worth it?
 

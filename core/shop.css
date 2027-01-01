@@ -1,24 +1,42 @@
-/* How customers find things: the header, the category menu, the category strip, the filters and the product page.
+/* How customers find things: the header with its search, the category menu, the category strip, the filters and the product page.
    All three shops use this, so it works the same everywhere. A shop only sets the variables here and its own colors,
    lettering and shapes, in its own style.css. */
 :root {
-  --head: var(--ground); --on-head: var(--ink); --head-weight: 500; --head-line: 1px; --head-hide: 3.8rem;
+  --head: var(--ground); --on-head: var(--ink); --head-weight: 500; --head-line: 1px; --head-hide: 3.8rem; --head-tall: 7rem; --link-weight: 400;
+  --search: 0; --search-line: var(--accent); --search-go: var(--accent); --on-search-go: var(--on-accent);
   --tile: 0; --mini: 0; --tile-shape: 3 / 4; --title-weight: var(--display-weight); --foot: var(--panel); --on-foot: var(--ink);
 }
 
+html { scroll-padding-top: var(--head-tall); }
 .head { position: sticky; top: 0; z-index: 8; background: var(--head); color: var(--on-head); }
-.head .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding-block: .8rem; }
-.find, .head p { display: flex; gap: 1.6rem; max-width: none; margin: 0; font-size: 1.125rem; font-weight: var(--head-weight); }
-.head p { justify-content: flex-end; }
-.find > *, .head p a { padding-block: .5rem; text-decoration: none; }
-.find > *:hover, .head p a:hover, .head [aria-current] { text-decoration: underline; text-decoration-thickness: var(--head-line); text-underline-offset: .4em; }
-.menu-button { display: inline-flex; align-items: center; gap: .7rem; min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; font-weight: inherit; cursor: pointer; }
+.head-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem clamp(1.25rem, 2.5vw, 2.75rem); padding-block: .7rem .5rem; }
+.options { display: flex; align-items: center; gap: 1.5rem; font-size: 1.0625rem; font-weight: var(--head-weight); }
+.options > * { padding-block: .5rem; text-decoration: none; white-space: nowrap; }
+.options > *:hover, .head a:hover, .head [aria-current] { text-decoration: underline; text-decoration-thickness: var(--head-line); text-underline-offset: .4em; }
+.head .name:hover { text-decoration: none; }
+.menu-button { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; font-weight: inherit; cursor: pointer; }
+
+/* One bar: where to look, what for, go */
+.search { display: flex; gap: 0; min-width: 0; height: 2.9rem; border: 2px solid var(--search-line); border-radius: var(--search); background: #fff; color: #20272b; overflow: hidden; }
+.search:focus-within { outline: 3px solid var(--search-line); outline-offset: 2px; }
+.search select, .search input[type="search"], .search button { min-height: 0; height: 100%; border: 0; border-radius: 0; outline: 0; }
+.search select { flex: none; width: auto; max-width: 11rem; field-sizing: content; padding: 0 .5rem 0 .9rem; border-right: 1px solid #c9cfcd; background: #eceeed; font-size: .95rem; text-overflow: ellipsis; cursor: pointer; }
+.search select:focus-visible { background: #d9dedc; }
+.search input[type="search"] { flex: 1; min-width: 0; padding: 0 .9rem; font-size: 1.0625rem; }
+.search input::-webkit-calendar-picker-indicator { display: none !important; }
+.search button { flex: none; display: grid; place-items: center; width: 3.5rem; background: var(--search-go); color: var(--on-search-go); cursor: pointer; }
+.search button:hover, .search button:focus-visible { background: color-mix(in srgb, var(--search-go) 82%, black); }
+.search button:focus-visible svg { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.head-links ul { display: flex; margin-block: 0; gap: clamp(1rem, 2.2vw, 2.25rem); padding: 0 0 .5rem; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.head-links a { display: block; padding-block: .3rem; font-size: 1rem; font-weight: var(--link-weight); text-decoration: none; white-space: nowrap; }
+.head-links a:focus-visible { outline-offset: -2px; }
 
 /* The menu: every category, one tap away on every page */
-.drawer { position: fixed; inset: 0 auto 0 0; width: min(25rem, 88vw); height: 100dvh; max-height: none; margin: 0; padding: 0 0 2rem; overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--ground); color: var(--ink); font-size: 1.125rem; }
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(25rem, 88vw); height: 100dvh; max-height: none; margin: 0; padding: 0 0 2rem; overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--ground); color: var(--ink); font-size: 1.125rem; }
 .drawer::backdrop { background: rgb(30 33 28 / .5); }
 .drawer:popover-open { animation: slide .25s ease-out; }
-@keyframes slide { from { translate: -100% 0; } }
+@keyframes slide { from { translate: 100% 0; } }
 .drawer-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: .6rem .6rem .6rem 1.25rem; background: var(--accent); color: var(--on-accent); }
 .drawer-top strong { font: var(--title-weight) 1.35rem/1.2 var(--display); }
 .drawer-top button { width: 2.9rem; height: 2.9rem; border: 0; background: none; color: inherit; font-size: 2rem; line-height: 1; cursor: pointer; }
@@ -54,7 +72,7 @@
 .rail strong + span { display: block; margin-top: .2rem; color: var(--soft); }
 .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; }
 
-/* All products: categories first, then search, then sorting */
+/* All products: categories first, then sorting. Searching is in the header. */
 .chips { gap: .25rem 1.75rem; }
 .chips button { padding: .35rem 0; border: 0; border-radius: 0; background: none; color: var(--soft); font-size: 1.15rem; font-weight: 400; }
 .chips button:hover { color: var(--ink); }
@@ -62,7 +80,7 @@
 
 /* A product: photo on the left, then name, price, choices and the button */
 .product { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); align-items: start; }
-.product-photo { position: sticky; top: 5rem; height: calc(100vh - 5rem); max-height: 62rem; min-height: 32rem; background: var(--photo); }
+.product-photo { position: sticky; top: var(--head-tall); height: calc(100vh - var(--head-tall)); max-height: 62rem; min-height: 32rem; background: var(--photo); }
 .product-photo img { width: 100%; height: 100%; object-fit: cover; }
 .product-text { max-width: 40rem; padding: clamp(2rem, 7vw, 7rem) var(--gutter); }
 .product h1 { margin-bottom: .75rem; font-size: clamp(2.2rem, 3.6vw, 3.5rem); line-height: 1.08; }
@@ -74,15 +92,26 @@
 .foot p { margin: 0 0 .4rem; }
 .foot :focus-visible { outline-color: currentColor; }
 
-@media (max-width: 1000px) { .find, .head p { gap: 1rem; } }
-@media (max-width: 800px) {
-  /* The categories stay in reach; the name scrolls away. */
+@media (min-width: 1061px) { .chips { display: none; } } /* the row under the search does this */
+@media (max-width: 1060px) {
+  /* Name and options first, search below. The search stays in reach; the rest scrolls away. */
+  :root:root { --head-tall: 4.5rem; }
   .head { top: calc(-1 * var(--head-hide)); }
-  .head .wrap { grid-template-columns: 1fr auto; gap: .25rem 1rem; }
-  .head .lockup { grid-area: 1 / 1; }
-  .find { grid-area: 2 / 1 / 2 / 3; justify-content: space-between; border-top: 1px solid var(--line); }
+  .head-main { grid-template-columns: auto 1fr; gap: .5rem 1rem; }
+  .options { justify-self: end; }
+  .search { grid-column: 1 / -1; grid-row: 2; }
+  .head-links { display: none; }
+}
+@media (max-width: 640px) {
+  .options { gap: .9rem; font-size: 1rem; }
+  .to-all { display: none; } /* it is the first line of the menu */
+  .menu-button { order: 1; min-width: 2.75rem; justify-content: center; margin-right: -.6rem; }
+  .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .search select { max-width: 6.5rem; }
+}
+@media (max-width: 350px) { .to-account { display: none; } } /* also in the menu */
+@media (max-width: 800px) {
   .product { grid-template-columns: minmax(0, 1fr); }
   .product-photo { position: static; height: 118vw; min-height: 0; }
   .product-text { padding-top: 1.75rem; }
 }
-@media (max-width: 380px) { .find, .head p { font-size: 1rem; } }

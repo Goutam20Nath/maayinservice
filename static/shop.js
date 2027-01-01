@@ -145,19 +145,23 @@ if (add) {
   });
 }
 
-/* ---------- shop filters ---------- */
+/* ---------- search and filters ---------- */
+// "Bags" finds "bag" too.
+const finds = (text, word) => text.includes(word) || (word.length > 3 && word.endsWith('s') && text.includes(word.slice(0, -1)));
 const cards = $('[data-cards]');
 if (cards) {
   const all = $$('.card', cards);
   const search = $('[data-search]');
   const sort = $('[data-sort]');
   const facet = $('[data-facet]');
+  const within = $('[data-in]');
+  const form = $('[data-search-form]');
   const buttons = $$('[data-show]');
   $('[data-filters]').hidden = false;
   let category = '';
   const draw = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = all.filter((c) => (!category || c.dataset.category === category) && (!facet?.value || c.dataset.groups.split(' ').includes(facet.value)) && words.every((w) => c.dataset.text.includes(w)));
+    const shown = all.filter((c) => (!category || c.dataset.category === category) && (!facet?.value || c.dataset.groups.split(' ').includes(facet.value)) && words.every((w) => finds(c.dataset.text, w)));
     const order = [...all];
     if (sort.value) order.sort((a, b) => (sort.value === 'low' ? 1 : -1) * (a.dataset.price - b.dataset.price));
     order.forEach((c) => {
@@ -165,11 +169,23 @@ if (cards) {
       cards.append(c);
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === category));
-    $('[data-count]').textContent = shown.length === 1 ? tx('{n} product', { n: 1 }) : tx('{n} products', { n: shown.length });
+    $$('[data-link]').forEach((a) => (a.dataset.link === category ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    within.value = category;
+    $('[data-list-title]').textContent = category ? within.selectedOptions[0].textContent : tx('Shop all');
+    const q = search.value.trim();
+    const amount = shown.length === 1 ? tx('{n} product', { n: 1 }) : tx('{n} products', { n: shown.length });
+    $('[data-count]').textContent = q ? tx('{amount} for “{words}”', { amount, words: q }) : amount;
     $('[data-empty]').hidden = shown.length > 0;
   };
+  // The address remembers the search, so it can be shared and the back button returns to it.
+  const remember = () => {
+    const q = search.value.trim();
+    history.replaceState(null, '', `${location.pathname}${q ? `?q=${encodeURIComponent(q)}` : ''}${category ? `#${category}` : ''}`);
+  };
   const fromAddress = () => {
-    const wanted = decodeURIComponent(location.hash.slice(1));
+    let wanted = location.hash.slice(1);
+    try { wanted = decodeURIComponent(wanted); } catch { /* not ours */ }
+    wanted ||= new URLSearchParams(location.search).get('in') ?? '';
     category = buttons.some((b) => b.dataset.show === wanted) ? wanted : '';
     if (facet) facet.value = wanted.startsWith(`${facet.dataset.facet}-`) ? wanted.slice(facet.dataset.facet.length + 1) : '';
     draw();
@@ -177,18 +193,35 @@ if (cards) {
   buttons.forEach((b) =>
     b.addEventListener('click', () => {
       category = b.dataset.show;
-      history.replaceState(null, '', category ? `#${category}` : location.pathname);
+      remember();
       draw();
     }),
   );
-  search.addEventListener('input', draw);
+  // On this page the list follows while you type.
+  search.addEventListener('input', () => {
+    remember();
+    draw();
+  });
+  within.addEventListener('change', () => {
+    category = within.value;
+    remember();
+    draw();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    search.blur(); // puts the keyboard of a phone away
+    cards.closest('.listing').scrollIntoView();
+  });
   sort.addEventListener('change', draw);
   facet?.addEventListener('change', draw);
   addEventListener('hashchange', () => {
     search.value = ''; // a category from the menu shows all of it
     fromAddress();
+    remember();
   });
+  search.value = new URLSearchParams(location.search).get('q')?.slice(0, 80) ?? '';
   fromAddress();
+  if (location.search.includes('in=')) remember();
 }
 
 /* ---------- bag page ---------- */
