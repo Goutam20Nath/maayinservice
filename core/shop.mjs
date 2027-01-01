@@ -1,7 +1,7 @@
 // What the three online shops share: reading products, the bag, filters, reviews and paying.
 // How a shop looks and where everything stands on its pages is decided in /brands/{shop}/brand.mjs.
 // The data-… names are what static/shop.js works with, so every shop must keep them.
-import { read, settings, esc, when, paragraphs, img, inPage, root, write, document, policies, publicUrl, parentCompany, absolute, tx, speakFor } from './site.mjs';
+import { read, settings, esc, when, paragraphs, img, inPage, root, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, write, document, policies, publicUrl, parentCompany, absolute, tx, speakFor } from './site.mjs';
 import { shopCategories, stripeMode, canPay, cents, taxOn, slug } from '../catalogue.mjs';
 
 export const money = (n) => `$${Number(n || 0).toFixed(2)}`;
@@ -64,6 +64,63 @@ export function openShop(brand) {
     }),
   };
 }
+
+/* ---------- finding things: the same in every shop, so customers only learn it once ---------- */
+
+/** The whole shop in one menu: open a category to see what is in it, or go straight to all of it. */
+const drawer = (m, current) => `
+<nav class="drawer" id="menu" popover aria-label="${tx('Shop menu')}">
+  <div class="drawer-top"><strong>${tx('Shop by category')}</strong><button type="button" popovertarget="menu" popovertargetaction="hide" aria-label="${tx('Close menu')}">&times;</button></div>
+  <a class="drawer-all" href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop everything')} <span>${m.products.length}</span></a>
+  ${when(m.groups.length > 1, m.groups.map((g) => `<a class="drawer-all" href="${m.toGroup(g)}">${esc(g.name)} <span>${g.products.length}</span></a>`).join(''))}
+  ${m.categories
+    .map(
+      (c) => `<details name="category"><summary><span class="mini">${img(c.photo, '', { sizes: '56px' })}</span><span>${esc(c.name)}</span></summary>
+    <ul><li><a class="drawer-see" href="${m.toCategory(c)}">${tx('See all {category}', { category: c.name.toLowerCase() })}</a></li>${c.products.map((p) => `<li><a href="${m.url(p)}">${esc(p.name)}</a></li>`).join('')}</ul></details>`,
+    )
+    .join('')}
+  <ul class="drawer-more">${when(m.guide.length, `<li><a href="${root(m.id)}/#sizes">${tx('Sizes')}</a></li>`)}<li><a href="/account/?from=${m.id}">${tx('Your account and orders')}</a></li><li><a href="${m.bagUrl}">${tx('Your bag')}</a></li></ul>
+</nav>`;
+
+/** Every page of a shop: categories on the left, the name in the middle, account and bag on the right. */
+export const shopFrame = (brand) => (m, body, current) => `
+<header class="head"><div class="wrap">
+  <div class="find"><button class="menu-button" type="button" popovertarget="menu"><svg viewBox="0 0 24 18" width="24" height="18" aria-hidden="true"><path d="M0 1h24M0 9h24M0 17h24" stroke="currentColor" stroke-width="2"/></svg>${tx('Categories')}</button><a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a></div>
+  ${lockup(brand)}
+  <p><a href="/account/?from=${m.id}">${tx('Account')}</a>${bagLink(m, current)}</p>
+</div></header>${drawer(m, current)}
+<main id="main">${body}</main>
+<footer class="foot"><div class="wrap">
+  <div><p>${copyright(brand)}</p><p class="links">${contactLinks()}</p></div>
+  <p class="links">${policyLinks()}${socialLinks()}</p>
+  <p>${mainSite(brand)}</p>
+</div></footer>`;
+
+/** The categories as a strip of pictures, right after the opening of the front page. */
+export const categoryRail = (m) => `
+<section class="band" id="categories">
+  <h2 class="wrap">${tx('Shop by category')}</h2>
+  <ul class="rail" tabindex="0" aria-label="${tx('Categories')}">${m.categories.map((c) => `<li data-groups="${[...new Set(c.products.flatMap(m.groupsOf))].map(slug).join(' ')}"><a href="${m.toCategory(c)}"><span class="tile">${img(c.photo, '', { sizes: '(max-width: 700px) 62vw, 22vw' })}</span><strong>${esc(c.name)}</strong>${when(c.text, `<span>${esc(c.text)}</span>`)}</a></li>`).join('')}</ul>
+</section>`;
+
+export const shopListing = (m) => `<section class="wrap band listing"><h1>${tx('Shop all')}</h1>${catalogue(m)}</section>`;
+
+/** A product: the photo stays while the words scroll past. "note" stands under the facts, "after" follows the product. */
+export const shopProduct = ({ note = () => '', after = '' } = {}) => (m, p) => `
+<section class="product">
+  <div class="product-photo">${img(p.photo, p.photo_description, { sizes: '(max-width: 800px) 100vw, 55vw', eager: true })}</div>
+  <div class="product-text">
+    <p><a href="${m.toCategory({ id: p.categoryId })}">${esc(p.category)}</a></p>
+    <h1>${esc(p.name)}</h1>
+    <p class="price">${money(p.price)}</p>${rated}
+    ${paragraphs(p.summary)}
+    ${addForm(m, p)}
+    ${paragraphs(p.details)}
+    ${facts(m, p)}${note(p)}
+  </div>
+</section>
+${after}${reviews(p)}
+${when(others(m, p).length, `<section class="wrap band"><h2>${tx('You might also like')}</h2><ul class="cards">${others(m, p).map((x) => card(m, x)).join('')}</ul></section>`)}`;
 
 /* ---------- parts for the templates ---------- */
 
@@ -201,6 +258,7 @@ function bag(m) {
 
 /**
  * brand.templates: { frame(m, body, current), front(m), listing(m), product(m, p) }
+ * Use shopFrame, categoryRail, shopListing and shopProduct for them, so finding things works the same in every shop.
  * brand.script: the name of an extra script for this shop, if it has one.
  */
 export function buildShop(brand) {
@@ -219,10 +277,11 @@ export function buildShop(brand) {
         image: shop.photo,
         index,
         style: brand.style,
+        sheets: ['shop'],
         attrs: ` data-page="${current}"`,
         ...more,
         body: `${when(m.notice, `<aside class="notice" aria-label="${tx('Notice')}"><p>${esc(m.notice)}</p></aside>`)}${frame(m, body, current)}<p class="toast" role="status" data-toast hidden></p>`,
-        scripts: `<script type="application/json" id="shop-data">${m.data}</script>\n<script src="/shop.js" defer></script>${when(brand.script && (brand.scriptEverywhere || current === 'front'), `\n<script src="/${brand.script}" defer></script>`)}`,
+        scripts: `<script type="application/json" id="shop-data">${m.data}</script>\n<script src="/shop.js" defer></script>${when(brand.script && current === 'front', `\n<script src="/${brand.script}" defer></script>`)}`,
       }),
     );
 

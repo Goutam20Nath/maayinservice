@@ -13,6 +13,8 @@ if (picks) {
       if (fits) left -= 1;
       c.classList.toggle('in', fits);
     });
+    // The category strip follows the choice too.
+    document.querySelectorAll('.rail li').forEach((li) => (li.hidden = Boolean(pet) && !li.dataset.groups.split(' ').includes(pet)));
     title.textContent = pet ? tx('For {name}', { name: name.toLowerCase() }) : title.dataset.any;
     all.href = pet ? `${before.href}#for-${pet}` : before.href;
     all.textContent = pet ? tx('See everything for {name}', { name: name.toLowerCase() }) : before.text;

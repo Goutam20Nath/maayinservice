@@ -1,6 +1,6 @@
 // Maayin Baby: a day with a baby, from getting dressed to falling asleep. The sky of the page changes as the day goes by.
-import { read, esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, colours, hex, root, textsOf } from '../../core/site.mjs';
-import { buildShop, card, bagLink, catalogue, addForm, facts, rated, reviews, others, orderSteps, money } from '../../core/shop.mjs';
+import { read, esc, when, paragraphs, img, colours, hex, textsOf } from '../../core/site.mjs';
+import { buildShop, shopFrame, categoryRail, shopListing, shopProduct, card, orderSteps } from '../../core/shop.mjs';
 
 const content = read('baby');
 const tx = textsOf('baby');
@@ -29,18 +29,6 @@ const moments = [
 ];
 const momentOf = (c) => moments.find(([word]) => word.test(c.name))?.[1] ?? c.name;
 
-const frame = (m, body, current) => `
-<header class="float"><div class="pill">${lockup(brand)}
-  <nav aria-label="${tx('Main')}"><a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a><a href="${root(brand.id)}/#categories">${tx('Through the day')}</a><a href="/account/?from=${brand.id}">${tx('Account')}</a></nav>
-  ${bagLink(m, current)}
-</div></header>
-<main id="main">${body}</main>
-<footer class="night"><div class="wrap">
-  <div><p>${copyright(brand)}</p><p class="links">${contactLinks()}</p></div>
-  <p class="links">${policyLinks()}${socialLinks()}</p>
-  <p>${mainSite(brand)}</p>
-</div></footer>`;
-
 /** What the products are made from, counted from the product pages themselves. */
 function materials(m) {
   const count = new Map();
@@ -56,7 +44,8 @@ function front(m) {
   <div class="wake-text"><h1>${esc(shop.heading)}</h1>${paragraphs(shop.text)}<a class="button" href="${m.all}">${esc(shop.button_label || tx.raw('Shop everything'))}</a></div>
   <div class="cushion">${img(shop.photo, shop.photo_description, { sizes: '(max-width: 800px) 90vw, 44vw', eager: true })}</div>
 </div></section>
-<section class="day" id="categories" data-day>
+${categoryRail(m)}
+<section class="day" id="day" data-day>
   <div class="wrap day-grid">
   <div class="dial"><div>
     <svg viewBox="0 0 300 160" aria-hidden="true"><path class="path" d="M20 150a130 130 0 0 1 260 0"/><g class="sun"><circle class="ball" cx="20" cy="150" r="17"/></g></svg>
@@ -82,22 +71,5 @@ ${when(
 ${when(m.steps.length, `<section class="wrap band ordering"><h2>${esc(shop.steps_heading)}</h2>${orderSteps(m)}</section>`)}`;
 }
 
-const listing = (m) => `<section class="wrap band listing"><h1>${tx('Shop all')}</h1>${catalogue(m, { cardOptions: {} })}</section>`;
-
-const product = (m, p) => `
-<section class="wrap product">
-  <div class="cushion">${img(p.photo, p.photo_description, { sizes: '(max-width: 800px) 90vw, 46vw', eager: true })}</div>
-  <div class="tell">
-    <p><a href="${m.toCategory({ id: p.categoryId })}">${esc(p.category)}</a></p>
-    <h1>${esc(p.name)}</h1>
-    <p class="price">${money(p.price)}</p>${rated}
-    ${paragraphs(p.summary)}
-    ${addForm(m, p)}
-  </div>
-  <div class="know"><h2>${tx('Good to know')}</h2>${paragraphs(p.details)}${facts(m, p)}</div>
-</section>
-${reviews(p)}
-${when(others(m, p).length, `<section class="wrap band"><h2>${tx('You might also like')}</h2><ul class="cards">${others(m, p).map((x) => card(m, x)).join('')}</ul></section>`)}`;
-
-brand.templates = { frame, front, listing, product };
+brand.templates = { frame: shopFrame(brand), front, listing: shopListing, product: shopProduct() };
 export const build = () => buildShop(brand);

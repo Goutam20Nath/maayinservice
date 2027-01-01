@@ -1,6 +1,6 @@
 // Maayin Pets: loud lettering, big portraits. You say who you are shopping for, and the page is about them.
-import { read, esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, colours, hex, root, inPage, textsOf } from '../../core/site.mjs';
-import { buildShop, card, bagLink, catalogue, addForm, facts, rated, reviews, others, orderSteps, sizeTable, money } from '../../core/shop.mjs';
+import { read, esc, when, paragraphs, img, colours, hex, inPage, textsOf } from '../../core/site.mjs';
+import { buildShop, shopFrame, categoryRail, shopListing, shopProduct, card, orderSteps, sizeTable } from '../../core/shop.mjs';
 
 const content = read('pets');
 const tx = textsOf('pets');
@@ -18,18 +18,6 @@ export const brand = {
   script: 'pets.js',
   facet: { field: 'pet', label: tx.raw('For'), any: tx.raw('Dogs and cats'), hash: 'for', several: true },
 };
-
-const frame = (m, body, current) => `
-<header class="lead"><div class="wrap">${lockup(brand)}
-  <nav aria-label="${tx('Main')}">${m.groups.map((g) => `<a href="${m.toGroup(g)}">${esc(g.name)}</a>`).join('')}<a href="${m.all}"${when(current === 'shop', ' aria-current="page"')}>${tx('Shop all')}</a>${when(m.guide.length, `<a href="${root(brand.id)}/#sizes">${tx('Sizes')}</a>`)}<a href="/account/?from=${brand.id}">${tx('Account')}</a></nav>
-  ${bagLink(m, current)}
-</div></header>
-<main id="main">${body}</main>
-<footer class="tail"><div class="wrap">
-  <div><p>${copyright(brand)}</p><p class="links">${contactLinks()}</p></div>
-  <p class="links">${policyLinks()}${socialLinks()}</p>
-  <p>${mainSite(brand)}</p>
-</div></footer>`;
 
 /** A door for every kind of pet, with the portrait of one that wears something of ours. */
 function doors(m) {
@@ -80,41 +68,22 @@ function fit(m) {
 }
 
 function front(m) {
-  const { shop, categories, featured, groups } = m;
+  const { shop, featured, groups } = m;
   return `
 <section class="hello"><div class="wrap">
   <h1>${esc(shop.heading)}</h1>
   <div class="hello-text">${paragraphs(shop.text)}</div>
   <fieldset class="doors"><legend>${tx('Who are you shopping for?')}</legend>${groups.length > 1 ? doors(m).join('') : `<div class="door"><span class="portrait">${img(shop.photo, shop.photo_description, { eager: true })}</span></div>`}</fieldset>
 </div></section>
+${categoryRail(m)}
 ${when(
   featured.length,
   `<section class="wrap band" data-picks><div class="row"><h2 data-picks-title data-any="${esc(shop.featured_heading || tx.raw('Favorites'))}">${esc(shop.featured_heading || tx.raw('Favorites'))}</h2><a href="${m.all}" data-picks-all>${tx('See all {n} products', { n: m.products.length })}</a></div><ul class="cards">${[...featured, ...m.products.filter((p) => !p.featured)].map((p) => card(m, p, { cls: p.featured ? '' : 'extra' })).join('')}</ul></section>`,
 )}
 ${fit(m)}
-<section class="wrap band" id="categories"><h2>${tx('Shop by category')}</h2>
-  <ul class="shelf">${categories.map((c) => `<li><a href="${m.toCategory(c)}"><span class="tile">${img(c.photo, '', { sizes: '(max-width: 700px) 50vw, 25vw' })}</span><strong>${esc(c.name)}</strong></a></li>`).join('')}</ul>
-</section>
 ${when(shop.note_heading, `<section class="wrap band"><h2>${esc(shop.note_heading)}</h2>${paragraphs(shop.note_text)}</section>`)}
 ${when(m.steps.length, `<section class="ordering"><div class="wrap band"><h2>${esc(shop.steps_heading)}</h2>${orderSteps(m)}</div></section>`)}`;
 }
 
-const listing = (m) => `<section class="wrap band listing"><h1>${tx('Shop all')}</h1>${catalogue(m)}</section>`;
-
-const product = (m, p) => `
-<section class="product">
-  <div class="stage"><h1>${esc(p.name)}</h1><div class="product-photo">${img(p.photo, p.photo_description, { sizes: '(max-width: 800px) 100vw, 50vw', eager: true })}</div></div>
-  <div class="tell">
-    <p><a href="${m.toCategory({ id: p.categoryId })}">${esc(p.category)}</a></p>
-    <p class="price">${money(p.price)}</p>${rated}
-    ${paragraphs(p.summary)}
-    ${addForm(m, p)}
-    ${paragraphs(p.details)}
-    ${facts(m, p)}
-  </div>
-</section>
-${reviews(p)}
-${when(others(m, p).length, `<section class="wrap band"><h2>${tx('You might also like')}</h2><ul class="cards">${others(m, p).map((x) => card(m, x)).join('')}</ul></section>`)}`;
-
-brand.templates = { frame, front, listing, product };
+brand.templates = { frame: shopFrame(brand), front, listing: shopListing, product: shopProduct() };
 export const build = () => buildShop(brand);

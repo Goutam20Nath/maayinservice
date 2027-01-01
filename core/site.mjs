@@ -112,7 +112,7 @@ export function write(id, path, html) {
  * The outside of every page: title, search and sharing details, styles.
  * brand: { id, label, color, preload, css } from the folder of the business.
  */
-export function document(brand, { title, description = '', path = '/', image = '', index = true, data = [], body, attrs = '', style = '', scripts = '' }) {
+export function document(brand, { title, description = '', path = '/', image = '', index = true, data = [], body, attrs = '', style = '', sheets = [], scripts = '' }) {
   const url = publicUrl(brand.id, path);
   if (index && url) listed.push(url);
   const picture = absolute(image || settings.seo?.share_image);
@@ -136,7 +136,7 @@ ${when(index && data.length, data.map((d) => `<script type="application/ld+json"
 <link rel="preconnect" href="https://images.unsplash.com">
 ${brand.preload.map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/core.css">
-<link rel="stylesheet" href="/${brand.id}.css">
+${sheets.map((name) => `<link rel="stylesheet" href="/${name}.css">\n`).join('')}<link rel="stylesheet" href="/${brand.id}.css">
 ${when(style, `<style>${style}</style>`)}
 </head>
 <body class="${brand.id}"${attrs}>

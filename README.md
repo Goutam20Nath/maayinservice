@@ -97,6 +97,10 @@ Under **Open or closed**, the owner can put the main page or any of the five bus
 
 This is done by `netlify/edge-functions/closed.js`, which stands in front of every page. If it cannot find out whether a website is closed, visitors get the normal page.
 
+### How the three shops stay alike
+
+Bazaar, Baby and Pets share one way of finding things: the header with **Categories**, the category menu, the strip "Shop by category", the filters and the order of a product page. It is written once, in `core/shop.mjs` and `core/shop.css`, so a change there reaches all three. Colors, lettering, shapes and the opening of each front page belong to the shop, in `brands/`.
+
 ### Is a bulk order worth it?
 
 **Buying** works out what one unit of a bulk order costs with everything included, what to sell it for, and what is left. It covers orders inside the United States and from other countries: freight, duty, tariffs, customs fees, damaged units, packaging, card fees and returns. Set the price by profit margin, by markup, or enter your own. **Copy to compare** starts from a saved calculation, to try another supplier or quantity.

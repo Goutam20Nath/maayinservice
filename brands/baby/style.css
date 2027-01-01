@@ -6,6 +6,7 @@
   --accent: #3f6785; --on-accent: #fff; --photo: #edf1f1; --field-line: #7f909f;
   --peach: #ffe9d2; --butter: #fdf2cf; --leaf: #e6f1dd; --water: #d9ecf3; --dusk: #cfd3ec; --rose: #fbe3df; --closed: linear-gradient(var(--water), var(--peach));
   --body: "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; --display: var(--body); --display-weight: 700;
+  --head: #fff; --head-weight: 700; --head-line: 2px; --head-hide: 3.6rem; --tile: 2.5rem; --tile-shape: 1; --mini: 1rem; --foot: var(--ink); --on-foot: #fff;
   --radius: 1rem; --page: 82rem; --band: clamp(3.5rem, 7vw, 6.5rem);
 }
 h1 { font-size: clamp(2.2rem, 4.6vw, 4.1rem); line-height: 1.14; letter-spacing: -.025em; }
@@ -13,19 +14,16 @@ h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); line-height: 1.2; letter-spacing: 
 label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
 .choices label { font-weight: 400; }
 .button { padding: 1rem 1.9rem; border-radius: 999px; }
-.choices span, .chips button, .qty button { border-radius: 999px; }
+.choices span, .qty button { border-radius: 999px; }
 .notice { background: var(--water); color: var(--ink); }
 
 /* The header floats, like everything here */
-.float { position: sticky; top: .75rem; z-index: 8; width: min(100% - 1.5rem, 70rem); margin: .75rem auto 0; }
-.pill { display: flex; align-items: center; gap: 1.75rem; padding: .5rem 1.4rem .5rem 1.25rem; border-radius: 999px; background: #fff; box-shadow: 0 .5rem 1.75rem -.6rem rgb(52 69 90 / .28); }
-.lockup { margin-right: auto; }
+.head { top: .75rem; width: min(100% - 1.5rem, var(--page)); margin: .75rem auto 0; border-radius: 2.5rem; box-shadow: 0 .5rem 1.75rem -.6rem rgb(52 69 90 / .28); }
+.head .wrap { width: auto; padding: .45rem 1.5rem; }
+.head a:hover, .head [aria-current], .menu-button:hover { color: var(--accent); }
 .logo img { height: 3rem; }
 .name { font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; }
-.pill nav { display: flex; gap: 1.6rem; }
-.pill nav a, .bag-link { padding-block: .5rem; font-weight: 700; text-decoration: none; }
-.pill a:hover, .pill [aria-current="page"] { color: var(--accent); }
-.pill nav a:hover, .pill nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+.drawer { border-radius: 0 2rem 2rem 0; }
 
 /* Morning */
 .wake { margin-top: -5rem; padding-top: 5rem; background: linear-gradient(var(--water), var(--peach) 85%); }
@@ -79,21 +77,12 @@ label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
 .listing h1, .bag h1 { font-size: clamp(2.2rem, 4vw, 3.3rem); }
 .listing, .bag { padding-top: clamp(2.5rem, 5vw, 4rem); }
 
-.product { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2rem, 4vw, 3.5rem) 0; }
-/* A product is shown whole, so its corners are only softened */
-.product .cushion { border-radius: 4.5rem 6rem 5rem 7rem; }
-.tell h1 { font-size: clamp(2rem, 3.6vw, 3.1rem); }
-.price { margin: .6rem 0 1rem; font-size: 1.4rem; font-weight: 700; }
-.know { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem clamp(2rem, 5vw, 4.5rem); align-items: start; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem); border-radius: 2.5rem; background: var(--panel); }
-.know p { margin: 0; }
-.know .facts { margin: 0; }
+/* The photo of a product rests on the page with soft corners */
+.product { width: min(100%, var(--page)); margin-inline: auto; }
+.product-photo { top: 6.5rem; height: calc(100vh - 8.5rem); margin: 2rem 0 2rem var(--gutter); overflow: hidden; border-radius: 4.5rem 6rem 5rem 7rem; }
+.price { font-weight: 700; }
 .order { border-radius: 2rem; }
 .lines .thumb { border-radius: 1.25rem; }
-
-.night { background: var(--ink); color: #fff; }
-.night .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem 3rem; padding-block: 2.75rem; }
-.night p { margin: 0 0 .4rem; }
-.night :focus-visible { outline-color: #fff; }
 
 @media (max-width: 860px) {
   .day-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
@@ -101,14 +90,16 @@ label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
   .dial svg { max-width: 11rem; }
   .dial ol { display: flex; flex-wrap: wrap; gap: .5rem; }
   .dial li a { padding: .5rem 1rem; border-radius: 999px; background: #fff; }
-  .know { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 800px) {
+  .head { top: calc(-1 * var(--head-hide)); border-radius: 1.75rem; }
+  .head .wrap { padding: .5rem 1.1rem .2rem; }
+  .product-photo { height: 96vw; margin: 1.5rem var(--gutter) 0; border-radius: 3rem 4rem 3.5rem 4.5rem; }
+}
+@media (max-width: 380px) { .head .wrap { padding-inline: .9rem; } .name { font-size: 1.3rem; } }
 @media (max-width: 700px) {
-  .float { position: static; }
-  .pill { flex-wrap: wrap; gap: .1rem 1rem; padding: .6rem 1.1rem .4rem; border-radius: 1.75rem; }
-  .pill nav { order: 3; width: 100%; justify-content: space-between; gap: .75rem; border-top: 1px solid var(--line); }
   .wake { margin-top: -8rem; padding-top: 8rem; }
-  .wake .wrap, .product, .made .wrap { grid-template-columns: minmax(0, 1fr); }
+  .wake .wrap, .made .wrap { grid-template-columns: minmax(0, 1fr); }
   .cushion { width: min(100%, 23rem); margin-inline: auto; }
   .moment .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moment.n3 .card:first-child { grid-column: 1 / -1; }
@@ -116,4 +107,3 @@ label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
   .moment.n1 .card > a { display: block; }
   .card-photo { border-radius: 1.4rem; }
 }
-@media (max-width: 360px) { .pill nav { font-size: .97rem; } .name { font-size: 1.3rem; } }

@@ -38,6 +38,16 @@ function toast(text) {
   toastTimer = setTimeout(() => (t.hidden = true), 5000);
 }
 
+/* ---------- the menu ---------- */
+// It closes once it has taken you somewhere, also when that is on the same page.
+const menu = $('#menu');
+$$('a', menu).forEach((a) =>
+  a.addEventListener('click', () => {
+    menu.hidePopover?.();
+    if (a.pathname === location.pathname && a.hash !== '#sizes') scrollTo({ top: 0 });
+  }),
+);
+
 /* ---------- live stock and ratings ---------- */
 // The pages work without this. It only adds what is left and what buyers think.
 let left = {};
@@ -161,7 +171,7 @@ if (cards) {
   const fromAddress = () => {
     const wanted = decodeURIComponent(location.hash.slice(1));
     category = buttons.some((b) => b.dataset.show === wanted) ? wanted : '';
-    if (facet && wanted.startsWith(`${facet.dataset.facet}-`)) facet.value = wanted.slice(facet.dataset.facet.length + 1);
+    if (facet) facet.value = wanted.startsWith(`${facet.dataset.facet}-`) ? wanted.slice(facet.dataset.facet.length + 1) : '';
     draw();
   };
   buttons.forEach((b) =>
@@ -174,7 +184,10 @@ if (cards) {
   search.addEventListener('input', draw);
   sort.addEventListener('change', draw);
   facet?.addEventListener('change', draw);
-  addEventListener('hashchange', fromAddress);
+  addEventListener('hashchange', () => {
+    search.value = ''; // a category from the menu shows all of it
+    fromAddress();
+  });
   fromAddress();
 }
 
