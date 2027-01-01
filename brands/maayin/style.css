@@ -10,9 +10,12 @@
 h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -.022em; }
 h2 { font-size: 1.75rem; letter-spacing: -.01em; }
 
-.top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.5rem .5rem; }
+/* Stays in view while the page moves, like the headers of the businesses. Not on a phone held sideways, which has no room for it. */
+.top { position: sticky; top: 0; z-index: 8; background: var(--ground); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: .6rem; }
+@media (max-height: 30rem) { .top { position: static; } }
 .mark { display: flex; align-items: center; gap: 1rem; font: 400 1.6rem/1 var(--display); text-decoration: none; }
-.mark img { width: auto; height: clamp(4.75rem, 7vw, 6.4rem); }
+.mark img { width: auto; height: clamp(3.6rem, 5vw, 4.5rem); }
 
 .opening { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.25rem, 4vw, 3.5rem); }
 .opening h1 { max-width: 15ch; }

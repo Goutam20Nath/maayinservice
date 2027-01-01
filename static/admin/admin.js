@@ -167,6 +167,8 @@ const PAGES = {
   closed: { name: 'Open or closed', draw: closed, open: () => me.user.owner },
   team: { name: 'Team', draw: team, open: () => me.user.owner },
 };
+/** How tall the menu is, so that nothing hides behind it. */
+const measure = new ResizeObserver(([x]) => document.documentElement.style.setProperty('--top', `${x.target.offsetHeight}px`));
 const money = () => mine('orders').length || mine('invoices').length;
 export function show() {
   if (!me.user) return;
@@ -183,7 +185,7 @@ export function show() {
   app.replaceChildren(
     ...[h(
       'header',
-      { class: 'top' },
+      { class: 'top many' },
       h('a', { class: 'logo', href: '#' }, own.logo && h('img', { src: own.logo, alt: '' }), 'Admin'),
       h('nav', { 'aria-label': 'Admin' }, money() && nav('#', 'Dashboard', !page), allowed.map((p) => nav(`#${p}`, PAGES[p].name, p === page))),
       h('p', {}, h('a', { href: '/' }, 'Website'), h('a', { href: '#account' }, me.user.name), h('button', { class: 'plain', type: 'button', onclick: leave }, 'Sign out')),
@@ -192,6 +194,12 @@ export function show() {
     !state.ready && (page === 'products' || page === 'settings' || page === 'words') && h('p', { class: 'warning wide' }, state.why),
     body].filter(Boolean),
   );
+  const top = app.querySelector('.top');
+  measure.disconnect();
+  measure.observe(top);
+  // On a phone the menu slides sideways: show the page you are on.
+  const at = top.querySelector('nav [aria-current]');
+  if (at) at.parentNode.scrollLeft = at.offsetLeft - (top.offsetWidth - at.offsetWidth) / 2;
   bar();
   if (last !== location.hash) scrollTo(0, 0);
   last = location.hash;

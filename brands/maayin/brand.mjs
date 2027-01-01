@@ -35,10 +35,10 @@ function menu(front) {
 }
 
 export const frame = (body, front = false) => `${when(settings.announcement, `<aside class="notice" aria-label="${tx('Notice')}"><p>${esc(settings.announcement)}</p></aside>`)}
-<header class="top wrap">
+<header class="top"><div class="wrap">
   <a class="mark" href="/">${settings.logo ? `<img src="${esc(settings.logo)}" alt="${settings.show_name === false ? esc(brand.label) : ''}" width="147" height="118">` : ''}${when(!settings.logo || settings.show_name !== false, `<span>${esc(brand.label)}</span>`)}</a>
   <button class="menu-button" type="button" popovertarget="menu"><span>${tx('Menu')}</span><svg viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><path d="M0 1h28M0 11h28" stroke="currentColor" stroke-width="1.5"/></svg></button>
-</header>
+</div></header>
 ${menu(front)}
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">

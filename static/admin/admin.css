@@ -35,13 +35,25 @@ input[data-wrong] { border: 2px solid var(--red); }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: .8rem; }
 legend { padding: 0; margin-bottom: .6rem; font-weight: 700; font-size: 1.1rem; }
 
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 2rem; padding: .5rem max(1rem, (100% - 84rem) / 2); background: #fff; border-bottom: 1px solid var(--line); }
+/* The menu stays in view while the page moves. admin.js measures it: --top. */
+html { scroll-padding-top: calc(var(--top, 5rem) + 1rem); }
+.top { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 2rem; padding: .5rem max(1rem, (100% - 84rem) / 2); background: #fff; border-bottom: 1px solid var(--line); }
 .logo { display: flex; align-items: center; gap: .6rem; color: inherit; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
 .logo img { height: 3.2rem; }
 .top nav { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-right: auto; }
 .top nav a { padding-block: .4rem; color: inherit; font-weight: 600; text-decoration: none; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
 .top p { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.4rem; }
+/* The admin has many pages: they get a row of their own, under the name and the way out. */
+.top.many { gap: 0 1rem; padding-block: .35rem .3rem; }
+.top.many .logo img { height: 2.4rem; }
+.top.many nav { order: 1; width: 100%; gap: 0 1.5rem; }
+.top.many p { margin-left: auto; flex-wrap: nowrap; }
+.top.many p a { overflow: hidden; max-width: 11rem; text-overflow: ellipsis; white-space: nowrap; }
+.top.many .plain { white-space: nowrap; }
+@media (max-width: 1150px) { .top.many nav { gap: 0 1rem; } }
+@media (max-width: 860px) { .top.many nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .top.many nav a { white-space: nowrap; } }
+@media (max-width: 400px) { .top.many p { gap: .9rem; } .top.many p a { max-width: 5rem; } }
 
 .welcome { display: grid; justify-items: start; gap: 1rem; width: min(100% - 2.5rem, 26rem); margin: 0 auto; padding-top: 12vh; }
 .welcome img { height: 8rem; }
@@ -235,7 +247,10 @@ details > * + * { margin-top: .8rem; }
 @media (max-width: 1000px) { .tiles { grid-template-columns: 1fr 1fr; } .tile:nth-child(3) { border-left: 0; } .tile:nth-child(n + 3) { border-top: 1px solid var(--line); } .pair, .reports { grid-template-columns: minmax(0, 1fr); } .filters.five { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
   .filters.three-same { grid-template-columns: 1fr; }
-  .top nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+  .top { gap: 0 1rem; padding-block: .35rem .3rem; }
+  .top .logo img { height: 2.4rem; }
+  .top p { margin-left: auto; }
+  .top nav { order: 1; flex-wrap: nowrap; overflow-x: auto; width: 100%; }
   .top nav a { white-space: nowrap; }
   .tile { padding: 1rem; }
   .chart .plot { margin-left: 3.6rem; }
@@ -359,7 +374,7 @@ input[readonly] { background: var(--back); }
 .costing .part + .part { padding-top: 1.4rem; border-top: 0; }
 .costing legend { margin-bottom: .5rem; }
 .costing .cost-line { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; }
-.buying .stay { position: sticky; top: 1rem; display: grid; gap: 1.25rem; min-width: 0; }
+.buying .stay { position: sticky; top: calc(var(--top, 5rem) + 1rem); max-height: calc(100vh - var(--top, 5rem) - 2rem); overflow-y: auto; display: grid; gap: 1.25rem; min-width: 0; }
 .answer { display: grid; gap: 1.1rem; padding: 1.4rem; background: #fff; border-radius: 6px; }
 .answer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
 .sumlist { display: grid; }
@@ -380,7 +395,7 @@ main:has(.buying) .panel .list .minus { color: var(--red); }
 .use:not(:empty) { display: grid; gap: .7rem; justify-items: start; padding: 1.4rem; background: #fff; border-radius: 6px; }
 .use .field { width: 100%; }
 @media (max-width: 1000px) {
-  .buying .stay { position: static; }
+  .buying .stay { position: static; max-height: none; }
   .brief { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem 1rem; margin-inline: -1rem; padding: .6rem 1rem; background: #fff; border-top: 2px solid var(--ink); }
   .brief span { font-size: .85rem; color: var(--soft); }
   .brief strong { display: block; font-size: 1.1rem; }
@@ -389,9 +404,11 @@ main:has(.buying) .panel .list .minus { color: var(--red); }
 @media (max-width: 640px) { main:has(.buying) .panel .list :is(th, td):nth-child(2) { display: none; } .costing .two { grid-template-columns: minmax(0, 1fr); } .costing .cost-line { grid-template-columns: minmax(0, 1fr) auto; } .costing .cost-line > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; } }
 @media print {
   .costing { display: none; }
-  .buying .stay { position: static; }
+  .buying .stay { position: static; max-height: none; }
   main:has(.buying) .title { display: flex !important; }
   .answer, .panel { border: 1px solid var(--line); }
   .notes, .track span, .status { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   main:has(.buying) .pair { grid-template-columns: minmax(0, 1fr); }
 }
+/* A phone held sideways has no room for it. */
+@media (max-height: 30rem) { :root { --top: 0rem !important; } .top { position: static; } }
