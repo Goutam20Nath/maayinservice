@@ -101,7 +101,7 @@ This is done by `netlify/edge-functions/closed.js`, which stands in front of eve
 
 Bazaar, Baby and Pets share one way of finding things: the header with the search bar, the category menu, the strip "Shop by category", the filters and the order of a product page. It is written once, in `core/shop.mjs` and `core/shop.css`, so a change there reaches all three. Colors, lettering, shapes and the opening of each front page belong to the shop, in `brands/`.
 
-The two home services share their header the same way, in `core/service.mjs` and `core/service.css`. On every business the logo and the name are one link to its own front page; the link to the main site is at the bottom.
+The two home services share their header the same way, in `core/service.mjs` and `core/service.css`, and each links to the other there. The words of that link are "Page name in the menu" on the other business's page in the admin. On every business the logo and the name are one link to its own front page; the link to the main site is at the bottom.
 
 ### Is a bulk order worth it?
 
