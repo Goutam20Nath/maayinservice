@@ -28,7 +28,7 @@
           "colour": "#AABB94"
         },
         {
-          "title": "Maayin Bazaar",
+          "title": "WorldBazaar",
           "text": "Clothing, jewelry and crafts.",
           "photo": "https://images.unsplash.com/photo-1752469113412-cb988552e387?auto=format&fit=crop&q=75",
           "photo_description": "",
@@ -37,7 +37,7 @@
           "colour": "#C0D1DB"
         },
         {
-          "title": "Maayin TiniTiny",
+          "title": "TiniTiny",
           "text": "Organic clothes, toys and gifts.",
           "photo": "https://images.unsplash.com/photo-1766918780914-e19d9de76d85?auto=format&fit=crop&q=75",
           "photo_description": "",
@@ -46,7 +46,7 @@
           "colour": "#EFD3B5"
         },
         {
-          "title": "Maayin Paws",
+          "title": "Paws",
           "text": "Clothes, toys, beds and bowls.",
           "photo": "https://images.unsplash.com/photo-1733174832517-5dfcdda01cbb?auto=format&fit=crop&q=75",
           "photo_description": "",
