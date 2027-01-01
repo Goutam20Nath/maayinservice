@@ -20,7 +20,7 @@ label, legend, .button, .card-name, .facts dt, .error { font-weight: 700; }
 /* The header floats, like everything here */
 .head { top: .75rem; width: min(100% - 1.5rem, var(--page)); margin: .75rem auto 0; border-radius: 2.5rem; box-shadow: 0 .5rem 1.75rem -.6rem rgb(52 69 90 / .28); }
 .head .wrap { width: auto; margin-inline: 1.5rem; }
-.head a:hover, .head [aria-current], .menu-button:hover { color: var(--accent); }
+.head a:not(.lockup):hover, .head [aria-current], .menu-button:hover { color: var(--accent); }
 .logo img { height: 3rem; }
 .name { font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; }
 .drawer { border-radius: 2rem 0 0 2rem; }

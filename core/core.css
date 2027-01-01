@@ -38,7 +38,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* The Maayin logo beside the name of a business */
 .lockup { display: flex; align-items: center; gap: .9rem; min-width: 0; }
 .logo img { width: auto; height: 3.4rem; }
-.name { text-decoration: none; }
+.lockup { text-decoration: none; }
 .links { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
 
 /* ---------- under construction ---------- */

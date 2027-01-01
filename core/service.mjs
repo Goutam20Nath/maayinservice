@@ -1,5 +1,5 @@
 // Builds a service business: its front page and, if it takes applications, its "Work with us" page.
-import { read, settings, esc, when, document, write, publicUrl, parentCompany, colours, link, social, hex, tx, speakFor } from './site.mjs';
+import { read, settings, esc, when, document, write, publicUrl, parentCompany, colours, link, social, hex, tx, speakFor, root, lockup } from './site.mjs';
 import { openPage, drawSections, dialogs } from './enquiry.mjs';
 
 /** What a service business is, read from its content. look: { color, preload } */
@@ -21,6 +21,13 @@ export function serviceBrand(id, look) {
   };
 }
 
+/** The header of both home services: the name on the left, the sections beside it, the way to ask on the right. */
+export const serviceHeader = (brand, page) => {
+  const links = page.parent ? `<a href="${root(brand.id)}/">${tx('Back to {page}', { page: brand.menu.toLowerCase() })}</a>` : page.menu.map((s) => `<a href="#${s.id}">${esc(s.menu_label)}</a>`).join('');
+  const ask = when(page.contactId && settings.header_button, `<a class="button ask" href="#${page.contactId}">${esc(page.parent ? tx.raw('Apply') : settings.header_button)}</a>`);
+  return `<header class="bar"><div class="wrap">${lockup(brand)}<nav aria-label="${tx('Main')}">${links}${when(page.jobs, `<a class="wide" href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}</nav>${ask}</div></header>`;
+};
+
 /** templates: { frame(page, body, brand), sections: { hero, services, … }, jobs: { … } }, all written by the business. */
 export function buildService(brand, templates, type) {
   const { id, content, jobs } = brand;
@@ -35,6 +42,7 @@ export function buildService(brand, templates, type) {
         description: page.content.seo_description,
         path,
         style: brand.style,
+        sheets: ['service'],
         body: `${when(settings.announcement, `<aside class="notice" aria-label="${tx('Notice')}"><p>${esc(settings.announcement)}</p></aside>`)}${templates.frame(page, body, brand)}`,
         scripts: `${dialogs(page)}${when(brand.script && !page.parent, `\n<script src="/${brand.script}" defer></script>`)}`,
         ...more,

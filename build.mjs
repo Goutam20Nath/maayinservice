@@ -23,6 +23,7 @@ cpSync('vendor-fields.mjs', 'dist/vendors/fields.js');
 cpSync('catalogue.mjs', 'dist/catalogue.js'); // the admin page reads products the same way
 cpSync('core/core.css', 'dist/core.css');
 cpSync('core/shop.css', 'dist/shop.css');
+cpSync('core/service.css', 'dist/service.css');
 for (const id of ids) {
   cpSync(`brands/${id}/fonts`, 'dist/fonts', { recursive: true });
   cpSync(`brands/${id}/style.css`, `dist/${id}.css`);

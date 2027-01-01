@@ -172,11 +172,8 @@ export const policies = ['refunds', 'delivery', 'privacy'].map((id) => ({ ...pol
 export const policiesUpdated = policyTexts.updated;
 export const social = (settings.social ?? []).filter((x) => x.url && x.name);
 
-/** The Maayin logo leads to the main site; the name beside it leads to the front of this business. */
-export const lockup = (brand) => `<div class="lockup">
-    <a class="logo" href="${esc(home('maayin', brand.id))}" aria-label="${tx('{company} main site', { company })}">${settings.logo ? `<img src="${esc(settings.logo)}" alt="" width="97" height="78">` : esc(company)}</a>
-    <a class="name" href="${root(brand.id)}/">${esc(brand.short)}</a>
-  </div>`;
+/** The logo and the name are one link, to the front page of this business. */
+export const lockup = (brand) => `<a class="lockup" href="${root(brand.id)}/">${when(settings.logo, `<span class="logo"><img src="${esc(settings.logo)}" alt="${esc(company)}" width="97" height="78"></span>`)}<span class="name">${esc(brand.short)}</span></a>`;
 export const contactLinks = () => [settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('');
 export const policyLinks = () => policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('');
 export const socialLinks = () => social.map((x) => `<a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a>`).join('');

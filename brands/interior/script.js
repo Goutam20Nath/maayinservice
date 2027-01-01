@@ -8,5 +8,3 @@ room.querySelectorAll('[data-wall]').forEach((card, n) =>
     views.forEach((v, i) => (v.hidden = i !== n));
   }),
 );
-// The menu closes when it has taken you somewhere on this page.
-document.querySelectorAll('#rooms a[href^="#"]').forEach((a) => a.addEventListener('click', () => document.getElementById('rooms').hidePopover?.()));

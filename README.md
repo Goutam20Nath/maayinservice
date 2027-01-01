@@ -101,6 +101,8 @@ This is done by `netlify/edge-functions/closed.js`, which stands in front of eve
 
 Bazaar, Baby and Pets share one way of finding things: the header with the search bar, the category menu, the strip "Shop by category", the filters and the order of a product page. It is written once, in `core/shop.mjs` and `core/shop.css`, so a change there reaches all three. Colors, lettering, shapes and the opening of each front page belong to the shop, in `brands/`.
 
+The two home services share their header the same way, in `core/service.mjs` and `core/service.css`. On every business the logo and the name are one link to its own front page; the link to the main site is at the bottom.
+
 ### Is a bulk order worth it?
 
 **Buying** works out what one unit of a bulk order costs with everything included, what to sell it for, and what is left. It covers orders inside the United States and from other countries: freight, duty, tariffs, customs fees, damaged units, packaging, card fees and returns. Set the price by profit margin, by markup, or enter your own. **Copy to compare** starts from a saved calculation, to try another supplier or quantity.

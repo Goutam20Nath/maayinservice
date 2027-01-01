@@ -6,7 +6,7 @@ const shared = ['Every page', 'core/site.mjs'];
 const form = [['Request form and services', 'core/enquiry.mjs', 'core/service.mjs', 'static/script.js'], shared];
 const shop = [['Menu, products, bag and reviews', 'core/shop.mjs', 'static/shop.js'], shared];
 const parts = [
-  { id: 'maayin', name: 'Main page', files: [['Main page, policies and messages', 'brands/maayin/brand.mjs'], shared], also: ['We are working on this website and will be back soon.'], not: ['{company} main site', 'Explore our other businesses'] },
+  { id: 'maayin', name: 'Main page', files: [['Main page, policies and messages', 'brands/maayin/brand.mjs'], shared], also: ['We are working on this website and will be back soon.'], not: ['Explore our other businesses'] },
   { id: 'improvement', name: 'Home Improvement', files: [['Only on this website', 'brands/improvement/brand.mjs', 'brands/improvement/house.mjs'], ...form] },
   { id: 'interior', name: 'Home Interior', files: [['Only on this website', 'brands/interior/brand.mjs'], ...form] },
   { id: 'bazaar', name: 'Bazaar', files: [['Only on this website', 'brands/bazaar/brand.mjs'], ...shop] },

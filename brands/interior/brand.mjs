@@ -1,25 +1,14 @@
 // Home Interior: a room you can repaint. The page takes the wall color of the room you choose.
-import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, hex, readableOn, root, tx } from '../../core/site.mjs';
-import { serviceBrand, buildService } from '../../core/service.mjs';
+import { esc, when, paragraphs, img, contactLinks, policyLinks, socialLinks, copyright, mainSite, hex, readableOn, tx } from '../../core/site.mjs';
+import { serviceBrand, buildService, serviceHeader } from '../../core/service.mjs';
 import { intro, opener, priceLine, enlarge, companyDetails, enquiryForm, offerButtons, offerPrices } from '../../core/enquiry.mjs';
 
 export const brand = serviceBrand('interior', { form: 'interior-enquiry', color: '#F7F5F6', preload: ['bodoni-moda.woff2', 'instrument-sans.woff2'], script: 'interior.js' });
 
 const wall = (p) => `--wall:${p.tone};--on-wall:${readableOn(p.tone)}`;
 
-const frame = (page, body) => {
-  const links = page.parent ? [[`${root(brand.id)}/`, tx.raw('Back to {page}', { page: brand.menu.toLowerCase() })]] : page.menu.map((s) => [`#${s.id}`, s.menu_label]);
-  return `
-<header class="lintel"><div class="wrap">
-  <button class="menu-button" type="button" popovertarget="rooms">${tx('Menu')}</button>
-  ${lockup(brand)}
-  ${page.contactId && settings.header_button ? `<a class="ask" href="#${page.contactId}">${esc(page.parent ? tx.raw('Apply') : settings.header_button)}</a>` : '<span></span>'}
-</div></header>
-<nav class="rooms" id="rooms" popover aria-label="${tx('Main')}">
-  <button class="close" type="button" popovertarget="rooms" popovertargetaction="hide" aria-label="${tx('Close menu')}">&times;</button>
-  <ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}${when(page.jobs, `<li><a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a></li>`)}</ul>
-  <p class="links">${contactLinks()}</p>
-</nav>
+const frame = (page, body) => `
+${serviceHeader(brand, page)}
 <main id="main">${body}</main>
 <footer class="skirting"><div class="wrap">
   <p>${copyright(brand)}</p>
@@ -27,7 +16,6 @@ const frame = (page, body) => {
   <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">${tx('Become a vendor')}</a>${policyLinks()}${socialLinks()}</p>
   <p>${mainSite(brand)}</p>
 </div></footer>`;
-};
 
 const sections = {
   // Paint cards: each one is a real room and the color of its walls.

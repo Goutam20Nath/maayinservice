@@ -1,23 +1,19 @@
 // Home Improvement: built like a set of drawings. White paper, steel ink, one bright marker, everything on a grid.
-import { esc, when, paragraphs, img, lockup, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, root, tx } from '../../core/site.mjs';
-import { serviceBrand, buildService } from '../../core/service.mjs';
+import { esc, when, paragraphs, img, contactLinks, policyLinks, socialLinks, copyright, mainSite, settings, tx } from '../../core/site.mjs';
+import { serviceBrand, buildService, serviceHeader } from '../../core/service.mjs';
 import { intro, opener, priceLine, enlarge, companyDetails, enquiryForm } from '../../core/enquiry.mjs';
 import { house } from './house.mjs';
 
 export const brand = serviceBrand('improvement', { form: 'enquiry', color: '#F4F6F7', preload: ['archivo.woff2'], script: 'improvement.js' });
 
-const frame = (page, body) => {
-  const ask = page.contactId && settings.header_button ? `<a class="button ask" href="#${page.contactId}">${esc(page.parent ? tx.raw('Apply') : settings.header_button)}</a>` : '';
-  const links = page.parent ? `<a href="${root(brand.id)}/">${tx('Back to {page}', { page: brand.menu.toLowerCase() })}</a>` : page.menu.map((s) => `<a href="#${s.id}">${esc(s.menu_label)}</a>`).join('');
-  return `
-<header class="bar"><div class="wrap">${lockup(brand)}<nav aria-label="${tx('Main')}">${links}${when(page.jobs, `<a class="wide" href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}</nav>${ask}</div></header>
+const frame = (page, body) => `
+${serviceHeader(brand, page)}
 <main id="main">${body}</main>
 <footer class="base"><div class="wrap">
   <div><p>${copyright(brand)}</p>${when(settings.registration, `<p>${tx('Pennsylvania Home Improvement Contractor registration: {number}', { number: settings.registration })}</p>`)}<p class="links">${contactLinks()}</p></div>
   <p class="links">${when(page.jobs, `<a href="${page.jobsUrl}">${esc(page.jobs?.menu_name)}</a>`)}<a href="/vendors/">${tx('Become a vendor')}</a>${policyLinks()}${socialLinks()}</p>
   <p>${mainSite(brand)}</p>
 </div></footer>`;
-};
 
 // "Roofing", "Siding", "Stucco" reads as one line: Roofing, siding, stucco
 const scope = (list = []) => list.map((t, i) => (i && /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t)).join(', ');
