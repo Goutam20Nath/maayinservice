@@ -1,13 +1,6 @@
-/* Maayin, the parent. Paper, ink and one book face. The only variety comes from the businesses' own lettering. */
+/* Maayin, the parent. Paper, ink and one book face. The five businesses are equals here, so their names share that face, one size and one weight. */
 @font-face { font-family: Newsreader; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 300 600; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-/* The lettering of each business, for its name in the directory */
-@font-face { font-family: Archivo; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; }
-@font-face { font-family: "Bodoni Moda"; src: url("/fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
-@font-face { font-family: "Tenor Sans"; src: url("/fonts/tenor-sans.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "M PLUS Rounded 1c"; src: url("/fonts/m-plus-rounded-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: Gabarito; src: url("/fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-
 :root {
   --ground: #f6f7f4; --panel: #e6e9e2; --ink: #222816; --soft: #596050; --line: #cbd0c4;
   --accent: #222816; --on-accent: #fff; --photo: var(--panel);
@@ -16,12 +9,6 @@
 }
 h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -.022em; }
 h2 { font-size: 1.75rem; letter-spacing: -.01em; }
-
-.mark-improvement { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 118%; letter-spacing: -.02em; }
-.mark-interior { font-family: "Bodoni Moda", serif; font-weight: 400; font-variation-settings: "opsz" 22; }
-.mark-bazaar { font-family: "Tenor Sans", sans-serif; font-weight: 400; letter-spacing: .01em; }
-.mark-baby { font-family: "M PLUS Rounded 1c", sans-serif; font-weight: 700; letter-spacing: -.01em; }
-.mark-pets { font-family: Gabarito, sans-serif; font-weight: 800; letter-spacing: -.015em; }
 
 .top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.5rem .5rem; }
 .mark { display: flex; align-items: center; gap: 1rem; font: 400 1.6rem/1 var(--display); text-decoration: none; }
@@ -35,7 +22,7 @@ h2 { font-size: 1.75rem; letter-spacing: -.01em; }
 .directory { position: relative; padding-bottom: var(--band); }
 .directory ul { margin: 0; padding: 0; list-style: none; }
 .directory a { display: block; text-decoration: none; }
-.directory strong { display: block; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.1; }
+.directory strong { display: block; font: 450 clamp(2.1rem, 3.5vw, 3rem)/1.12 var(--display); letter-spacing: -.018em; }
 .about { color: var(--soft); }
 .go { text-decoration: underline; text-underline-offset: .3em; }
 .shot { background: var(--own, var(--panel)); overflow: hidden; }
@@ -79,7 +66,7 @@ h2 { font-size: 1.75rem; letter-spacing: -.01em; }
 .menu ul { margin: 0 0 1.75rem; padding: 0; list-style: none; }
 .menu li a { display: block; padding: .5rem 0; text-decoration: none; }
 .menu li a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.menu .menu-places a { padding: .65rem 0; border-bottom: 1px solid var(--line); font-size: 1.6rem; line-height: 1.25; }
+.menu .menu-places a { padding: .65rem 0; border-bottom: 1px solid var(--line); font: 450 1.65rem/1.25 var(--display); letter-spacing: -.01em; }
 .menu > p { display: grid; gap: .5rem; margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 @supports not selector(:popover-open) { .menu { position: static; width: auto; height: auto; } .menu-top, .menu-button { display: none; } }
 

@@ -1,4 +1,4 @@
-// Maayin, the parent company: a quiet, neutral front door that introduces every business in its own lettering.
+// Maayin, the parent company: a quiet, neutral front door that introduces every business as an equal.
 // It also draws the pages all businesses share: policies, vendor registration, tracking a request.
 import { read, settings, company, esc, when, paragraphs, img, hex, readableOn, inPage, brands, home, document, write, colours, policies, policiesUpdated, policyLinks, contactLinks, socialLinks, copyright, publicUrl, link, social, textsOf } from '../../core/site.mjs';
 
@@ -28,7 +28,7 @@ function menu(front) {
   const entry = (href, text, more = '') => `<li><a href="${esc(href)}"${more}>${esc(text)}</a></li>`;
   return `<nav class="menu" id="menu" popover aria-label="${tx('Menu')}">
   <div class="menu-top"><strong>${tx('Menu')}</strong><button type="button" popovertarget="menu" popovertargetaction="hide" aria-label="${tx('Close menu')}">&times;</button></div>
-  ${front ? `<ul class="menu-places">${choices().map((x) => `<li><a class="mark-${esc(x.page)}" href="${esc(home(x.page))}">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
+  ${front ? `<ul class="menu-places">${choices().map((x) => `<li><a href="${esc(home(x.page))}">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
   <ul>${front ? '' : entry('/', tx.raw('{company} main page', { company }))}${entry('/account/', tx.raw('Your account and orders'))}${(front ? jobs() : []).map((b) => entry(`${home(b.id)}work-with-us/`, `${b.jobs.menu_name}: ${b.menu.toLowerCase()}`)).join('')}${entry('/vendors/', tx.raw('Become a vendor'))}${policies.map((p) => entry(p.url, p.title)).join('')}${entry('/admin/', tx.raw('Admin'), ' rel="nofollow"')}</ul>
   <p>${contactLinks()}</p>
 </nav>`;
@@ -60,7 +60,7 @@ function directory(s) {
       (x) => `
     <li${own(x)}><a href="${esc(home(x.page))}">
       <span class="shot">${img(x.photo, x.photo_description, { sizes: '(max-width: 860px) 100vw, 44vw', eager: x === items[0] })}</span>
-      <strong class="mark-${esc(x.page)}">${esc(x.title)}</strong>
+      <strong>${esc(x.title)}</strong>
       <span class="about">${esc(x.text)}</span>
       <span class="go">${esc(x.button_label)}</span>
     </a></li>`,
