@@ -1,10 +1,13 @@
 // Maayin Pets: loud lettering, big portraits. You say who you are shopping for, and the page is about them.
-import { read, esc, when, paragraphs, img, colours, hex, inPage, textsOf } from '../../core/site.mjs';
+import { writeFileSync } from 'node:fs';
+import { read, recolored, esc, when, paragraphs, img, colours, hex, inPage, textsOf } from '../../core/site.mjs';
 import { buildShop, shopFrame, categoryRail, shopListing, shopProduct, card, orderSteps, sizeTable } from '../../core/shop.mjs';
 
 const content = read('pets');
 const tx = textsOf('pets');
 const label = content.brand_name || 'Maayin Pets';
+// Copper, blue and green a little deeper, so the logo needs no white box on the yellow.
+const logo = recolored('pets', { '#BC793A': '#8F4A12', '#C0D1DB': '#5F93B8', '#AABB94': '#6C8748' });
 export const brand = {
   id: 'pets',
   label,
@@ -12,6 +15,7 @@ export const brand = {
   menu: 'Pets',
   visible: content.visible,
   content,
+  logo: logo?.url,
   color: hex(content.colours?.background, '#F1D48C'),
   preload: ['gabarito.woff2'],
   style: colours(content, { background: '--field', accent: '--accent' }),
@@ -86,4 +90,7 @@ ${when(m.steps.length, `<section class="ordering"><div class="wrap band"><h2>${e
 }
 
 brand.templates = { frame: shopFrame(brand), front, listing: shopListing, product: shopProduct() };
-export const build = () => buildShop(brand);
+export const build = () => {
+  if (logo) writeFileSync(`dist${logo.url}`, logo.drawing);
+  buildShop(brand);
+};

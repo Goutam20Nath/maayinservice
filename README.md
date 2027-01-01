@@ -265,7 +265,7 @@ The starter photos are stock photos from Unsplash (https://unsplash.com/license)
 
 ## Logo
 
-The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file under **Company details**.
+The logo is `static/uploads/maayin-logo.svg`. To replace it, upload another file under **Company details**. Maayin Pets shows it in deeper colors, set in `brands/pets/brand.mjs`, because the originals are pale on its yellow. Any other logo appears there as it is, on a white box.
 
 ## For developers
 

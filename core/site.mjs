@@ -148,6 +148,18 @@ ${when(scripts, `<script src="/texts.js" defer></script>\n${scripts}`)}
 </html>`;
 }
 
+/**
+ * The same logo with other colors, for a business whose own color would swallow them. swap: { '#OLD': '#NEW' }
+ * Gives the address of the new file and what is in it, or nothing when the logo is a photo or has other colors.
+ */
+export function recolored(id, swap) {
+  const file = new URL(`../static${settings.logo}`, import.meta.url);
+  if (!/^\/[\w./-]+\.svg$/i.test(settings.logo ?? '') || !existsSync(file)) return null;
+  const drawing = readFileSync(file, 'utf8');
+  if (!Object.keys(swap).every((from) => drawing.toLowerCase().includes(from.toLowerCase()))) return null;
+  return { url: `/${id}-logo.svg`, drawing: drawing.replace(/#[0-9a-f]{6}\b/gi, (c) => swap[c.toUpperCase()] ?? c) };
+}
+
 /** What customers get while a website is under construction: its own look, how to reach us, and nothing to click through to. */
 export function closedPage(brand) {
   speakFor(brand.id);
@@ -156,7 +168,7 @@ export function closedPage(brand) {
     index: false,
     style: brand.style,
     attrs: ' data-page="closed"',
-    body: `<main class="closed" id="main">${settings.logo ? `<img src="${esc(settings.logo)}" alt="${esc(company)}" width="147" height="118">` : ''}
+    body: `<main class="closed" id="main">${settings.logo ? `<img src="${esc(brand.logo || settings.logo)}" alt="${esc(company)}" width="147" height="118">` : ''}
   ${brand.short === company ? '' : `<p class="closed-name">${esc(brand.short)}</p>`}<h1>${tx('Under construction')}</h1><p>{{message}}</p>
   ${when(settings.phone || settings.email, `<p class="links">${contactLinks()}</p>`)}</main>`,
   });
@@ -173,7 +185,7 @@ export const policiesUpdated = policyTexts.updated;
 export const social = (settings.social ?? []).filter((x) => x.url && x.name);
 
 /** The logo and the name are one link, to the front page of this business. */
-export const lockup = (brand) => `<a class="lockup" href="${root(brand.id)}/">${when(settings.logo, `<span class="logo"><img src="${esc(settings.logo)}" alt="${esc(company)}" width="97" height="78"></span>`)}<span class="name">${esc(brand.short)}</span></a>`;
+export const lockup = (brand) => `<a class="lockup" href="${root(brand.id)}/">${when(settings.logo, `<span class="logo${when(brand.logo, ' recolored')}"><img src="${esc(brand.logo || settings.logo)}" alt="${esc(company)}" width="97" height="78"></span>`)}<span class="name">${esc(brand.short)}</span></a>`;
 export const contactLinks = () => [settings.phone && `<a href="${esc(telHref(settings.phone))}">${esc(settings.phone)}</a>`, settings.email && `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>`].filter(Boolean).join('');
 export const policyLinks = () => policies.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('');
 export const socialLinks = () => social.map((x) => `<a href="${esc(link(x.url))}" rel="noopener">${esc(x.name)}</a>`).join('');
