@@ -13,7 +13,7 @@ const el = (tag, props, ...children) => {
   node.append(...children.flat(2).filter((c) => c !== undefined && c !== null && c !== false && c !== ''));
   return node;
 };
-const contact = () => el('p', {}, tx('Questions? '), phone && [tx('Call '), el('a', { href: `tel:${phone.replace(/[^\d+]/g, '')}` }, phone)], phone && email && tx(' or '), email && [tx('write to '), el('a', { href: `mailto:${email}` }, email)], '.');
+const contact = () => el('p', {}, tx('Questions? '), phone && [tx('Call '), el('a', { href: `tel:${phone.replace(/[^\d+]/g, '')}` }, phone)], phone && email && tx(' or '), email && [phone ? tx('write to ') : tx('Write to '), el('a', { href: `mailto:${email}` }, email)], '.');
 
 async function ask(body = {}) {
   const response = await fetch('/api/track', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ...body }) });
